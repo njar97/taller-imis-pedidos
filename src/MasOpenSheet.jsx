@@ -5,6 +5,7 @@
 
 import { idsVisibles } from "./lib/navItems.js";
 import { soportaHuella, huellaActivada, activarHuella, desactivarHuella } from "./lib/biometria.js";
+import { cerrarSesion } from "./lib/auth.js";
 import { getTema, toggleTema } from "./lib/tema.js";
 import { pushToast, pushConfirm } from "./lib/feedback.js";
 import { dinero } from "./lib/dominio.js";
@@ -52,7 +53,7 @@ export default function MasOpenSheet({
     if (huellaOn) {
       desactivarHuella();
       setHuellaOn(false);
-      pushToast("Huella desactivada. Se vuelve a entrar con código.", "success");
+      pushToast("Huella desactivada. Se vuelve a entrar con contraseña.", "success");
       return;
     }
     if (!sesionEmail) {
@@ -135,9 +136,11 @@ export default function MasOpenSheet({
             icono="🚪"
             texto="Salir"
             onClick={async () => {
-              // Cerrar sesión sin querer obligaba a volver a entrar con código.
+              // Se pregunta antes: salir sin querer obliga a volver a entrar.
               const ok = await pushConfirm({ titulo: "Cerrar sesión", msg: "¿Salir de la app?", okLabel: "Sí, salir" });
               if (!ok) return;
+              // Antes solo se escondía la app: al abrirla de nuevo entraba sola.
+              await cerrarSesion();
               setRol(null);
               setMasOpen(false);
             }}

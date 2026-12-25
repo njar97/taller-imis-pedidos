@@ -499,10 +499,13 @@ button, input, select, textarea { font-family: inherit; }
 .ti-cab-titulo { flex: 1 1 140px; min-width: 0; }
 @media (max-width: 767px) { .ti-cab-titulo { flex-basis: 100%; } }
 
-/* ── Entrada (correo + código, huella) ────────────────────────────────── */
-.ti-acceso { min-height: 100vh; min-height: 100dvh; background: var(--fondo); display: flex; flex-direction: column; align-items: center; }
+/* ── Entrada (correo + contraseña, código, huella) ────────────────────── */
+/* Alto fijo con su propio desplazamiento: en modo oscuro #root no se desplaza. */
+.ti-acceso { height: 100vh; height: 100dvh; overflow-y: auto; background: var(--fondo); display: flex; flex-direction: column; align-items: center; }
+/* El modo oscuro invierte los colores: la franja morada salía lila claro. */
+html.theme-dark .ti-acceso-cab { filter: invert(1) hue-rotate(180deg); }
 .ti-acceso-cab {
-  width: 100%; text-align: center; color: #fff;
+  flex-shrink: 0; width: 100%; box-sizing: border-box; text-align: center; color: #fff;
   background: linear-gradient(160deg, #1f0f40, var(--marca) 55%, #4a2a86);
   padding: calc(40px + env(safe-area-inset-top)) 20px 78px;
 }
@@ -514,7 +517,7 @@ button, input, select, textarea { font-family: inherit; }
 }
 .ti-acceso-cab .nombre { font-size: 27px; font-weight: 900; letter-spacing: -.01em; line-height: 1.15; }
 .ti-acceso-cab .sub { font-size: 15.5px; color: #dccff3; margin-top: 4px; }
-.ti-acceso-cuerpo { width: 100%; max-width: 440px; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); margin-top: -50px; }
+.ti-acceso-cuerpo { position: relative; z-index: 1; width: 100%; max-width: 440px; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); margin-top: -50px; }
 .ti-acceso-tarjeta {
   background: var(--superficie); border: 1px solid var(--borde); border-radius: 22px;
   padding: 22px 18px 20px; box-shadow: var(--sombra-alta);
@@ -532,6 +535,20 @@ button, input, select, textarea { font-family: inherit; }
   font-variant-numeric: tabular-nums; height: 66px;
 }
 .ti-acceso-campo.codigo::placeholder { color: #cfc7dc; }
+.ti-acceso-rotulo { display: block; font-size: 15.5px; font-weight: 700; color: var(--texto-2); }
+.ti-acceso-rotulo .ti-acceso-campo { margin-top: 6px; font-weight: 500; }
+.ti-acceso-clave { position: relative; display: block; margin-bottom: 4px; }
+.ti-acceso-clave .ti-acceso-campo { padding-right: 88px; }
+.ti-acceso-clave button {
+  position: absolute; right: 5px; top: 5px; height: 48px; min-width: 76px; padding: 0 12px; cursor: pointer;
+  border: 0; border-radius: 11px; background: transparent; color: var(--primario); font: inherit; font-size: 15.5px; font-weight: 700;
+}
+.ti-acceso-enlaces { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 8px; }
+.ti-acceso-enlaces button {
+  min-height: 48px; padding: 0 12px; cursor: pointer; border: 0; background: transparent;
+  color: var(--primario); font: inherit; font-size: 16px; font-weight: 700;
+}
+.ti-acceso-enlaces button:disabled { color: var(--texto-3); cursor: default; }
 .ti-acceso .ti-btn.bloque { height: 56px; font-size: 17px; }
 .ti-acceso .ti-btn.fantasma.bloque { height: 48px; font-size: 15.5px; }
 .ti-acceso-pie { margin-top: 16px; font-size: 14.5px; color: var(--texto-3); text-align: center; line-height: 1.5; padding: 0 8px; }

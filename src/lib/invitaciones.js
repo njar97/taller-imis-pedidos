@@ -92,23 +92,23 @@ export async function revocarInvitacion(id) {
 // Busca la invitacion por token. Devuelve { ok, invitacion, estado } o
 // { ok:false, error }.
 export async function buscarInvitacionPorToken(token) {
-  if (!token) return { ok: false, error: "Token vacio" };
+  if (!token) return { ok: false, error: "El enlace está incompleto." };
   try {
     const r = await fetch(
       `${REST}/taller_invitaciones?select=*&token=eq.${encodeURIComponent(token)}&limit=1`,
       { headers: HEADERS }
     );
-    if (!r.ok) return { ok: false, error: "Error al buscar invitacion" };
+    if (!r.ok) return { ok: false, error: "No se pudo comprobar. Intente de nuevo." };
     const rows = await r.json();
     const inv = rows[0];
-    if (!inv) return { ok: false, error: "Invitacion no encontrada" };
+    if (!inv) return { ok: false, error: "No se encontró." };
     const estado = estadoInvitacion(inv);
     if (estado !== "activa") {
-      return { ok: false, error: `Invitacion ${estado}`, estado, invitacion: inv };
+      return { ok: false, error: estado === "usada" ? "Ya se usó." : estado === "revocada" ? "El administrador la canceló." : "Ya venció.", estado, invitacion: inv };
     }
     return { ok: true, invitacion: inv, estado };
   } catch (e) {
-    return { ok: false, error: e?.message || String(e) };
+    return { ok: false, error: "No hay conexión. Revise la señal e intente de nuevo." };
   }
 }
 
@@ -117,7 +117,7 @@ export async function buscarInvitacionPorToken(token) {
 // en la whitelist, lo reactiva con los nuevos datos.
 export async function aceptarInvitacion(token, email) {
   const emailL = (email || "").trim().toLowerCase();
-  if (!emailL) return { ok: false, error: "Email vacio" };
+  if (!emailL) return { ok: false, error: "Falta el correo." };
   const r = await buscarInvitacionPorToken(token);
   if (!r.ok) return r;
   const inv = r.invitacion;
@@ -139,8 +139,8 @@ export async function aceptarInvitacion(token, email) {
       body: JSON.stringify(body),
     });
     if (!upsert.ok) {
-      const txt = await upsert.text().catch(() => "");
-      return { ok: false, error: `No pude crear usuario: ${txt}` };
+      console.warn("aceptarInvitacion:", upsert.status, await upsert.text().catch(() => ""));
+      return { ok: false, error: "No se pudo crear el usuario. Intente de nuevo." };
     }
     // Marcar invitacion como usada
     await fetch(`${REST}/taller_invitaciones?id=eq.${inv.id}`, {

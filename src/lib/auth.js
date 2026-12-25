@@ -2,12 +2,19 @@
 // porque la app no usa @supabase/supabase-js — fetch directo a los
 // endpoints GoTrue.
 //
-// Flujo:
-//   1. user pide login con su email → recibe código OTP de 6 dígitos
-//   2. user pega el código → /auth/v1/verify devuelve access_token
-//   3. validamos contra taller_usuarios (whitelist). Si no está o
+// Flujo de todos los días (desde el 25-dic-2026):
+//   1. correo + contraseña → /auth/v1/token?grant_type=password
+//   2. validamos contra taller_usuarios (whitelist). Si no está o
 //      activo=false, cerramos sesion y devolvemos { ok:false }.
-//   4. guardamos sesion + user (con rol/modulos) en localStorage.
+//   3. guardamos sesion + user (con rol/modulos) en localStorage.
+//
+// El código de 6 números por correo queda para cuando no hay contraseña:
+// la olvidó, es su primera vez o viene con una invitación. Con el código entra
+// y ahí mismo crea la contraseña (cambiarClave).
+//
+// OJO: el proyecto de Supabase es compartido con la app de uniformes
+// (taller-imis). La cuenta es UNA: la contraseña es la misma en las dos apps, y
+// cerrar sesión aquí no debe cerrar la de allá (por eso scope=local).
 //
 // Almacenamiento: sesion en localStorage (access_token + refresh_token).
 
@@ -58,7 +65,7 @@ export async function pedirMagicLink(email, options = {}) {
     const { buscarInvitacionPorToken } = await import("./invitaciones.js");
     const r = await buscarInvitacionPorToken(invitacionToken);
     if (!r.ok) {
-      return { ok: false, error: r.error || "La invitación no es válida o ya venció." };
+      return { ok: false, error: "La invitación no sirve. " + (r.error || "") };
     }
   } else {
     // Sin señal no se puede saber si está autorizado: se dice eso, no que
@@ -135,49 +142,9 @@ export async function verificarCodigo(email, token, options = {}) {
             return { ok: false, error: acept.error || "La invitación no es válida." };
           }
         }
-        // Validación post-OTP contra la whitelist. Cubre la race
-        // condition donde el admin desactivó al usuario entre pedir el
-        // código y pegarlo. Para invitados recien aceptados ya quedaron
-        // en la tabla via aceptarInvitacion.
-        const c = await consultarUsuarioPorEmail(emailL);
-        if (!c.ok) {
-          // El código ya se usó y era bueno, pero se fue la señal antes de
-          // terminar. Se guarda la sesión: al reintentar, la app termina de
-          // comprobar al usuario sin pedir otro código.
-          guardarSesion({
-            access_token: data.access_token,
-            refresh_token: data.refresh_token,
-            expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
-            token_type: data.token_type || "bearer",
-            user: { id: data.user?.id, email: emailL },
-          });
-          return {
-            ok: false,
-            sinConexion: true,
-            error: "El código es correcto, pero se fue la señal antes de terminar. Toque «Reintentar» cuando vuelva.",
-          };
-        }
-        const wl = c.usuario;
-        if (!wl || !wl.activo) {
-          return { ok: false, error: "Ese correo no está autorizado." };
-        }
-        const sesion = {
-          access_token: data.access_token,
-          refresh_token: data.refresh_token,
-          expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
-          token_type: data.token_type || "bearer",
-          user: {
-            id: data.user?.id,
-            email: emailL,
-            nombre: wl.nombre,
-            rol: wl.rol,
-            modulos: wl.modulos || null,
-          },
-        };
-        guardarSesion(sesion);
-        recordarUsuarioValidado(sesion.user);
-        marcarUltimoLogin(emailL);
-        return { ok: true, sesion };
+        // Para invitados recien aceptados ya quedaron en la tabla via
+        // aceptarInvitacion.
+        return await terminarEntrada(data, emailL);
       }
     } catch (e) {
       console.warn(`verificarCodigo(${type}) falló:`, e?.message || e);
@@ -189,11 +156,123 @@ export async function verificarCodigo(email, token, options = {}) {
   };
 }
 
+// Entrada de todos los días: correo + contraseña.
+export async function entrarConClave(email, clave) {
+  const emailL = String(email || "").trim().toLowerCase();
+  let r, data;
+  try {
+    r = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: BASE_HEADERS,
+      // La contraseña va tal cual: un espacio puede ser parte de ella.
+      body: JSON.stringify({ email: emailL, password: String(clave || "") }),
+    });
+    data = await r.json().catch(() => ({}));
+  } catch (e) {
+    console.warn("entrarConClave falló:", e?.message || e);
+    return { ok: false, error: SIN_CONEXION };
+  }
+  if (!r.ok || !data?.access_token) {
+    return { ok: false, error: traducirErrorAuth(textoError(data) || `HTTP ${r.status}`) };
+  }
+  return await terminarEntrada(data, emailL);
+}
+
+// Crea o cambia la contraseña de quien ya entró (con el código del correo).
+// Devuelve { ok:true } o { ok:false, error }.
+export async function cambiarClave(clave) {
+  const s = await sesionActualConRefresh();
+  if (!s?.access_token) {
+    return { ok: false, error: "Pasó mucho tiempo. Pida otro código para cambiar la contraseña." };
+  }
+  try {
+    const r = await fetch(`${SUPA_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: { ...BASE_HEADERS, Authorization: `Bearer ${s.access_token}` },
+      body: JSON.stringify({ password: String(clave || "") }),
+    });
+    if (r.ok) return { ok: true };
+    const crudo = textoError(await r.json().catch(() => ({})));
+    // Escribió la misma que ya tenía: no hay nada que cambiar y sí la sabe.
+    if (/same_password|different from the old/i.test(crudo)) return { ok: true, igual: true };
+    return { ok: false, error: traducirErrorAuth(crudo || `HTTP ${r.status}`) };
+  } catch (e) {
+    console.warn("cambiarClave falló:", e?.message || e);
+    return { ok: false, error: SIN_CONEXION };
+  }
+}
+
+// Último tramo de toda entrada (contraseña o código): el servidor ya dijo que
+// es la persona; falta ver que esté autorizada en ESTA app y guardar la sesión.
+async function terminarEntrada(data, emailL) {
+  const sesion = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+    token_type: data.token_type || "bearer",
+    user: { id: data.user?.id, email: emailL },
+  };
+  const c = await consultarUsuarioPorEmail(emailL);
+  if (!c.ok) {
+    // Se fue la señal antes de terminar. Se guarda la sesión: al reintentar,
+    // la app termina de comprobar al usuario sin pedirle nada otra vez.
+    guardarSesion(sesion);
+    return {
+      ok: false,
+      sinConexion: true,
+      error: "Sus datos son correctos, pero se fue la señal antes de terminar. Toque «Reintentar» cuando vuelva.",
+    };
+  }
+  const wl = c.usuario;
+  if (!wl || !wl.activo) {
+    await cerrarEnServidor(data.access_token);
+    return { ok: false, error: "Ese correo no está autorizado. Pídale al administrador que lo agregue." };
+  }
+  sesion.user = { ...sesion.user, nombre: wl.nombre, rol: wl.rol, modulos: wl.modulos || null };
+  guardarSesion(sesion);
+  recordarUsuarioValidado(sesion.user);
+  marcarUltimoLogin(emailL);
+  return { ok: true, sesion };
+}
+
+// Cierra SOLO esta sesión. Sin scope=local el servidor cierra todas las de la
+// cuenta: salir de aquí sacaba también de la app de uniformes y de los demás
+// aparatos.
+async function cerrarEnServidor(access_token) {
+  try {
+    await fetch(`${SUPA_URL}/auth/v1/logout?scope=local`, {
+      method: "POST",
+      headers: { ...BASE_HEADERS, Authorization: `Bearer ${access_token}` },
+      // Con mala señal no se deja a la persona esperando para salir.
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
+    });
+  } catch {}
+}
+
+// Junta lo que trae la respuesta de error del servidor (código + mensaje).
+function textoError(j) {
+  if (!j || typeof j !== "object") return "";
+  return [j.error_code, j.error, j.msg, j.error_description, j.message]
+    .filter(x => typeof x === "string" && x).join(" ");
+}
+
 // Traduce los códigos/mensajes que devuelve GoTrue a frases en español
 // que el usuario pueda entender. Si no hay match, devuelve null.
-function traducirErrorAuth(msg) {
+export function traducirErrorAuth(msg) {
   if (!msg) return null;
   const m = String(msg).toLowerCase();
+  if (m.includes("invalid_credentials") || m.includes("invalid login credentials") || m.includes("invalid_grant")) {
+    return "El correo o la contraseña no coinciden. Revíselos o toque «Olvidé mi contraseña».";
+  }
+  if (m.includes("email_not_confirmed") || m.includes("email not confirmed")) {
+    return "Falta confirmar su correo. Toque «Olvidé mi contraseña» y entre con el código.";
+  }
+  if (m.includes("weak_password") || m.includes("password should be")) {
+    return "Esa contraseña es muy corta o muy fácil. Pruebe con una más larga.";
+  }
+  if (m.includes("over_request_rate_limit")) {
+    return "Fueron muchos intentos seguidos. Espere un minuto e intente de nuevo.";
+  }
   // El servidor contesta lo mismo ("expired or is invalid") cuando el código
   // está mal escrito y cuando ya venció: se dicen las dos posibilidades.
   if (m.includes("expired") && m.includes("invalid")) {
@@ -334,12 +413,7 @@ async function refrescarToken(refresh_token) {
 export async function cerrarSesion() {
   const s = leerSesion();
   if (!s) return true;
-  try {
-    await fetch(`${SUPA_URL}/auth/v1/logout`, {
-      method: "POST",
-      headers: { ...BASE_HEADERS, Authorization: `Bearer ${s.access_token}` },
-    });
-  } catch {}
+  await cerrarEnServidor(s.access_token);
   limpiarSesion();
   return true;
 }

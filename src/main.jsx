@@ -20,7 +20,7 @@ const cargarLectorBordado = () => import("./leerBordado.js").then(m => m.leerMet
 const SeccionPapeleraLazy = lazy(() => import("./SeccionPapelera.jsx"));
 
 // Pantalla de login (decompilada a JSX legible)
-import PantallaLogin from "./PantallaLogin.jsx";
+import PantallaLogin, { EntrandoEspera } from "./PantallaLogin.jsx";
 import PantallaHuella from "./PantallaHuella.jsx";
 import PantallaCaptura from "./PantallaCaptura.jsx";
 import { necesitaDesbloqueo } from "./lib/biometria.js";
@@ -301,6 +301,13 @@ function App() {
   const [modoProduccion, setModoProduccion] = useState(false);
   // Hay sesión guardada pero no hubo señal para comprobar al usuario al abrir.
   const [sinConexionInicio, setSinConexionInicio] = useState(false);
+  // Mientras se comprueba la sesión guardada se dice «Entrando…» en vez de
+  // enseñar un momento la pantalla de entrada.
+  const [comprobando, setComprobando] = useState(() => {
+    try {
+      return !!localStorage.getItem("TALLER_AUTH_SESION") || window.location.hash.includes("access_token=");
+    } catch { return false; }
+  });
 
   // Al cargar: recuperar sesion previa de localStorage. Si el rol es
   // admin, entra directo. Si es operario, mostramos PantallaLogin paso
@@ -309,6 +316,9 @@ function App() {
   useEffect(() => {
     if (CAPTURA_TOKEN) return; // página pública: sin restauración de sesión
     let cancelado = false;
+    // Con señal muy mala la pregunta puede no volver nunca: a los 10 segundos se
+    // enseña la entrada con el aviso de «Reintentar».
+    const tope = setTimeout(() => { setSinConexionInicio(true); setComprobando(false); }, 10000);
     (async () => {
       const { recogerSesionDesdeURL, sesionActualConRefresh, cerrarSesion } = await import("./lib/auth.js");
       const { consultarUsuarioPorEmail } = await import("./lib/usuarios.js");
@@ -355,8 +365,10 @@ function App() {
       // gracia (12 h desde el último desbloqueo) — no en cada abierta.
       if (necesitaDesbloqueo()) setHuellaLock({ rol: rolFinal, nombre: wl.nombre });
       else setRol(rolFinal);
-    })();
-    return () => { cancelado = true; };
+    })()
+      .catch(e => console.warn("restaurar sesión:", e?.message || e))
+      .finally(() => { clearTimeout(tope); setComprobando(false); });
+    return () => { cancelado = true; clearTimeout(tope); };
   }, []);
   const [pedidos, setPedidos] = useState(() => {
     try {
@@ -905,7 +917,7 @@ function App() {
         nombre={huellaLock.nombre}
         onOk={() => { setRol(huellaLock.rol); setHuellaLock(null); }}
         onUsarEmail={async () => {
-          // Fallback: cerrar la sesión guardada y volver al login OTP.
+          // Salida: cerrar la sesión guardada y volver a correo + contraseña.
           setHuellaLock(null);
           try {
             const { cerrarSesion } = await import("./lib/auth.js");
@@ -917,6 +929,7 @@ function App() {
       <ConfirmDialog />
     </>
   );
+  if (!rolBase && comprobando) return <EntrandoEspera />;
   if (!rolBase) return (
     <>
       <PantallaLogin onLogin={setRol} sinConexion={sinConexionInicio} />

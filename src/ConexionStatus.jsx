@@ -103,7 +103,7 @@ function UpdatePrompt({ onUpdate, onDismiss }) {
           🚀 Nueva versión disponible
         </div>
         <div style={{ fontSize: 12.5, opacity: 0.85 }}>
-          Recargá para aplicar los cambios
+          Toque «Actualizar» para usarla
         </div>
       </div>
       <button
@@ -136,7 +136,7 @@ function UpdatePrompt({ onUpdate, onDismiss }) {
           flexShrink: 0,
         }}
       >
-        Recargar
+        Actualizar
       </button>
     </div>
   );

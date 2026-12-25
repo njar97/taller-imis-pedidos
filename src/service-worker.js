@@ -40,6 +40,21 @@ registerRoute(
   new NetworkOnly()
 );
 
+// ── Rescate único (25-dic-2026) ──
+// El aviso de "hay una versión nueva" solo se veía con la sesión abierta. Quien
+// estaba en la pantalla de entrada se quedaba con la versión vieja mientras
+// hubiera cualquier otra ventana de la app abierta. Esta versión entra sola UNA
+// vez y deja una marca; las siguientes vuelven a esperar a que la persona toque
+// «Actualizar» (o entran solas desde la pantalla de entrada, ver PantallaLogin).
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const marcas = await caches.open("taller-marcas");
+    if (await marcas.match("/__rescate-dic2026")) return;
+    await marcas.put("/__rescate-dic2026", new Response("1"));
+    await self.skipWaiting();
+  })());
+});
+
 // ── Activación inmediata (alineado con registerType: 'prompt') ──
 self.addEventListener("message", event => {
   if (event.data && event.data.type === "SKIP_WAITING") {

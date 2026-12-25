@@ -5,6 +5,7 @@
 
 import { idsVisibles } from "./lib/navItems.js";
 import { pushConfirm } from "./lib/feedback.js";
+import { cerrarSesion } from "./lib/auth.js";
 
 function Item({ icono, texto, activo, bloqueado, globo, onClick }) {
   return (
@@ -78,9 +79,11 @@ export default function BottomNav({
           icono="🚪"
           texto="Salir"
           onClick={async () => {
-            // Salir sin querer obligaba a volver a entrar con código.
+            // Se pregunta antes: salir sin querer obliga a volver a entrar.
             const ok = await pushConfirm({ titulo: "Cerrar sesión", msg: "¿Salir de la app?", okLabel: "Sí, salir" });
-            if (ok) setRol(null);
+            if (!ok) return;
+            await cerrarSesion();
+            setRol(null);
           }}
         />
       )}
