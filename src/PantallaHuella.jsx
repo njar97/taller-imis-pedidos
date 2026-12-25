@@ -1,6 +1,6 @@
 // Candado de huella al abrir la app. Se muestra cuando hay sesión guardada
-// Y la huella está activada: la persona toca el sensor y entra sin código.
-// Salida de emergencia: "Entrar con código por correo" cierra la sesión y
+// Y la huella está activada: la persona toca el sensor y entra.
+// Salida de emergencia: "Entrar con contraseña" cierra la sesión y
 // vuelve a la entrada normal (y desactiva la huella para que no la vuelva
 // a pedir con la sesión nueva hasta que la reactive).
 
@@ -68,7 +68,7 @@ export default function PantallaHuella({ nombre, onOk, onUsarEmail }) {
             style={{ marginTop: 22 }}
             onClick={() => { desactivarHuella(); onUsarEmail(); }}
           >
-            📧 Entrar con código por correo
+            Entrar con contraseña
           </button>
         </div>
       </div>

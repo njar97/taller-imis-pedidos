@@ -32,7 +32,7 @@ function BotonHuella({ sesionEmail }) {
     if (huellaOn) {
       desactivarHuella();
       setHuellaOn(false);
-      pushToast("Huella desactivada. Se vuelve a entrar con código.", "success");
+      pushToast("Huella desactivada. Se vuelve a entrar con contraseña.", "success");
       return;
     }
     if (!sesionEmail) {
