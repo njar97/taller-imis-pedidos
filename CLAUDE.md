@@ -140,6 +140,16 @@ Push a `main` dispara GitHub Actions → `npm ci && npm run build` → publica `
 
 ## Historial reciente
 
+**25 dic 2026 (tarde) — Entrada con correo y contraseña**
+
+Punto de regreso: tag `antes-entrada-contrasena` (= `bac22fb`).
+
+- `PantallaLogin`: una sola pantalla, correo + contraseña (`entrarConClave`). El código por correo queda solo para «Olvidé mi contraseña» y para las invitaciones; con él se crea la contraseña (`cambiarClave`).
+- **La cuenta es la misma de la app de uniformes** (Supabase compartido): cambiar la contraseña aquí la cambia allá. Por eso «Salir» usa `logout?scope=local`; sin eso cerraba también la sesión de la otra app.
+- Caja de contraseña nueva → usar `CampoClave` (botón «Mostrar», `autocomplete` y `name` para que el teléfono la guarde y la llene). No quitar esos atributos.
+- Versión nueva: adentro se avisa y la persona decide; en la pantalla de entrada se pone sola. El service worker trae un rescate de una sola vez (`/__rescate-dic2026`).
+- Pruebas: `src/lib/auth.test.js`.
+
 **25 dic 2026 — Auditoría + rediseño de toda la app (rama `reingenieria-dic`)**
 
 Punto de regreso: tag `antes-rediseno-dic2026` (= `0cc399a`, lo que estaba publicado).

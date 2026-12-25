@@ -221,7 +221,7 @@ export default function PantallaLogin({ onLogin, sinConexion = false }) {
     ev?.preventDefault();
     const e = email.trim().toLowerCase();
     if (!correoBien(e)) {
-      setError(e ? "Ese correo no está bien escrito. Revíselo." : "Escriba primero su correo y vuelva a tocar aquí.");
+      setError(e ? "Ese correo no está bien escrito. Revíselo." : "Escriba primero su correo y toque de nuevo «Olvidé mi contraseña».");
       return;
     }
     setError("");
