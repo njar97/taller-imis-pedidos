@@ -3,6 +3,7 @@
 // Usado en FormPedido, BordadoModal y CuelloModal (modos admin y no-admin).
 
 import { useState } from "react";
+import { hoy } from "./lib/fechas.js";
 
 const METODOS = ["Efectivo", "Transferencia", "Depósito", "Cheque", "Otro"];
 
@@ -91,7 +92,7 @@ export default function RegistroAbonos({ abonos, precioTotal, onChange, esAdmin 
       monto: montoN,
       nota: nota.trim(),
       metodo,
-      fecha: new Date().toISOString().split("T")[0],
+      fecha: hoy(),
     };
     onChange([...lista, nuevo]);
     setMonto("");

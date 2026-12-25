@@ -40,7 +40,7 @@ export default function FormNav({ erroresIds = [], completado = {} }) {
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
         if (visibles[0]) setActiveId(visibles[0].target.id);
       },
-      { rootMargin: "-80px 0px -55% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
+      { rootMargin: "-140px 0px -55% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
     );
     SECCIONES_FORM.forEach(s => {
       const el = document.getElementById(s.id);
@@ -68,54 +68,56 @@ export default function FormNav({ erroresIds = [], completado = {} }) {
     <div
       ref={barRef}
       style={{
+        // Se pega DEBAJO del título de la ventana (antes lo tapaba al bajar).
         position: "sticky",
-        top: 0,
-        zIndex: 30,
-        background: "#fff",
-        borderBottom: "1px solid #e8e8e8",
+        top: "var(--ti-cab-alto, 0px)",
+        zIndex: 4,
+        background: "var(--superficie)",
+        borderBottom: "1px solid var(--borde)",
         padding: "8px 0",
-        margin: "-12px -12px 12px",
+        margin: "-14px -16px 12px",
         overflowX: "auto",
         whiteSpace: "nowrap",
         scrollbarWidth: "none",
         WebkitOverflowScrolling: "touch",
       }}
     >
-      <div style={{ padding: "0 12px", display: "inline-block" }}>
+      <div style={{ padding: "0 16px", display: "inline-block" }}>
         {SECCIONES_FORM.map(s => {
           const active = s.id === activeId;
           const error = erroresIds.includes(s.id);
           const done = REQUERIDAS.has(s.id) && completado[s.id] && !error;
-          const borderColor = error ? "#E74C3C" : done ? "#27AE60" : active ? s.color : "#e0e0e0";
-          const bg = error ? "#FDECEA" : done && !active ? "#F0FFF4" : active ? s.color : "#fff";
-          const fg = active ? "#fff" : error ? "#E74C3C" : done ? "#27AE60" : "#666";
+          const borderColor = error ? "var(--peligro)" : done ? "var(--ok)" : active ? "var(--primario)" : "var(--borde-fuerte)";
+          const bg = error ? "var(--peligro-suave)" : done && !active ? "var(--ok-suave)" : active ? "var(--primario)" : "var(--superficie)";
+          const fg = active ? "#fff" : error ? "var(--peligro)" : done ? "var(--ok)" : "var(--texto-2)";
           return (
             <button
               key={s.id}
               data-sec={s.id}
+              type="button"
               onClick={() => irA(s.id)}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 4,
-                padding: "6px 12px",
+                padding: "6px 14px",
                 marginRight: 6,
                 border: "1.5px solid " + borderColor,
                 borderRadius: 999,
                 background: bg,
                 color: fg,
-                fontSize: 12,
-                fontWeight: 600,
+                fontSize: 14,
+                fontWeight: 700,
                 cursor: "pointer",
                 whiteSpace: "nowrap",
                 fontFamily: "inherit",
                 transition: "border-color .2s, background .2s, color .2s",
               }}
             >
-              <span style={{ fontSize: 13 }}>{s.icon}</span>
+              <span style={{ fontSize: 15 }} aria-hidden="true">{s.icon}</span>
               <span>{s.label}</span>
               {error && <span aria-label="falta llenar">⚠</span>}
-              {done && <span aria-label="completo" style={{ fontSize: 11 }}>✓</span>}
+              {done && <span aria-label="completo" style={{ fontSize: 13 }}>✓</span>}
             </button>
           );
         })}

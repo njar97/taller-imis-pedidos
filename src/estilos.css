@@ -1,0 +1,493 @@
+/* ════════════════════════════════════════════════════════════════════════
+   Taller IMIS · app de pedidos — hoja de diseño (dic-2026)
+
+   Hasta acá la app no tenía hoja de estilos: todo iba suelto dentro de cada
+   pantalla (331 colores distintos, letras de 9 y 10 px). Esta hoja define
+   UNA vez los colores, tamaños y piezas (barra, menú, tarjetas, botones,
+   ventanas) y las pantallas nuevas se arman con estas clases.
+
+   Las hojas IMPRESAS (lib/imprimir.js y compañía) NO usan nada de esto: son
+   la marca del taller en papel y no se rediseñan.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Marca */
+  --marca: #2C1654;
+  --marca-2: #452A7A;
+  --primario: #6C3FB5;
+  --primario-fuerte: #57309A;
+  --primario-suave: #F1EBFA;
+  --primario-borde: #DACDF0;
+  --acento: #9B59B6;
+
+  /* Superficies y texto */
+  --fondo: #F5F3F9;
+  --superficie: #FFFFFF;
+  --superficie-2: #FAF8FD;
+  --borde: #E6E1EE;
+  --borde-fuerte: #CFC7DC;
+  --texto: #1F1A2B;
+  --texto-2: #575166;
+  --texto-3: #7C768A;
+
+  /* Avisos */
+  --ok: #1B7F45;
+  --ok-suave: #E4F5EA;
+  --alerta: #9A5B00;
+  --alerta-suave: #FFF2D6;
+  --peligro: #C22B3A;
+  --peligro-suave: #FDEBEE;
+  --info: #1A5FA8;
+  --info-suave: #E6F0FB;
+
+  --radio: 16px;
+  --radio-m: 12px;
+  --radio-s: 9px;
+  --sombra: 0 1px 2px rgba(31, 26, 43, .05), 0 6px 18px rgba(31, 26, 43, .06);
+  --sombra-alta: 0 10px 34px rgba(31, 26, 43, .18);
+  --nav-alto: 64px;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 15px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Los botones y campos usaban la letra del sistema (Arial) y no la de la app. */
+button, input, select, textarea { font-family: inherit; }
+#root h1 {
+  font-family: inherit !important;
+  font-size: 21px !important;
+  font-weight: 800 !important;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+}
+#root h2, #root h3 { font-family: inherit !important; letter-spacing: -.01em; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cfc7dc; }
+
+.ti-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.ti-oculto-movil { }
+.ti-solo-movil { display: none !important; }
+@media (max-width: 767px) {
+  .ti-oculto-movil { display: none !important; }
+  .ti-solo-movil { display: revert !important; }
+}
+
+/* ── Armazón ──────────────────────────────────────────────────────────── */
+/* 100dvh: en el navegador del teléfono 100vh incluye la barra de direcciones
+   y el menú de abajo quedaba fuera de la pantalla. */
+.ti-app { display: flex; height: 100vh; height: 100dvh; }
+
+/* ── Armazón: barra de arriba (teléfono) ──────────────────────────────── */
+.ti-top {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 8px 12px 8px 14px;
+  padding-top: calc(8px + env(safe-area-inset-top));
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borde);
+}
+.ti-top-marca { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.ti-logo {
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  background: linear-gradient(140deg, var(--marca) 0%, var(--primario) 100%);
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px; letter-spacing: .02em;
+}
+.ti-top-nombre { font-size: 15px; font-weight: 800; color: var(--marca); line-height: 1.1; }
+.ti-top-sub { font-size: 12px; color: var(--texto-3); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ti-icono-btn {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+  border: 1px solid var(--borde); background: var(--superficie-2); color: var(--primario);
+  font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background .15s, transform .1s;
+}
+.ti-icono-btn:active { transform: scale(.94); background: var(--primario-suave); }
+.ti-icono-btn[disabled] { opacity: .5; cursor: default; }
+
+/* ── Armazón: menú de abajo (teléfono) ────────────────────────────────── */
+.ti-nav {
+  display: none;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: var(--superficie);
+  border-top: 1px solid var(--borde);
+  box-shadow: 0 -6px 20px rgba(31, 26, 43, .06);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.ti-nav-item {
+  flex: 1; min-width: 0; border: none; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 3px 0 2px; color: var(--texto-3); position: relative;
+}
+.ti-nav-ico {
+  position: relative; font-size: 21px; line-height: 1;
+  width: 54px; height: 30px; border-radius: 15px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .18s;
+}
+.ti-nav-item.activo { color: var(--primario-fuerte); }
+.ti-nav-item.activo .ti-nav-ico { background: var(--primario-suave); }
+.ti-nav-txt { font-size: 11.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ti-nav-item.activo .ti-nav-txt { font-weight: 800; }
+.ti-nav-item.bloqueado { opacity: .35; cursor: default; }
+.ti-globo {
+  position: absolute; top: -5px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 9px; background: var(--peligro); color: #fff;
+  font-size: 11px; font-weight: 800; line-height: 18px; text-align: center;
+}
+
+/* ── Hoja "Más" ───────────────────────────────────────────────────────── */
+.ti-velo {
+  position: fixed; inset: 0; z-index: 150; background: rgba(31, 26, 43, .5);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.ti-hoja-mas {
+  width: 100%; max-width: 520px; background: var(--superficie);
+  border-radius: 22px 22px 0 0; padding: 10px 14px calc(18px + env(safe-area-inset-bottom));
+  box-shadow: var(--sombra-alta); max-height: 86vh; overflow-y: auto;
+}
+.ti-asa { width: 42px; height: 5px; border-radius: 3px; background: var(--borde-fuerte); margin: 0 auto 12px; }
+.ti-mas-titulo { font-size: 12px; font-weight: 800; color: var(--texto-3); text-transform: uppercase; letter-spacing: .08em; margin: 4px 4px 8px; }
+.ti-mas-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ti-mas-item {
+  border: 1px solid var(--borde); background: var(--superficie-2); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 6px 12px; border-radius: 14px; color: var(--texto); position: relative;
+}
+.ti-mas-item .ico { font-size: 26px; line-height: 1; }
+.ti-mas-item .txt { font-size: 13px; font-weight: 700; text-align: center; line-height: 1.15; }
+.ti-mas-item.activo { background: var(--primario-suave); border-color: var(--primario-borde); color: var(--primario-fuerte); }
+.ti-mas-item.bloqueado { opacity: .35; cursor: default; }
+.ti-mas-item.ok { background: var(--ok-suave); border-color: #bfe5cd; color: var(--ok); }
+.ti-mas-item:active { transform: scale(.97); }
+
+/* ── Armazón: columna de la izquierda (computadora) ───────────────────── */
+.ti-lado {
+  width: 228px; height: 100vh; flex-shrink: 0; flex-direction: column; overflow: hidden;
+  background: var(--superficie); border-right: 1px solid var(--borde);
+}
+.ti-lado-cab { padding: 18px 16px 12px; display: flex; align-items: center; gap: 10px; }
+.ti-lado-nav { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px; }
+.ti-lado-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 9px 10px; margin-bottom: 2px; border: none; border-radius: 11px;
+  background: transparent; color: var(--texto-2); cursor: pointer; font-size: 14px; font-weight: 500;
+}
+.ti-lado-item:hover { background: var(--superficie-2); }
+.ti-lado-item.activo { background: var(--primario-suave); color: var(--primario-fuerte); font-weight: 800; }
+.ti-lado-item.bloqueado { opacity: .4; cursor: default; }
+.ti-lado-item .ico { font-size: 17px; width: 22px; text-align: center; }
+.ti-lado-pie { flex-shrink: 0; max-height: 56vh; overflow-y: auto; padding: 12px 14px 14px; border-top: 1px solid var(--borde); }
+.ti-lado-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.ti-lado-btn {
+  width: 100%; padding: 8px 10px; margin-bottom: 6px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--borde); background: var(--superficie); color: var(--texto-2);
+  font-size: 13px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 8px;
+}
+.ti-lado-btn:hover { background: var(--superficie-2); }
+.ti-lado-btn.marcado { background: var(--primario-suave); border-color: var(--primario-borde); color: var(--primario-fuerte); }
+.ti-lado-btn.ok { background: var(--ok-suave); border-color: #bfe5cd; color: var(--ok); }
+
+/* ── Encabezado de pantalla ───────────────────────────────────────────── */
+.ti-cab {
+  flex-shrink: 0; background: var(--superficie); border-bottom: 1px solid var(--borde);
+  padding: 14px 16px 10px;
+}
+.ti-cab-fila { display: flex; align-items: center; gap: 10px; }
+.ti-cab-sub { font-size: 13px; color: var(--texto-2); margin-top: 3px; }
+.ti-cab-sub b { color: var(--texto); font-weight: 700; }
+
+/* ── Tarjetitas de resumen (cuántos, cuánto) ──────────────────────────── */
+.ti-resumen { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+.ti-resumen::-webkit-scrollbar { display: none; }
+.ti-kpi {
+  flex: 1 1 0; min-width: 96px; text-align: left; cursor: pointer;
+  background: var(--superficie-2); border: 1px solid var(--borde); border-radius: 13px; padding: 8px 11px;
+}
+.ti-kpi .n { font-size: 20px; font-weight: 800; color: var(--marca); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ti-kpi .t { font-size: 12px; font-weight: 600; color: var(--texto-3); margin-top: 1px; white-space: nowrap; }
+.ti-kpi.peligro { background: var(--peligro-suave); border-color: #f5c6cc; }
+.ti-kpi.peligro .n, .ti-kpi.peligro .t { color: var(--peligro); }
+.ti-kpi.ok .n { color: var(--ok); }
+.ti-kpi.activo { border-color: var(--primario); box-shadow: 0 0 0 2px var(--primario-suave); }
+
+/* ── Buscador ─────────────────────────────────────────────────────────── */
+.ti-buscar { position: relative; margin-top: 10px; }
+.ti-buscar input {
+  width: 100%; height: 46px; padding: 0 40px 0 40px; border-radius: 13px;
+  border: 1.5px solid var(--borde); background: var(--superficie-2);
+  font-size: 15.5px; color: var(--texto); outline: none;
+}
+.ti-buscar .lupa { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); font-size: 16px; opacity: .55; pointer-events: none; }
+.ti-buscar .limpiar {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; min-height: 0 !important; border: none; background: transparent; color: var(--texto-3); font-size: 18px; cursor: pointer;
+}
+
+/* ── Pastillas de filtro ──────────────────────────────────────────────── */
+.ti-pastillas {
+  display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0;
+  padding: 10px 16px; background: var(--superficie); border-bottom: 1px solid var(--borde);
+}
+.ti-pastillas::-webkit-scrollbar { display: none; }
+.ti-pastilla {
+  flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  height: 38px; min-height: 38px !important; padding: 0 13px; border-radius: 19px;
+  border: 1.5px solid var(--borde); background: var(--superficie); color: var(--texto-2);
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.ti-pastilla .c {
+  min-width: 22px; padding: 1px 6px; border-radius: 11px; text-align: center;
+  background: var(--fondo); color: var(--texto-2); font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.ti-pastilla.activa { background: var(--marca); border-color: var(--marca); color: #fff; font-weight: 800; }
+.ti-pastilla.activa .c { background: rgba(255, 255, 255, .2); color: #fff; }
+.ti-pastilla.peligro { border-color: #f1b9c0; color: var(--peligro); background: var(--peligro-suave); }
+.ti-pastilla.peligro .c { background: var(--peligro); color: #fff; }
+.ti-pastilla.peligro.activa { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.ti-pastilla.peligro.activa .c { background: rgba(255, 255, 255, .25); }
+.ti-pastilla.enlace { border-style: dashed; color: var(--primario-fuerte); }
+
+/* ── Tarjeta ──────────────────────────────────────────────────────────── */
+.ti-tarjeta {
+  position: relative; background: var(--superficie); border: 1px solid var(--borde);
+  border-radius: var(--radio); box-shadow: var(--sombra); padding: 14px 14px 12px 17px;
+  margin-bottom: 10px; cursor: pointer; overflow: hidden;
+}
+.ti-tarjeta::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--franja, var(--borde-fuerte));
+}
+.ti-tarjeta:active { background: var(--superficie-2); }
+.ti-tarjeta-num { font-size: 12.5px; font-weight: 700; color: var(--texto-3); letter-spacing: .03em; }
+.ti-tarjeta-cliente { font-size: 17.5px; font-weight: 800; color: var(--marca); line-height: 1.2; margin-top: 1px; overflow-wrap: anywhere; }
+.ti-tarjeta-prenda { font-size: 14.5px; font-weight: 600; color: var(--texto-2); margin-top: 6px; overflow-wrap: anywhere; }
+.ti-tarjeta-meta { font-size: 13px; color: var(--texto-3); margin-top: 2px; }
+.ti-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ti-etq {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 11px;
+  font-size: 13px; font-weight: 700; white-space: nowrap; background: var(--fondo); color: var(--texto-2);
+}
+.ti-etq.peligro { background: var(--peligro-suave); color: var(--peligro); }
+.ti-etq.alerta { background: var(--alerta-suave); color: var(--alerta); }
+.ti-etq.ok { background: var(--ok-suave); color: var(--ok); }
+.ti-etq.info { background: var(--info-suave); color: var(--info); }
+.ti-etq.marca { background: var(--primario-suave); color: var(--primario-fuerte); }
+.ti-dinero { font-size: 17px; font-weight: 800; color: var(--marca); font-variant-numeric: tabular-nums; }
+.ti-tarjeta-acc {
+  display: flex; gap: 8px; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--borde); align-items: stretch;
+}
+
+/* ── Selector de estado (pastilla con punto de color) ─────────────────── */
+.ti-estado {
+  appearance: none; -webkit-appearance: none; border: none; cursor: pointer; outline: none;
+  height: 34px; min-height: 34px !important; padding: 0 28px 0 12px; border-radius: 17px;
+  font-size: 13.5px; font-weight: 800; max-width: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+.ti-estado.grande { height: 46px; min-height: 46px !important; border-radius: 13px; font-size: 15px; width: 100%; padding-left: 14px; }
+
+/* ── Botones ──────────────────────────────────────────────────────────── */
+.ti-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 46px; padding: 0 16px; border-radius: 13px; cursor: pointer;
+  border: 1.5px solid var(--borde-fuerte); background: var(--superficie); color: var(--texto);
+  font-size: 15px; font-weight: 700; white-space: nowrap; text-decoration: none;
+  transition: background .15s, border-color .15s, transform .1s, box-shadow .15s;
+}
+.ti-btn:active { transform: scale(.975); }
+.ti-btn[disabled] { opacity: .5; cursor: not-allowed; }
+.ti-btn.primario { background: var(--primario); border-color: var(--primario); color: #fff; box-shadow: 0 3px 10px rgba(108, 63, 181, .28); }
+.ti-btn.primario:hover { background: var(--primario-fuerte); }
+.ti-btn.suave { background: var(--primario-suave); border-color: var(--primario-borde); color: var(--primario-fuerte); }
+.ti-btn.verde { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ti-btn.rojo { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.ti-btn.fantasma { border-color: transparent; background: transparent; color: var(--texto-2); }
+.ti-btn.chico { height: 40px; min-height: 40px !important; padding: 0 12px; font-size: 14px; border-radius: 11px; }
+.ti-btn.ancho { flex: 1 1 0; min-width: 0; }
+.ti-btn.bloque { width: 100%; }
+
+/* Botoncito cuadrado para tablas (computadora) */
+.ti-mini {
+  width: 34px; height: 34px; min-height: 34px !important; padding: 0; flex-shrink: 0;
+  border-radius: 9px; border: 1px solid var(--borde); background: var(--superficie);
+  cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center;
+}
+.ti-mini:hover { background: var(--primario-suave); border-color: var(--primario-borde); }
+
+/* Botón flotante "Nuevo" (solo teléfono) */
+.ti-flotante {
+  display: none; position: fixed; right: 16px; z-index: 45;
+  bottom: calc(var(--nav-alto) + 16px + env(safe-area-inset-bottom));
+  height: 56px; padding: 0 20px 0 16px; border-radius: 28px; border: none; cursor: pointer;
+  background: var(--primario); color: #fff; font-size: 16px; font-weight: 800;
+  box-shadow: 0 8px 22px rgba(87, 48, 154, .42); align-items: center; gap: 8px;
+}
+.ti-flotante .mas { font-size: 24px; line-height: 1; font-weight: 500; margin-top: -2px; }
+.ti-flotante:active { transform: scale(.96); }
+
+/* ── Menú de "más acciones" ───────────────────────────────────────────── */
+.ti-menu {
+  position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; min-width: 220px; padding: 6px;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra-alta);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.ti-menu button {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer;
+  padding: 11px 12px; border: none; border-radius: 10px; background: transparent;
+  font-size: 15px; font-weight: 600; color: var(--texto);
+}
+.ti-menu button:hover, .ti-menu button:active { background: var(--superficie-2); }
+.ti-menu button.rojo { color: var(--peligro); }
+
+/* ── Avisos dentro de una pantalla ────────────────────────────────────── */
+.ti-aviso {
+  display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 13px;
+  font-size: 14px; line-height: 1.4; background: var(--info-suave); color: #143f6f; border: 1px solid #c7dcf3; margin-bottom: 10px;
+}
+.ti-aviso.alerta { background: var(--alerta-suave); color: #6b3f00; border-color: #f2d79a; }
+.ti-aviso.peligro { background: var(--peligro-suave); color: #8f1f2b; border-color: #f3bcc3; }
+.ti-aviso.ok { background: var(--ok-suave); color: #125b31; border-color: #b9e2c8; }
+.ti-aviso .ico { font-size: 18px; line-height: 1.2; flex-shrink: 0; }
+.ti-aviso b { font-weight: 800; }
+
+/* ── Bloque con título (dentro del detalle y formularios) ─────────────── */
+.ti-bloque { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+.ti-bloque-t { font-size: 12.5px; font-weight: 800; color: var(--texto-3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+.ti-campo { display: block; font-size: 13px; font-weight: 700; color: var(--texto-2); }
+.ti-campo > input, .ti-campo > select, .ti-campo > textarea, .ti-entrada {
+  display: block; width: 100%; margin-top: 4px; height: 46px; padding: 0 12px; border-radius: 11px;
+  border: 1.5px solid var(--borde-fuerte); background: var(--superficie); color: var(--texto);
+  font-size: 15.5px; font-weight: 500; outline: none;
+}
+.ti-campo > textarea { height: auto; padding: 10px 12px; }
+.ti-rejilla-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ti-total-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14.5px; color: var(--texto-2); padding: 3px 0; }
+.ti-total-fila b { color: var(--texto); font-variant-numeric: tabular-nums; }
+.ti-total-fila.grande { font-size: 17px; font-weight: 800; color: var(--marca); border-top: 1px solid var(--borde); margin-top: 6px; padding-top: 8px; }
+.ti-total-fila.grande b { color: var(--marca); font-size: 19px; }
+
+/* ── Ventanas (Modal) ─────────────────────────────────────────────────── */
+.ti-modal-velo {
+  position: fixed; inset: 0; z-index: 100; background: rgba(31, 26, 43, .55);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.ti-modal {
+  width: 100%; max-width: 680px; max-height: 94vh; max-height: 94dvh; overflow-y: auto;
+  background: var(--fondo); border-radius: 22px 22px 0 0; box-shadow: var(--sombra-alta);
+  overscroll-behavior: contain;
+}
+/* Alto del título: lo usa la barrita de secciones del formulario para pegarse debajo. */
+.ti-modal { --ti-cab-alto: 69px; }
+.ti-modal-cab {
+  position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+  padding: 12px 10px 12px 18px; background: var(--superficie); border-bottom: 1px solid var(--borde);
+  border-radius: 22px 22px 0 0;
+}
+.ti-modal-cab h2 { flex: 1; min-width: 0; margin: 0; font-size: 17.5px; font-weight: 800; color: var(--marca); line-height: 1.2; overflow-wrap: anywhere; }
+.ti-modal-cerrar {
+  width: 44px; height: 44px; flex-shrink: 0; border: none; border-radius: 14px; cursor: pointer;
+  background: var(--fondo); color: var(--texto-2); font-size: 20px; line-height: 1;
+}
+.ti-modal-cerrar:active { background: var(--primario-suave); }
+.ti-modal-cuerpo { padding: 14px 16px calc(18px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) {
+  .ti-modal-velo { align-items: center; padding: 24px; }
+  .ti-modal { border-radius: 20px; max-height: 90vh; }
+  .ti-modal-cab { border-radius: 20px 20px 0 0; }
+}
+
+/* Barra de acciones pegada abajo de una ventana */
+.ti-barra {
+  position: sticky; bottom: 0; z-index: 4; display: flex; align-items: center; gap: 8px;
+  margin: 16px -16px calc(-18px - env(safe-area-inset-bottom));
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--superficie); border-top: 1px solid var(--borde);
+  box-shadow: 0 -8px 20px rgba(31, 26, 43, .07);
+}
+.ti-barra-total { flex: 1; min-width: 0; line-height: 1.15; }
+.ti-barra-total .t { font-size: 12px; font-weight: 700; color: var(--texto-3); text-transform: uppercase; letter-spacing: .06em; }
+.ti-barra-total .n { font-size: 19px; font-weight: 800; color: var(--marca); font-variant-numeric: tabular-nums; }
+.ti-barra-total .s { font-size: 12.5px; font-weight: 700; color: var(--peligro); }
+.ti-barra-total .s.ok { color: var(--ok); }
+
+/* ── Avisos flotantes (lo que antes salía arriba a la derecha) ────────── */
+.ti-avisos {
+  position: fixed; z-index: 9999; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top));
+  display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none;
+}
+.ti-toast {
+  pointer-events: auto; width: 100%; max-width: 460px; display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px 13px 16px; border-radius: 14px; color: #fff; font-size: 15px; font-weight: 600; line-height: 1.35;
+  background: var(--marca); box-shadow: var(--sombra-alta); animation: ti-baja .22s ease-out;
+}
+.ti-toast.error { background: var(--peligro); }
+.ti-toast.success { background: var(--ok); }
+.ti-toast button {
+  flex-shrink: 0; min-height: 36px !important; padding: 0 13px; border-radius: 10px; cursor: pointer;
+  background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .45); color: #fff;
+  font-size: 13.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em;
+}
+@keyframes ti-baja { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+/* ── Pregunta de confirmación ─────────────────────────────────────────── */
+.ti-confirma-velo {
+  position: fixed; inset: 0; z-index: 500; background: rgba(31, 26, 43, .62);
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+}
+.ti-confirma {
+  width: 100%; max-width: 420px; background: var(--superficie); border-radius: 20px; padding: 22px 20px 16px; box-shadow: var(--sombra-alta);
+}
+.ti-confirma h3 { margin: 0 0 8px; font-size: 18.5px; font-weight: 800; color: var(--marca); line-height: 1.2; }
+.ti-confirma .msg { font-size: 15.5px; color: var(--texto-2); line-height: 1.5; margin-bottom: 18px; }
+.ti-confirma .acc { display: flex; gap: 10px; }
+
+/* ── Vacío ────────────────────────────────────────────────────────────── */
+.ti-vacio { text-align: center; padding: 48px 20px; color: var(--texto-3); }
+.ti-vacio .ico { font-size: 44px; margin-bottom: 8px; }
+.ti-vacio .t { font-size: 16px; font-weight: 700; color: var(--texto-2); }
+.ti-vacio .s { font-size: 14px; margin-top: 4px; }
+
+/* ── Sección plegable de formulario ───────────────────────────────────── */
+.ti-plegable { background: var(--superficie); border: 1px solid var(--borde); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+.ti-plegable > .cab {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer;
+  padding: 13px 14px; border: none; background: transparent; color: var(--texto);
+}
+.ti-plegable > .cab .t { flex: 1; min-width: 0; font-size: 15.5px; font-weight: 700; }
+.ti-plegable > .cab .r { font-size: 13px; color: var(--texto-3); font-weight: 500; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ti-plegable > .cab .f { font-size: 13px; color: var(--texto-3); transition: transform .18s; }
+.ti-plegable.abierta > .cab .f { transform: rotate(180deg); }
+.ti-plegable.abierta > .cab { border-bottom: 1px solid var(--borde); background: var(--superficie-2); }
+.ti-plegable > .cuerpo { padding: 12px 14px 14px; }
+.ti-plegable .marca-ok { color: var(--ok); font-weight: 800; }
+
+/* ── Teléfono ─────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .ti-top { display: flex !important; }
+  .ti-nav { display: flex !important; }
+  .ti-lado { display: none !important; }
+  .ti-flotante { display: inline-flex; }
+  .ti-con-flotante, .main-area.ti-con-flotante { padding-bottom: calc(var(--nav-alto) + 92px + env(safe-area-inset-bottom)) !important; }
+  .ti-cab { padding: 12px 14px 10px; }
+  .ti-pastillas { padding: 9px 14px; }
+}
+@media (min-width: 768px) {
+  .ti-lado { display: flex !important; }
+  .ti-top, .ti-nav { display: none !important; }
+  .ti-avisos { left: auto; right: 18px; top: 18px; align-items: flex-end; }
+}
+
+/* ── Modo nocturno ────────────────────────────────────────────────────────
+   Sigue siendo por inversión de colores sobre #root (ver index.html). Las
+   barras nuevas son claras, así que ya NO se contra-invierten: se oscurecen
+   junto con el resto. Solo fotos, video y lo marcado .no-invert se respetan. */
+
+@keyframes slideDown { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }

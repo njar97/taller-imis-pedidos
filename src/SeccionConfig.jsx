@@ -15,6 +15,7 @@ import { leerEquipos, guardarEquipo, borrarEquipo } from "./lib/capacidad.js";
 import { leerUsuarios, guardarUsuario, borrarUsuario } from "./lib/usuarios.js";
 import { leerInvitaciones, generarInvitacion, revocarInvitacion, estadoInvitacion, urlInvitacion } from "./lib/invitaciones.js";
 import { getTema, setTema } from "./lib/tema.js";
+import { costurerasGuardadas, limpiarCostureras } from "./lib/costureras.js";
 
 const INP = {
   width: "100%", padding: "8px 10px", borderRadius: 8,
@@ -80,6 +81,26 @@ export default function SeccionConfig({ onConfigCambia, onVerComoOperario }) {
 
       {/* Apariencia — modo nocturno */}
       <TemaEditor />
+
+      {/* Costureras: a quién se le asigna un pedido */}
+      <CosturerasEditor
+        guardadas={config.costureras}
+        onGuardar={async (lista) => {
+          const ok = await guardarConfig("costureras", lista);
+          if (ok) {
+            setConfig(c => ({ ...c, costureras: lista }));
+            // Que el formulario y el detalle la usen ya, sin esperar la recarga.
+            if (typeof window !== "undefined") {
+              window.__TALLER_CONFIG__ = { ...(window.__TALLER_CONFIG__ || {}), costureras: lista };
+            }
+            pushToast("Lista de costureras guardada", "success");
+            if (onConfigCambia) onConfigCambia();
+          } else {
+            pushToast("No se pudo guardar la lista. Revise la conexión e intente de nuevo.", "error", 6000);
+          }
+          return ok;
+        }}
+      />
 
       {/* Datos fiscales editables */}
       <DatosFiscalesEditor
@@ -163,6 +184,86 @@ export default function SeccionConfig({ onConfigCambia, onVerComoOperario }) {
       </div>
     </div>
     </div>
+  );
+}
+
+// Lista de costureras para asignar pedidos. Antes estaba fija en el programa:
+// para agregar a una persona nueva había que pedir un cambio.
+function CosturerasEditor({ guardadas, onGuardar }) {
+  const inicial = () => {
+    const g = limpiarCostureras(guardadas);
+    return g.length ? g : costurerasGuardadas();
+  };
+  const [lista, setLista] = useState(inicial);
+  const [nueva, setNueva] = useState("");
+  const [guardando, setGuardando] = useState(false);
+  const cambio = JSON.stringify(lista) !== JSON.stringify(inicial());
+
+  const agregar = () => {
+    const n = nueva.trim().replace(/\s+/g, " ");
+    if (!n) return;
+    if (lista.some(x => x.toLowerCase() === n.toLowerCase())) {
+      pushToast(`«${n}» ya está en la lista`, "error");
+      return;
+    }
+    setLista(l => [...l, n]);
+    setNueva("");
+  };
+
+  const guardar = async () => {
+    if (!lista.length) {
+      pushToast("Deje al menos una persona en la lista", "error");
+      return;
+    }
+    setGuardando(true);
+    await onGuardar(lista);
+    setGuardando(false);
+  };
+
+  return (
+    <Seccion titulo="✂️ Costureras" color="#1A5FA8">
+      <p style={{ fontSize: 14, color: "var(--texto-2)", margin: "0 0 10px", lineHeight: 1.45 }}>
+        Las personas a quienes se les asigna un pedido. Quitar a alguien de aquí no cambia los pedidos que ya tiene.
+      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        {lista.map(n => (
+          <span key={n} className="ti-etq marca" style={{ fontSize: 15, padding: "4px 4px 4px 13px", borderRadius: 20 }}>
+            {n}
+            <button
+              type="button"
+              aria-label={`Quitar a ${n}`}
+              onClick={() => setLista(l => l.filter(x => x !== n))}
+              style={{
+                width: 32, height: 32, minHeight: 32, border: "none", borderRadius: 16, cursor: "pointer",
+                background: "transparent", color: "var(--primario-fuerte)", fontSize: 16, lineHeight: 1,
+              }}
+            >
+              ✕
+            </button>
+          </span>
+        ))}
+        {lista.length === 0 && <span style={{ fontSize: 14, color: "var(--texto-3)" }}>La lista está vacía.</span>}
+      </div>
+      <div style={{ display: "flex", gap: 8 }}>
+        <input
+          className="ti-entrada"
+          style={{ marginTop: 0, flex: 1, minWidth: 0 }}
+          value={nueva}
+          onChange={e => setNueva(e.target.value)}
+          onKeyDown={e => { if (e.key === "Enter") agregar(); }}
+          placeholder="Nombre de la costurera"
+          maxLength={40}
+        />
+        <button type="button" className="ti-btn suave" onClick={agregar} disabled={!nueva.trim()}>
+          Agregar
+        </button>
+      </div>
+      {cambio && (
+        <button type="button" className="ti-btn primario bloque" onClick={guardar} disabled={guardando} style={{ marginTop: 12 }}>
+          {guardando ? "Guardando…" : "Guardar lista"}
+        </button>
+      )}
+    </Seccion>
   );
 }
 

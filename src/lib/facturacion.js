@@ -171,16 +171,73 @@ export function olvidarTokenPuente() {
 export const tipoSugerido = (pedido) =>
   (pedido?.tipoDocumento || "").startsWith("Crédito Fiscal") ? "03" : "01";
 
-// Cuánto lleva facturado el pedido (sin contar lo anulado, invalidado ni rechazado) y cuánto falta.
+// ¿La factura sigue valiendo? No cuentan las anuladas, invalidadas ni
+// rechazadas, ni las de PRUEBA (ambiente "00"): esas no existen para Hacienda.
+const esVigente = f =>
+  !/^(ANULAD|INVALID|RECHAZ)/.test((f?.estado || "").toUpperCase()) && String(f?.ambiente || "01") !== "00";
+
+/** Facturas reales y vigentes de un pedido. */
+export const facturasVigentes = facturas => (facturas || []).filter(esVigente);
+
+// Cuánto lleva facturado el pedido (sin contar lo anulado, invalidado, rechazado ni las pruebas) y cuánto falta.
 // Sirve para no facturar dos veces lo mismo al dividir por partes o cobrar
 // anticipos: sin este número, cada factura se arma "a ciegas".
 export function totalFacturado(facturas, totalPedido) {
-  const facturado = +(facturas || [])
-    .filter(f => !/^(ANULAD|INVALID|RECHAZ)/.test((f.estado || "").toUpperCase()))
+  const facturado = +facturasVigentes(facturas)
     .reduce((s, f) => s + (parseFloat(f.total) || 0), 0)
     .toFixed(2);
   const saldo = totalPedido != null ? +(totalPedido - facturado).toFixed(2) : null;
   return { facturado, saldo };
+}
+
+// ── Candados antes de emitir (auditoría 25-dic-2026) ──
+// De las 17 facturas reales emitidas desde la app, 6 hubo que invalidarlas:
+// una salió con el NIT de la otra empresa, tres por un total distinto al
+// precio del pedido (una por 3 centavos de redondeo) y una fue la misma
+// factura emitida dos veces con 4 minutos de diferencia. La pantalla avisaba
+// en letra chica; ahora frena.
+
+/**
+ * Motivos para frenar antes de emitir OTRA factura del mismo pedido.
+ * Devuelve frases listas para mostrar (lista vacía = nada raro).
+ */
+export function alertasDuplicado(facturas, monto, totalPedido, ahora = Date.now()) {
+  const vig = facturasVigentes(facturas);
+  if (!vig.length) return [];
+  const m = +Number(monto || 0).toFixed(2);
+  const out = [];
+  const igual = vig.find(f => Math.abs((parseFloat(f.total) || 0) - m) <= 0.01);
+  if (igual)
+    out.push(`Este pedido ya tiene una factura vigente por ${fmt$(m)}${igual.numero_control ? ` (${igual.numero_control})` : ""}.`);
+  const minutos = f => {
+    const t = Date.parse(f.creado_en || "");
+    return Number.isFinite(t) ? (ahora - t) / 60000 : null;
+  };
+  const reciente = vig.find(f => { const min = minutos(f); return min !== null && min >= 0 && min < 15; });
+  if (reciente) {
+    const min = Math.max(1, Math.round(minutos(reciente)));
+    out.push(`Hace ${min} minuto${min === 1 ? "" : "s"} se emitió una factura de este pedido.`);
+  }
+  const total = Number(totalPedido) || 0;
+  const { facturado } = totalFacturado(vig, total);
+  if (total > 0 && facturado + m > total + 0.01)
+    out.push(`Con esta, el pedido quedaría facturado por ${fmt$(+(facturado + m).toFixed(2))}: más que su precio (${fmt$(total)}).`);
+  return out;
+}
+
+/**
+ * Descripción para facturar el pedido completo en UNA sola línea, cuando el
+ * precio acordado no es la suma de las prendas (descuento, redondeo):
+ * "30 Camisa tipo polo, 12 Pantalón de vestir".
+ */
+export function descripcionResumen(pedido, d = detalleFactura(pedido)) {
+  const cuenta = new Map();
+  for (const l of d?.lineas || []) {
+    const nombre = descripcionItem(l, pedido);
+    cuenta.set(nombre, (cuenta.get(nombre) || 0) + (Number(l.qty) || 0));
+  }
+  const txt = [...cuenta].map(([n, q]) => (q > 0 ? `${q} ${n}` : n)).join(", ");
+  return (txt || pedido?.tipoPrenda || pedido?.cliente || `Pedido #${pedido?.id}`).slice(0, 250);
 }
 
 // Descripción del ítem para el DTE. La línea del carrito dice solo "Camisa";

@@ -6,6 +6,7 @@ import { CUEL_E, CUEL_EC } from "./lib/constants.js";
 import { dbCuelBorrar as gsCuelBorrar, dbCuelCrear as gsCuelCrear, dbCuelGuardar as gsCuelGuardar } from "./lib/db.js";
 import { guardarSeguro, vaciarCola } from "./lib/colaGuardado.js";
 import { pushToast } from "./lib/feedback.js";
+import { hoy, diasPara } from "./lib/fechas.js";
 import { useDebouncedCallback } from "./lib/hooks.js";
 import { Modal } from "./lib/Modal.jsx";
 import ModalVersionesPedido from "./ModalVersionesPedido.jsx";
@@ -19,8 +20,8 @@ import { useState, useRef, useEffect, lazy, Suspense } from "react";
 // Catálogo de diseños — carga diferida, solo si se abre
 const CatalogoTejidos = lazy(() => import("./CatalogoTejidos.jsx"));
 
-const hoyC = () => new Date().toISOString().split("T")[0];
-const diasC = f => (f ? Math.ceil((new Date(f + "T12:00:00") - new Date()) / 86400000) : null);
+const hoyC = () => hoy();
+const diasC = f => diasPara(f);
 const fmt$C = n => "$" + parseFloat(n || 0).toFixed(2);
 
 // ── CuelloModal ──────────────────────────────────────────

@@ -2,7 +2,9 @@
 // + tela/color + fecha + costurera + opcionales + facturación + fotos.
 // Antes vivía como FormPedido compilado en main.js (~748 líneas).
 
-import { COLABORADORAS, ESTATUS, TIPO_DOC } from "./lib/constants.js";
+import { TIPO_DOC, opcionesEstatus } from "./lib/constants.js";
+import { listaCostureras } from "./lib/costureras.js";
+import { Aviso } from "./lib/kit.jsx";
 
 // Tallas del desglose de "otras prendas del pedido". Letras y numéricas de
 // niño, que son las que se usan en el taller; no incluye "A medida" porque acá
@@ -11,7 +13,7 @@ const TODAS_TALLAS_COMP = [
   "XS", "S", "M", "L", "XL", "2XL", "3XL",
   "2", "4", "6", "8", "10", "12", "14", "16",
 ];
-import { PEDIDO_BASE, fmt$, itemsResumen, medInit, resolverConjunto, cantidadComponente } from "./lib/dominio.js";
+import { PEDIDO_BASE, fmt$, dinero, hoy, itemsResumen, medInit, resolverConjunto, cantidadComponente, detalleFactura, montoNum } from "./lib/dominio.js";
 import { pushToast, pushConfirm, pushUndo } from "./lib/feedback.js";
 import { useDebouncedCallback } from "./lib/hooks.js";
 import { buscarClienteFiscal, buscarClientesFiscalesPorNombre, nitLimpio } from "./lib/clientesFiscales.js";
@@ -237,6 +239,11 @@ export default function FormPedido({
   const saldo = parseFloat(f.precio || 0) - anticopoEfectivo;
   // Pedidos viejos (cantidades en tallasQty) o solo con componentes del
   // kit no podían ni corregir el teléfono: "agregá al menos una talla".
+  // ¿La suma de las prendas da el precio total? (misma cuenta que la factura)
+  const cuadre = useMemo(
+    () => detalleFactura(f),
+    [f.precio, f.tallasItems, f.personas, f.componentes, f.modoRegistro, f.tipoPrenda] // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const tieneCantidad =
     (f.tallasItems || []).some(it => Number(it.qty) > 0) ||
     (f.personas || []).length > 0 ||
@@ -441,7 +448,7 @@ export default function FormPedido({
     }
     // Sanidad de fechas — avisa pero no bloquea (puede haber casos legítimos
     // de fechas atrasadas, ej. registrar un pedido viejo).
-    const hoyStr = new Date().toISOString().slice(0, 10);
+    const hoyStr = hoy();
     if (f.fechaEntrega < hoyStr) {
       pushToast("⚠️ La fecha de entrega ya pasó — revisá si es correcto", "info");
     }
@@ -1307,7 +1314,7 @@ export default function FormPedido({
       {/* ── Costurera ───────────────────────────────── */}
       <SeccionOpcional id="sec-costurera" titulo="Costurera" icon="✂️" color="#007BFF" defaultOpen={llenoCosturera} textoCerrado="▼">
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
-        {COLABORADORAS.map(c => {
+        {listaCostureras(f.costurera).map(c => {
           const activo = f.costurera === c;
           const esSinAsignar = c === "(Sin asignar)";
           return (
@@ -1441,8 +1448,8 @@ export default function FormPedido({
           id="sec-precio"
           titulo={
             totalTallasAuto > 0
-              ? `💰 Precio y adelanto — Total: $${totalTallasAuto.toFixed(2)} (${totalPzasAuto} pzas)`
-              : "💰 Precio y adelanto"
+              ? `Precio y adelanto — Total: $${totalTallasAuto.toFixed(2)} (${totalPzasAuto} piezas)`
+              : "Precio y adelanto"
           }
           icon="💰"
           color="#27AE60"
@@ -1859,25 +1866,54 @@ export default function FormPedido({
         </div>
       </SeccionOpcional>
 
-      {/* ── Estatus ─────────────────────────────────── */}
+      {/* ── Estado ──────────────────────────────────── */}
       <div style={{ marginTop: 10 }}>
-        <label style={LBL}>Estatus del pedido</label>
+        <label style={LBL}>Estado del pedido</label>
         <select
           style={INP}
           value={f.estatus}
           onChange={e => s("estatus", e.target.value)}
         >
-          {ESTATUS.map(e => <option key={e}>{e}</option>)}
+          {opcionesEstatus(f.estatus, { conCotizacion: true }).map(e => <option key={e}>{e}</option>)}
         </select>
       </div>
 
-      {/* ── Acciones ────────────────────────────────── */}
-      <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 22 }}>
-        <button onClick={handleCancelar} style={BTN("#aaa")}>
+      {/* El precio escrito no es la suma de las prendas. Puede ser un descuento
+          (está bien) o un descuido — y con eso la factura sale por otro monto:
+          así se invalidaron tres facturas en 2026. Se avisa antes de guardar. */}
+      {esAdmin && cuadre.descuadre && montoNum(f.precio) > 0 && (
+        <Aviso tono="alerta" style={{ marginTop: 14, marginBottom: 0 }}>
+          El precio total es <b>{fmt$(montoNum(f.precio))}</b>, pero las prendas suman{" "}
+          <b>{fmt$(cuadre.sumaLineas)}</b>. Si es un descuento o un redondeo, está bien; si no, corríjalo
+          antes de facturar.
+          <div style={{ marginTop: 8 }}>
+            <button
+              type="button"
+              className="ti-btn chico"
+              onClick={() => setF(p => ({ ...p, precio: cuadre.sumaLineas.toFixed(2), _precioManual: false }))}
+            >
+              Usar {fmt$(cuadre.sumaLineas)}
+            </button>
+          </div>
+        </Aviso>
+      )}
+
+      {/* ── Acciones: siempre a la vista, pegadas abajo ─ */}
+      <div className="ti-barra">
+        {esAdmin && montoNum(f.precio) > 0 ? (
+          <div className="ti-barra-total">
+            <div className="t">Total</div>
+            <div className="n">{dinero(montoNum(f.precio))}</div>
+            <div className={"s" + (saldo > 0.009 ? "" : " ok")}>{saldo > 0.009 ? `Resta ${dinero(saldo)}` : "Pagado ✓"}</div>
+          </div>
+        ) : (
+          <div style={{ flex: 1 }} />
+        )}
+        <button type="button" className="ti-btn fantasma" onClick={handleCancelar}>
           Cancelar
         </button>
-        <button onClick={handleGuardar} style={BTN("#9B59B6")}>
-          {initial ? "💾 Guardar cambios" : (f.esCotizacion || f.estatus === "Cotización") ? "💾 Crear cotización" : "💾 Crear pedido"}
+        <button type="button" className="ti-btn primario" onClick={handleGuardar}>
+          {initial && initial.id ? "Guardar cambios" : (f.esCotizacion || f.estatus === "Cotización") ? "Crear cotización" : "Crear pedido"}
         </button>
       </div>
     </div>

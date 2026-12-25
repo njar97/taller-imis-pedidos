@@ -7,6 +7,7 @@ import { BORD_E, BORD_EC, DISENO_EST, POSICIONES_BORD, SOPORTES_BORD, TIPO_DOC }
 import { dbBordBorrar as gsBordBorrar, dbBordCrear as gsBordCrear, dbBordGuardar as gsBordGuardar } from "./lib/db.js";
 import { guardarSeguro, vaciarCola } from "./lib/colaGuardado.js";
 import { pushToast } from "./lib/feedback.js";
+import { hoy, diasPara } from "./lib/fechas.js";
 import { useDebouncedCallback } from "./lib/hooks.js";
 import { Modal } from "./lib/Modal.jsx";
 import ModalVersionesPedido from "./ModalVersionesPedido.jsx";
@@ -22,8 +23,8 @@ const CatalogoDisenos = lazy(() => import("./CatalogoDisenos.jsx"));
 
 const cargarLectorBordado = () => import("./leerBordado.js").then(m => m.leerMetadataBordado);
 
-const hoyB = () => new Date().toISOString().split("T")[0];
-const diasB = f => (f ? Math.ceil((new Date(f + "T12:00:00") - new Date()) / 86400000) : null);
+const hoyB = () => hoy();
+const diasB = f => diasPara(f);
 const fmt$B = n => "$" + parseFloat(n || 0).toFixed(2);
 
 // ── BordadoModal ─────────────────────────────────────────
@@ -261,7 +262,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
     const n = initial ? initial.id : "???";
     const c = (f.cliente || "Cliente").replace(/\s+/g, "-").substring(0, 12);
     const d = (f.diseño || "Diseño").replace(/\s+/g, "-").substring(0, 12);
-    const fe = (f.fechaEntrega || new Date().toISOString().split("T")[0]).replace(/-/g, "");
+    const fe = (f.fechaEntrega || hoy()).replace(/-/g, "");
     return `BORD-${String(n).padStart(3, "0")}_${c}_${d}_${fe}.emb`;
   };
 

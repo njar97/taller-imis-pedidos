@@ -6,6 +6,7 @@
 import { _subscribeToasts, _getToasts, _subscribeConfirm, _getConfirm, _clearConfirm } from "./feedback.js";
 import { comprimirImagen, imgSrc } from "./imagenes.js";
 import { copiarWA } from "./whatsapp.js";
+import { hoy, sumarDias } from "./fechas.js";
 
 import { useState, useEffect, useRef } from "react";
 
@@ -45,60 +46,12 @@ export function Toaster() {
   const items = useToasts();
   if (!items.length) return null;
   return (
-    <div
-      style={{
-        position: "fixed",
-        top: 16,
-        right: 16,
-        zIndex: 9999,
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        pointerEvents: "none",
-        maxWidth: "calc(100vw - 32px)",
-      }}
-    >
+    <div className="ti-avisos" role="status" aria-live="polite">
       {items.map(t => (
-        <div
-          key={t.id}
-          style={{
-            background:
-              t.kind === "error" ? "#DC3545" :
-              t.kind === "success" ? "#28A745" :
-              "#2C1654",
-            color: "#fff",
-            padding: "12px 16px",
-            borderRadius: 10,
-            fontSize: 13,
-            fontWeight: 600,
-            boxShadow: "0 6px 24px rgba(0,0,0,0.25)",
-            pointerEvents: "auto",
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-          }}
-        >
-          <span style={{ flex: 1 }}>{t.msg}</span>
+        <div key={t.id} className={"ti-toast" + (t.kind === "error" ? " error" : t.kind === "success" ? " success" : "")}>
+          <span style={{ flex: 1, minWidth: 0 }}>{t.msg}</span>
           {t.accion && (
-            <button
-              onClick={t.accion.onClick}
-              style={{
-                background: "rgba(255,255,255,0.2)",
-                border: "1px solid rgba(255,255,255,0.4)",
-                color: "#fff",
-                padding: "4px 12px",
-                borderRadius: 6,
-                fontWeight: 800,
-                fontSize: 12,
-                cursor: "pointer",
-                fontFamily: "inherit",
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
-                flexShrink: 0,
-              }}
-            >
-              {t.accion.label}
-            </button>
+            <button type="button" onClick={t.accion.onClick}>{t.accion.label}</button>
           )}
         </div>
       ))}
@@ -123,65 +76,15 @@ export function ConfirmDialog() {
     resolver(v);
   };
   return (
-    <div
-      onClick={() => close(false)}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.65)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 500,
-        padding: 16,
-      }}
-    >
-      <div
-        onClick={e => e.stopPropagation()}
-        style={{
-          background: "#fff",
-          borderRadius: 16,
-          padding: 24,
-          maxWidth: 380,
-          width: "100%",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.3)",
-        }}
-      >
-        {c.titulo && (
-          <h3 style={{ margin: "0 0 8px", color: "#2C1654", fontSize: 16 }}>{c.titulo}</h3>
-        )}
-        <div style={{ color: "#444", fontSize: 14, marginBottom: 18, lineHeight: 1.5 }}>
-          {c.msg}
-        </div>
-        <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-          <button
-            onClick={() => close(false)}
-            style={{
-              padding: "10px 18px",
-              borderRadius: 8,
-              border: "1.5px solid #e0e0e0",
-              background: "#fff",
-              color: "#666",
-              cursor: "pointer",
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-          >
+    <div className="ti-confirma-velo" onClick={() => close(false)}>
+      <div className="ti-confirma" role="alertdialog" aria-modal="true" onClick={e => e.stopPropagation()}>
+        {c.titulo && <h3>{c.titulo}</h3>}
+        <div className="msg">{c.msg}</div>
+        <div className="acc">
+          <button type="button" className="ti-btn ancho" onClick={() => close(false)}>
             {c.cancelLabel || "Cancelar"}
           </button>
-          <button
-            onClick={() => close(true)}
-            style={{
-              padding: "10px 18px",
-              borderRadius: 8,
-              border: "none",
-              background: c.danger ? "#DC3545" : "#9B59B6",
-              color: "#fff",
-              cursor: "pointer",
-              fontSize: 13,
-              fontWeight: 700,
-            }}
-          >
+          <button type="button" className={"ti-btn ancho " + (c.danger ? "rojo" : "primario")} onClick={() => close(true)}>
             {c.okLabel || "Confirmar"}
           </button>
         </div>
@@ -542,9 +445,7 @@ export function FechasRapidas({ onChange }) {
   const [sel, setSel] = useState(null);
   function elegir(d, i) {
     setSel(i);
-    const fecha = new Date();
-    fecha.setDate(fecha.getDate() + d);
-    onChange(fecha.toISOString().split("T")[0]);
+    onChange(sumarDias(hoy(), d));
   }
   return (
     <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>
@@ -583,44 +484,15 @@ export function SeccionOpcional({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div
-      id={id}
-      style={{
-        border: "1.5px solid " + (open ? color + "40" : "#f0f0f0"),
-        borderRadius: 10,
-        overflow: "hidden",
-        marginBottom: 8,
-        scrollMarginTop: 80,
-      }}
-    >
-      <button
-        onClick={() => setOpen(v => !v)}
-        style={{
-          width: "100%",
-          padding: "10px 14px",
-          border: "none",
-          background: open ? "#fafafa" : "#fff",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          gap: 8,
-          textAlign: "left",
-          fontFamily: "inherit",
-        }}
-      >
-        <span style={{ fontSize: 16 }}>{icon}</span>
-        <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: open ? color : "#888" }}>
-          {titulo}
-        </span>
-        <span style={{ fontSize: 12, color: "#ccc", fontWeight: 700 }}>
-          {open ? "▲" : textoCerrado}
+    <div id={id} className={"ti-plegable" + (open ? " abierta" : "")} style={{ scrollMarginTop: 136 }}>
+      <button type="button" className="cab" onClick={() => setOpen(v => !v)} aria-expanded={open}>
+        <span style={{ fontSize: 19, lineHeight: 1 }} aria-hidden="true">{icon}</span>
+        <span className="t" style={open ? { color } : undefined}>{titulo}</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: open ? "var(--texto-3)" : "var(--primario)", whiteSpace: "nowrap" }}>
+          {open ? "▲ Cerrar" : textoCerrado}
         </span>
       </button>
-      {open && (
-        <div style={{ padding: "12px 14px", borderTop: "1px solid #f0f0f0", background: "#fafafa" }}>
-          {children}
-        </div>
-      )}
+      {open && <div className="cuerpo">{children}</div>}
     </div>
   );
 }
@@ -692,24 +564,15 @@ export function WABtn({ p, esAdmin }) {
   const [ok, setOk] = useState(false);
   return (
     <button
+      type="button"
+      className="ti-mini"
       onClick={() => {
         copiarWA(p, esAdmin);
         setOk(true);
         setTimeout(() => setOk(false), 2200);
       }}
-      title="Copiar info para WhatsApp"
-      style={{
-        padding: "4px 8px",
-        borderRadius: 6,
-        border: "1.5px solid " + (ok ? "#25D366" : "#e0e0e0"),
-        background: ok ? "#e8fdf0" : "#fff",
-        cursor: "pointer",
-        fontSize: 11,
-        color: ok ? "#25D366" : "#555",
-        fontWeight: ok ? 700 : 400,
-        transition: "all .2s",
-        whiteSpace: "nowrap",
-      }}
+      title="Copiar el resumen para WhatsApp"
+      style={ok ? { borderColor: "var(--ok)", background: "var(--ok-suave)" } : undefined}
     >
       {ok ? "✅" : "📋"}
     </button>

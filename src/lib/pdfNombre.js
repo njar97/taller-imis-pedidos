@@ -17,7 +17,9 @@ function slugify(s) {
     .slice(0, 40);                                      // máx 40 chars
 }
 
-const hoyStr = () => new Date().toISOString().split("T")[0];
+import { hoy } from "./fechas.js";
+
+const hoyStr = () => hoy();
 
 // Genera nombre inteligente: "COT-0017_Ministerio-de-Cultura_2026-05-22"
 // El user puede tener nombre largo de cliente → lo recortamos.

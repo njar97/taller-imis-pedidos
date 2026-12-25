@@ -4,16 +4,16 @@
 // Se devuelve un array de items con shape { id, label, icon, soloAdmin? }.
 
 const ADMIN_NAV = [
-  { id: "estadisticas", label: "Estadísticas", icon: "📊" },
-  { id: "calendario",   label: "Calendario",   icon: "📅" },
   { id: "pedidos",      label: "Confección",   icon: "✂️" },
   { id: "cotizaciones", label: "Cotizaciones", icon: "🧮", soloAdmin: true },
   { id: "bordados",     label: "Bordados",     icon: "🪡" },
   { id: "cuellos",      label: "Cuellos",      icon: "🧶" },
-  { id: "impresos",     label: "Impresos",     icon: "🖨️", soloAdmin: true },
-  { id: "inventario",   label: "Inventario",   icon: "📦", soloAdmin: true },
-  { id: "catalogo",     label: "Catálogo",     icon: "🧵" },
+  { id: "calendario",   label: "Calendario",   icon: "📅" },
   { id: "clientes",     label: "Clientes",     icon: "👥" },
+  { id: "catalogo",     label: "Catálogo",     icon: "🧵" },
+  { id: "inventario",   label: "Inventario",   icon: "📦", soloAdmin: true },
+  { id: "impresos",     label: "Impresos",     icon: "🖨️", soloAdmin: true },
+  { id: "estadisticas", label: "Estadísticas", icon: "📊" },
   { id: "papelera",     label: "Papelera",     icon: "🗑️", soloAdmin: true },
   { id: "config",       label: "Configuración",icon: "⚙️", soloAdmin: true },
 ];
@@ -24,8 +24,21 @@ const NAV_OPERARIO = {
   cuellos:  { id: "cuellos",  label: "Cuellos",    icon: "🧶" },
 };
 
-// Items que aparecen en la barra inferior (mobile). Los demás caen al menú "Más".
-export const NAV_IDS_VISIBLES = ["pedidos", "bordados", "cuellos", "inventario"];
+// Menú de abajo (teléfono): caben 4 secciones + "Más". Se toman las primeras 4
+// de esta lista que el rol tenga. Antes eran Confección, Bordados, Cuellos e
+// Inventario; las cotizaciones —un tercio de todo lo que se registra— quedaban
+// escondidas en "Más" y Cuellos (casi sin uso) ocupaba un lugar.
+const PRIORIDAD_ABAJO = ["pedidos", "cotizaciones", "bordados", "calendario", "cuellos", "inventario"];
+const CUANTOS_ABAJO = 4;
+
+/** Ids de las secciones que van en el menú de abajo para ESTE menú (rol). */
+export function idsVisibles(nav) {
+  const ids = (nav || []).map(n => n.id);
+  return PRIORIDAD_ABAJO.filter(id => ids.includes(id)).slice(0, CUANTOS_ABAJO);
+}
+
+// Compatibilidad: lo que quedaba importando la lista fija.
+export const NAV_IDS_VISIBLES = PRIORIDAD_ABAJO.slice(0, CUANTOS_ABAJO);
 
 export function getNavItems(rol, esAdmin) {
   if (esAdmin) return ADMIN_NAV;

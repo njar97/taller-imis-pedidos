@@ -1,13 +1,31 @@
-// Tarjeta resumen de un pedido en la lista principal.
-// Antes vivía como CardPedido compilado en main.js (~286 líneas).
+// Tarjeta de un pedido en la lista de confección (teléfono).
+//
+// Rediseño dic-2026: letra más grande, una franja de color a la izquierda que
+// dice de un vistazo si va tarde (rojo) o se entrega pronto (ámbar), la fecha
+// en palabras ("vie 26 dic · Mañana") y el dinero con la misma cuenta que usa
+// el resto de la app (totalPedido / saldoPedido).
+//
+// Conserva todo lo que ya hacía: tocar la tarjeta abre el detalle, cambiar el
+// estado desde la tarjeta, ver fotos, copiar para WhatsApp, editar, y el menú
+// con imprimir, duplicar y eliminar.
 
-import { EC, ESTATUS } from "./lib/constants.js";
-import { fmt$, resumenTallas, itemsResumen, sumarAbonos } from "./lib/dominio.js";
+import { EC, ESTATUS_CERRADOS } from "./lib/constants.js";
+import { dinero, resumenTallas, itemsResumen, totalPedido, saldoPedido } from "./lib/dominio.js";
+import { diasPara, fechaCorta, textoFaltan } from "./lib/fechas.js";
 import { imgSrc } from "./lib/imagenes.js";
 import { copiarWA } from "./lib/whatsapp.js";
 import { TallasChips } from "./SelectorTallas.jsx";
+import { SelectorEstatus, Etq } from "./lib/kit.jsx";
 
 import { useState } from "react";
+
+/** Etiqueta de la fecha de entrega: qué tan cerca o tarde está. */
+export function EtiquetaEntrega({ fecha, cerrado }) {
+  const dias = diasPara(fecha);
+  if (dias === null || cerrado) return null;
+  const tono = dias < 0 ? "peligro" : dias <= 2 ? "alerta" : dias <= 7 ? "info" : "";
+  return <Etq tono={tono}>{textoFaltan(fecha)}</Etq>;
+}
 
 export default function CardPedido({
   p,
@@ -19,13 +37,14 @@ export default function CardPedido({
   onDuplicar,
   onImprimir,
   onVerFoto,
+  onEntregado,
 }) {
-  const saldo = parseFloat(p.precio || 0) - sumarAbonos(p);
-  const dias = p.fechaEntrega
-    ? Math.ceil((new Date(p.fechaEntrega + "T12:00:00") - new Date()) / 86400000)
-    : null;
-  const urgent =
-    dias !== null && dias <= 2 && !["Entregado", "Cancelado", "Cotización"].includes(p.estatus);
+  const total = totalPedido(p);
+  const saldo = saldoPedido(p);
+  const dias = diasPara(p.fechaEntrega);
+  const cerrado = ESTATUS_CERRADOS.includes(p.estatus) || p.estatus === "Cotización";
+  const vencido = !cerrado && dias !== null && dias < 0;
+  const pronto = !cerrado && dias !== null && dias >= 0 && dias <= 2;
 
   const [copiado, setCopiado] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -35,320 +54,165 @@ export default function CardPedido({
     setTimeout(() => setCopiado(false), 2200);
   };
 
+  const items = itemsResumen(p);
+  const piezas = items.reduce((s, it) => s + (parseInt(it.qty, 10) || 0), 0);
   const tallasR = resumenTallas(p);
   const fotos = (p.imagenes || []).filter(i => imgSrc(i));
   const nFotos = fotos.length;
   const tipoIcon = p.tipoCliente === "escuela" ? "🏫" : p.tipoCliente === "empresa" ? "🏢" : "";
+  const nAbonos = (p.abonos || []).length;
+  const conCosturera = p.costurera && p.costurera !== "(Sin asignar)";
+  const franja = vencido ? "var(--peligro)" : pronto ? "#E08A00" : (EC[p.estatus] || {}).fg || "var(--borde-fuerte)";
 
   return (
-    <div
-      className="card-pedido"
-      onClick={() => onVer(p)}
-      style={{
-        background: "#fff",
-        borderRadius: 16,
-        padding: "14px 16px",
-        marginBottom: 10,
-        boxShadow: "0 2px 10px rgba(44,22,84,0.07)",
-        border: urgent ? "1.5px solid #FD7E14" : "1.5px solid transparent",
-        cursor: "pointer",
-      }}
-    >
-      {/* Cabecera: número + cliente + badge estatus */}
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "flex-start",
-          marginBottom: 8,
-          gap: 8,
-        }}
-      >
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontSize: 10, color: "#aaa", fontWeight: 600, letterSpacing: "0.06em", marginBottom: 2 }}>
-            N°<span className="num">{String(p.id).padStart(4, "0")}</span> {tipoIcon}
-          </div>
-          <div style={{ fontSize: 16, fontWeight: 700, color: "#2C1654", lineHeight: 1.2 }}>{p.cliente}</div>
-          {p.nombreContacto && (
-            <div style={{ fontSize: 12, color: "#666", marginTop: 2 }}>👤 {p.nombreContacto}</div>
-          )}
-          {p.costurera && p.costurera !== "(Sin asignar)" && (
-            <div style={{ fontSize: 12, color: "#9B59B6", marginTop: 1 }}>✂️ {p.costurera}</div>
-          )}
+    <div className="ti-tarjeta card-pedido" onClick={() => onVer(p)} style={{ "--franja": franja }}>
+      {/* Número + estado */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+        <div className="ti-tarjeta-num">
+          N.º <span className="ti-num">{String(p.id).padStart(4, "0")}</span> {tipoIcon}
         </div>
-        <select
-          value={p.estatus}
-          onChange={e => onCambiarEstatus(p.id, e.target.value)}
-          onClick={e => e.stopPropagation()}
-          style={{
-            border: "none",
-            background: (EC[p.estatus] || {}).bg,
-            color: (EC[p.estatus] || {}).fg,
-            padding: "5px 10px",
-            borderRadius: 20,
-            fontWeight: 700,
-            fontSize: 11,
-            fontFamily: "inherit",
-            cursor: "pointer",
-            flexShrink: 0,
-            maxWidth: 130,
-          }}
-        >
-          {ESTATUS.map(e => <option key={e}>{e}</option>)}
-        </select>
+        <SelectorEstatus valor={p.estatus} onChange={est => onCambiarEstatus(p.id, est)} />
       </div>
 
-      {/* Tipo de prenda */}
-      {p.tipoPrenda && (
-        <div style={{ fontSize: 13, fontWeight: 600, color: "#444", marginBottom: 5 }}>
+      <div className="ti-tarjeta-cliente">{p.cliente || "(sin nombre)"}</div>
+      {(p.nombreContacto || conCosturera) && (
+        <div className="ti-tarjeta-meta">
+          {p.nombreContacto ? `👤 ${p.nombreContacto}` : ""}
+          {p.nombreContacto && conCosturera ? " · " : ""}
+          {conCosturera ? `✂️ ${p.costurera}` : ""}
+        </div>
+      )}
+
+      {(p.tipoPrenda || piezas > 0) && (
+        <div className="ti-tarjeta-prenda">
           {p.tipoPrenda}
+          {piezas > 0 && (
+            <span style={{ color: "var(--texto-3)", fontWeight: 500 }}>
+              {p.tipoPrenda ? " · " : ""}{piezas} pieza{piezas === 1 ? "" : "s"}
+            </span>
+          )}
         </div>
       )}
 
-      {/* Tallas / items */}
-      {(() => {
-        const items = itemsResumen(p);
-        if (items.length > 0) {
-          return (
-            <div style={{ marginBottom: 6 }}>
-              <TallasChips items={items} compact />
-            </div>
-          );
-        }
-        if (tallasR) {
-          return (
-            <div style={{ fontSize: 12, color: "#E67E22", fontWeight: 700, marginBottom: 5 }}>
-              {tallasR}
-            </div>
-          );
-        }
-        return null;
-      })()}
+      {items.length > 0 ? (
+        <div style={{ marginTop: 7 }}><TallasChips items={items} compact /></div>
+      ) : tallasR ? (
+        <div style={{ fontSize: 13.5, color: "#B85C00", fontWeight: 700, marginTop: 5 }}>{tallasR}</div>
+      ) : null}
 
-      {/* Badges + fotos */}
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 4, alignItems: "center" }}>
-        {p.tieneBordado && (
-          <span
-            style={{
-              fontSize: 11,
-              background: "#FCE4EC",
-              color: "#880E4F",
-              padding: "3px 9px",
-              borderRadius: 20,
-              fontWeight: 700,
-            }}
-          >
-            🪡 Bordado
-          </span>
-        )}
-        {nFotos > 0 && (
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
-            {fotos.slice(0, 3).map((img, i) => (
-              <img
-                key={i}
-                src={imgSrc(img)}
-                onClick={e => {
-                  e.stopPropagation();
-                  onVerFoto && onVerFoto({ imgs: fotos.map(imgSrc), idx: i });
-                }}
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 8,
-                  objectFit: "contain",
-                  background: "#f5f5f5",
-                  border: "1.5px solid " + (img.driveUrl ? "#a8d8a8" : "#e8e0f0"),
-                  cursor: "zoom-in",
-                  flexShrink: 0,
-                  transition: "transform .15s",
-                }}
-              />
-            ))}
-            {nFotos > 3 && (
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 8,
-                  background: "#f0ebf8",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 11,
-                  color: "#7B5EA7",
-                  fontWeight: 700,
-                  border: "1.5px solid #e8e0f0",
-                }}
-              >
-                +{nFotos - 3}
-              </div>
-            )}
-          </div>
-        )}
+      {/* Entrega */}
+      <div className="ti-fila" style={{ marginTop: 9 }}>
+        {p.fechaEntrega ? (
+          <>
+            <span style={{ fontSize: 14, fontWeight: 600, color: vencido ? "var(--peligro)" : "var(--texto-2)" }}>
+              📅 {fechaCorta(p.fechaEntrega)}
+            </span>
+            <EtiquetaEntrega fecha={p.fechaEntrega} cerrado={cerrado} />
+          </>
+        ) : !cerrado ? (
+          <Etq>Sin fecha de entrega</Etq>
+        ) : null}
+        {p.tieneBordado && <Etq tono="marca">🪡 Bordado</Etq>}
       </div>
 
-      {/* Fecha entrega + días restantes */}
-      {p.fechaEntrega && (
-        <div style={{ marginTop: 6, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span
-            style={{
-              fontSize: 12,
-              color: urgent ? "#E63946" : "#666",
-              fontWeight: urgent ? 700 : 500,
-            }}
-          >
-            {urgent ? "⚠️ " : "📌 "}
-            {p.fechaEntrega}
-          </span>
-          {dias !== null && !["Entregado", "Cancelado", "Cotización"].includes(p.estatus) && (
-            <span
-              className="num"
-              style={{
-                fontSize: 11,
-                background: dias < 0 ? "#F8D7DA" : dias <= 2 ? "#FFF3CD" : "#e8f5e9",
-                color: dias < 0 ? "#721C24" : dias <= 2 ? "#856404" : "#155724",
-                padding: "2px 9px",
-                borderRadius: 20,
-                fontWeight: 700,
-              }}
-            >
-              {dias < 0 ? `Venció ${Math.abs(dias)}d` : dias === 0 ? "¡Hoy!" : `${dias}d`}
-            </span>
+      {/* Dinero (solo administración) */}
+      {esAdmin && (total > 0 || !cerrado) && (
+        <div className="ti-fila" style={{ marginTop: 8 }}>
+          {total > 0 ? (
+            <>
+              <span className="ti-dinero">{dinero(total)}</span>
+              {saldo > 0.009
+                ? <Etq tono="peligro">Resta {dinero(saldo)}</Etq>
+                : <Etq tono="ok">Pagado</Etq>}
+              {nAbonos > 0 && (
+                <span style={{ fontSize: 13, color: "var(--texto-3)" }}>
+                  {nAbonos} abono{nAbonos !== 1 ? "s" : ""}
+                </span>
+              )}
+            </>
+          ) : (
+            <Etq tono="alerta">Sin precio</Etq>
           )}
         </div>
       )}
 
-      {/* Precio + saldo (solo admin) */}
-      {esAdmin && p.precio && (
-        <div
-          style={{
-            marginTop: 7,
-            display: "flex",
-            gap: 10,
-            alignItems: "center",
-            flexWrap: "wrap",
-          }}
-        >
-          <span className="num" style={{ fontSize: 15, fontWeight: 700, color: "#2C1654" }}>
-            {fmt$(p.precio)}
-          </span>
-          {saldo > 0 ? (
-            <span className="num" style={{ fontSize: 12, color: "#E63946", fontWeight: 700 }}>
-              Resta {fmt$(saldo)}
-            </span>
-          ) : (
-            <span style={{ fontSize: 12, color: "#28A745", fontWeight: 700 }}>✅ Pagado</span>
-          )}
-          {(p.abonos || []).length > 0 && (
-            <span className="num" style={{ fontSize: 10, color: "#999" }}>
-              {(p.abonos || []).length} abono{(p.abonos || []).length !== 1 ? "s" : ""}
-            </span>
+      {/* Fotos */}
+      {nFotos > 0 && (
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
+          {fotos.slice(0, 4).map((img, i) => (
+            <img
+              key={i}
+              src={imgSrc(img)}
+              alt=""
+              loading="lazy"
+              onClick={e => {
+                e.stopPropagation();
+                onVerFoto && onVerFoto({ imgs: fotos.map(imgSrc), idx: i });
+              }}
+              style={{
+                width: 52, height: 52, borderRadius: 11, objectFit: "cover", background: "var(--fondo)",
+                border: "1px solid var(--borde)", cursor: "zoom-in", flexShrink: 0,
+              }}
+            />
+          ))}
+          {nFotos > 4 && (
+            <div style={{
+              width: 52, height: 52, borderRadius: 11, background: "var(--primario-suave)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 14, color: "var(--primario-fuerte)", fontWeight: 800,
+            }}>
+              +{nFotos - 4}
+            </div>
           )}
         </div>
+      )}
+
+      {/* Pasó la fecha: lo más probable es que ya se entregó y falta anotarlo. */}
+      {vencido && onEntregado && (
+        <button
+          type="button"
+          className="ti-btn chico bloque"
+          onClick={e => { e.stopPropagation(); onEntregado(p); }}
+          style={{ marginTop: 12, background: "var(--ok-suave)", borderColor: "#bfe5cd", color: "var(--ok)" }}
+        >
+          ✅ Ya se entregó
+        </button>
       )}
 
       {/* Acciones */}
-      <div
-        onClick={e => e.stopPropagation()}
-        className="card-actions"
-        style={{
-          display: "flex",
-          gap: 5,
-          marginTop: 13,
-          alignItems: "center",
-        }}
-      >
-        <button
-          className="btn-action"
-          onClick={handleWA}
-          style={{
-            padding: "9px 14px",
-            borderRadius: 10,
-            border: "1.5px solid " + (copiado ? "#25D366" : "#e8e0f0"),
-            background: copiado ? "#e8fdf0" : "#fff",
-            cursor: "pointer",
-            fontSize: 12,
-            fontWeight: 700,
-            fontFamily: "inherit",
-            color: copiado ? "#25D366" : "#555",
-            display: "flex",
-            alignItems: "center",
-            gap: 5,
-            flex: "1 1 0",
-            minWidth: 0,
-            justifyContent: "center",
-          }}
-        >
+      <div className="ti-tarjeta-acc" onClick={e => e.stopPropagation()}>
+        <button type="button" className="ti-btn chico ancho" onClick={handleWA}
+          style={copiado ? { borderColor: "var(--ok)", color: "var(--ok)", background: "var(--ok-suave)" } : undefined}>
           {copiado ? "✅ Copiado" : "📋 WhatsApp"}
         </button>
-        <button
-          className="btn-action"
-          onClick={() => onEditar(p)}
-          style={{
-            padding: "9px 14px",
-            borderRadius: 10,
-            border: "none",
-            background: "#9B59B6",
-            color: "#fff",
-            cursor: "pointer",
-            fontSize: 13,
-            fontFamily: "inherit",
-            fontWeight: 700,
-          }}
-        >
+        <button type="button" className="ti-btn chico suave ancho" onClick={() => onEditar(p)}>
           ✏️ Editar
         </button>
-        {/* Lo demás va en un menú: cinco botones pegados en 360 px hacían que
-            "eliminar" quedara a milímetros de "editar" y se tocara sin querer. */}
+        {/* Lo demás va en un menú: con cinco botones pegados, "eliminar"
+            quedaba a milímetros de "editar" y se tocaba sin querer. */}
         <div style={{ position: "relative" }}>
-          <button
-            className="btn-action"
-            aria-label="Más acciones"
-            onClick={() => setMenu(m => !m)}
-            style={{
-              padding: "9px 12px",
-              borderRadius: 10,
-              border: "1.5px solid #e8e0f0",
-              background: menu ? "#f3eefa" : "#fff",
-              cursor: "pointer",
-              fontSize: 15,
-              fontFamily: "inherit",
-              color: "#555",
-              fontWeight: 900,
-              lineHeight: 1,
-            }}
-          >
+          <button type="button" className="ti-btn chico" aria-label="Más acciones" aria-expanded={menu}
+            onClick={() => setMenu(m => !m)} style={{ width: 46, padding: 0, fontSize: 20 }}>
             ⋯
           </button>
           {menu && (
-            <div
-              role="menu"
-              style={{
-                position: "absolute", right: 0, bottom: "calc(100% + 6px)", zIndex: 20,
-                background: "#fff", border: "1.5px solid #e8e0f0", borderRadius: 12,
-                boxShadow: "0 8px 24px rgba(44,22,84,.16)", minWidth: 190, padding: 6,
-                display: "flex", flexDirection: "column", gap: 2,
-              }}
-            >
-              {[
-                ["🖨️", esAdmin ? "Imprimir recibo" : "Imprimir hoja de taller", () => onImprimir(p), "#333"],
-                ["📑", "Duplicar pedido", () => onDuplicar(p), "#27AE60"],
-                ...(esAdmin ? [["🗑️", "Eliminar (va a papelera)", () => onEliminar(p.id), "#DC3545"]] : []),
-              ].map(([ic, lbl, fn, color]) => (
-                <button
-                  key={lbl}
-                  role="menuitem"
-                  onClick={() => { setMenu(false); fn(); }}
-                  style={{
-                    display: "flex", alignItems: "center", gap: 9, width: "100%", textAlign: "left",
-                    padding: "10px 12px", borderRadius: 8, border: "none", background: "transparent",
-                    cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit", color,
-                  }}
-                >
-                  <span style={{ fontSize: 15 }}>{ic}</span>{lbl}
+            <>
+              {/* Tocar fuera cierra el menú (antes quedaba abierto). */}
+              <div onClick={() => setMenu(false)} style={{ position: "fixed", inset: 0, zIndex: 19 }} />
+              <div className="ti-menu" role="menu">
+                <button type="button" role="menuitem" onClick={() => { setMenu(false); onImprimir(p); }}>
+                  <span aria-hidden="true">🖨️</span>{esAdmin ? "Imprimir recibo" : "Imprimir hoja de taller"}
                 </button>
-              ))}
-            </div>
+                <button type="button" role="menuitem" onClick={() => { setMenu(false); onDuplicar(p); }}>
+                  <span aria-hidden="true">📑</span>Duplicar pedido
+                </button>
+                {esAdmin && (
+                  <button type="button" role="menuitem" className="rojo" onClick={() => { setMenu(false); onEliminar(p.id); }}>
+                    <span aria-hidden="true">🗑️</span>Eliminar (va a la papelera)
+                  </button>
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>

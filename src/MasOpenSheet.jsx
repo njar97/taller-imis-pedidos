@@ -1,43 +1,27 @@
-// Bottom-sheet con los items de navegación que no entran en la barra inferior
-// (NAV_IDS_VISIBLES). Aparece cuando el usuario toca "Más" en BottomNav.
-// Incluye un botón explícito de "Salir" al final y el toggle de ingreso
-// con huella (activar/desactivar el candado biométrico del dispositivo).
+// Hoja "Más" (teléfono): las secciones que no caben en el menú de abajo, y al
+// final lo del aparato: entrar con huella, modo nocturno y salir.
 //
-// Renderiza nada cuando masOpen es falso — el control vive en App.
+// No dibuja nada cuando masOpen es falso — el control vive en App.
 
-import { NAV_IDS_VISIBLES } from "./lib/navItems.js";
+import { idsVisibles } from "./lib/navItems.js";
 import { soportaHuella, huellaActivada, activarHuella, desactivarHuella } from "./lib/biometria.js";
+import { getTema, toggleTema } from "./lib/tema.js";
 import { pushToast, pushConfirm } from "./lib/feedback.js";
+import { dinero } from "./lib/dominio.js";
 
 import { useState, useEffect } from "react";
 
-function ItemMas({ item, activo, bloqueado, onClick }) {
+function ItemMas({ icono, texto, activo, bloqueado, ok, globo, onClick, disabled }) {
   return (
     <button
+      type="button"
+      className={"ti-mas-item" + (activo ? " activo" : "") + (bloqueado ? " bloqueado" : "") + (ok ? " ok" : "")}
       onClick={onClick}
-      style={{
-        border: "none",
-        background: activo ? "rgba(155,89,182,0.25)" : "transparent",
-        cursor: bloqueado ? "default" : "pointer",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 4,
-        padding: "12px 4px",
-        borderRadius: 10,
-        opacity: bloqueado ? 0.3 : 1,
-      }}
+      disabled={disabled}
     >
-      <span style={{ fontSize: 26 }}>{item.icon}</span>
-      <span
-        style={{
-          fontSize: 10,
-          fontWeight: 700,
-          color: activo ? "#CE93D8" : "#bbb",
-        }}
-      >
-        {item.label}
-      </span>
+      <span className="ico" aria-hidden="true">{icono}</span>
+      <span className="txt">{texto}</span>
+      {globo > 0 && <span className="ti-globo" style={{ top: 6, right: 8 }}>{globo > 9 ? "9+" : globo}</span>}
     </button>
   );
 }
@@ -50,20 +34,25 @@ export default function MasOpenSheet({
   setRol,
   esAdmin,
   sesionEmail,
+  matAgotados = 0,
+  activos,
+  porCobrar,
 }) {
-  const items = nav.filter(item => !NAV_IDS_VISIBLES.includes(item.id));
+  const visibles = idsVisibles(nav);
+  const items = nav.filter(item => !visibles.includes(item.id));
 
-  // Toggle de huella: solo se muestra si el dispositivo tiene sensor.
+  // Entrar con huella: solo se ofrece si el aparato tiene sensor.
   const [haySensor, setHaySensor] = useState(false);
   const [huellaOn, setHuellaOn] = useState(() => huellaActivada());
   const [activando, setActivando] = useState(false);
+  const [tema, setTemaLocal] = useState(() => getTema());
   useEffect(() => { soportaHuella().then(setHaySensor); }, []);
 
   async function toggleHuella() {
     if (huellaOn) {
       desactivarHuella();
       setHuellaOn(false);
-      pushToast("Huella desactivada. Volvés a entrar con código.", "success");
+      pushToast("Huella desactivada. Se vuelve a entrar con código.", "success");
       return;
     }
     if (!sesionEmail) {
@@ -75,60 +64,47 @@ export default function MasOpenSheet({
     setActivando(false);
     if (r.ok) {
       setHuellaOn(true);
-      pushToast("Huella activada 👆 Al reabrir la app entrás con un toque", "success", 5000);
+      pushToast("Huella activada 👆 Al abrir la app se entra con un toque", "success", 5000);
     } else if (!r.cancelado) {
       pushToast("No se pudo activar: " + (r.error || ""), "error", 5000);
     }
   }
+
   return (
-    <div
-      onClick={() => setMasOpen(false)}
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,0.55)",
-        display: "flex",
-        alignItems: "flex-end",
-        justifyContent: "center",
-        zIndex: 150,
-      }}
-    >
-      <div
-        onClick={e => e.stopPropagation()}
-        style={{
-          background: "#2C1654",
-          borderRadius: "16px 16px 0 0",
-          width: "100%",
-          maxWidth: 480,
-          padding: "16px 8px",
-          paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
-          boxShadow: "0 -8px 40px rgba(0,0,0,0.4)",
-        }}
-      >
-        <div
-          style={{
-            width: 44,
-            height: 4,
-            background: "#9B59B6",
-            borderRadius: 2,
-            margin: "0 auto 14px",
-          }}
-        />
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 4,
-          }}
-        >
+    <div className="ti-velo" onClick={() => setMasOpen(false)}>
+      <div className="ti-hoja-mas" onClick={e => e.stopPropagation()}>
+        <div className="ti-asa" />
+        {/* El resumen de todo el taller (confección + bordados + cuellos) que
+            antes iba apretado en la barra de arriba. */}
+        {activos != null && (
+          <>
+            <div className="ti-mas-titulo">Todo el taller</div>
+            <div className="ti-lado-kpis" style={{ marginBottom: 14 }}>
+              <div className="ti-kpi" style={{ cursor: "default" }}>
+                <div className="n">{activos}</div>
+                <div className="t">Trabajos activos</div>
+              </div>
+              {esAdmin && (
+                <div className="ti-kpi ok" style={{ cursor: "default" }}>
+                  <div className="n" style={{ fontSize: 17, lineHeight: "22px" }}>{dinero(porCobrar)}</div>
+                  <div className="t">Por cobrar</div>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+        <div className="ti-mas-titulo">Más secciones</div>
+        <div className="ti-mas-grid">
           {items.map(item => {
             const bloqueado = item.pronto || (item.soloAdmin && !esAdmin);
             return (
               <ItemMas
                 key={item.id}
-                item={item}
+                icono={item.icon}
+                texto={item.label}
                 activo={seccion === item.id}
                 bloqueado={bloqueado}
+                globo={item.id === "inventario" ? matAgotados : 0}
                 onClick={() => {
                   if (bloqueado) return;
                   setSec(item.id);
@@ -137,29 +113,27 @@ export default function MasOpenSheet({
               />
             );
           })}
+        </div>
+
+        <div className="ti-mas-titulo" style={{ marginTop: 16 }}>Este aparato</div>
+        <div className="ti-mas-grid">
           {haySensor && (
-            <button
-              onClick={toggleHuella}
+            <ItemMas
+              icono={activando ? "⏳" : "👆"}
+              texto={huellaOn ? "Huella activada" : "Entrar con huella"}
+              ok={huellaOn}
               disabled={activando}
-              style={{
-                border: "none",
-                background: huellaOn ? "rgba(39,174,96,0.18)" : "transparent",
-                cursor: activando ? "wait" : "pointer",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 4,
-                padding: "12px 4px",
-                borderRadius: 10,
-              }}
-            >
-              <span style={{ fontSize: 26 }}>{activando ? "⏳" : "👆"}</span>
-              <span style={{ fontSize: 10, fontWeight: 700, color: huellaOn ? "#27AE60" : "#bbb" }}>
-                {huellaOn ? "Huella ✓" : "Huella"}
-              </span>
-            </button>
+              onClick={toggleHuella}
+            />
           )}
-          <button
+          <ItemMas
+            icono={tema === "dark" ? "☀️" : "🌙"}
+            texto={tema === "dark" ? "Modo claro" : "Modo nocturno"}
+            onClick={() => setTemaLocal(toggleTema())}
+          />
+          <ItemMas
+            icono="🚪"
+            texto="Salir"
             onClick={async () => {
               // Cerrar sesión sin querer obligaba a volver a entrar con código.
               const ok = await pushConfirm({ titulo: "Cerrar sesión", msg: "¿Salir de la app?", okLabel: "Sí, salir" });
@@ -167,23 +141,7 @@ export default function MasOpenSheet({
               setRol(null);
               setMasOpen(false);
             }}
-            style={{
-              border: "none",
-              background: "transparent",
-              cursor: "pointer",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 4,
-              padding: "12px 4px",
-              borderRadius: 10,
-            }}
-          >
-            <span style={{ fontSize: 26 }}>🚪</span>
-            <span style={{ fontSize: 10, fontWeight: 700, color: "#bbb" }}>
-              Salir
-            </span>
-          </button>
+          />
         </div>
       </div>
     </div>

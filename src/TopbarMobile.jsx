@@ -1,100 +1,56 @@
-// Barra superior (mobile). Visible solo en mobile (.topbar-mobile via CSS).
-// Muestra nombre del taller + rol + sync, "Por cobrar" si es admin,
-// tarjeta con cuenta de pedidos activos, y botón de refrescar.
+// Barra de arriba (teléfono). Visible solo en teléfono (.ti-top en estilos.css).
+// Marca del taller + quién está usando la app + estado del guardado, y a la
+// derecha los tres atajos de siempre: estimador de precio, avisos y actualizar.
+//
+// "Por cobrar" y "activos" ya no van acá: salen en el encabezado de la pantalla
+// de pedidos, que es donde se miran, con la misma cuenta que usa cada tarjeta.
 
 import { TALLER } from "./lib/constants.js";
-import { fmt$ } from "./lib/dominio.js";
 import PushSwitch from "./PushSwitch.jsx";
 
 export default function TopbarMobile({
   esAdmin,
   sync,
   syncInfo,
-  porCobrar,
-  activos,
   refrescar,
   refrescando,
   onAbrirEstimador,
 }) {
   const muestraSync =
-    (sync === "ok" || sync === "error" || sync === "error_fotos") && syncInfo;
+    (sync === "guardando" || sync === "cargando" || sync === "error" || sync === "error_fotos") && syncInfo;
   return (
-    <div
-      className="topbar-mobile"
-      style={{
-        display: "none",
-        background: "#2C1654",
-        padding: "10px 16px",
-        alignItems: "center",
-        gap: 10,
-        flexShrink: 0,
-      }}
-    >
-      <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: "#fff" }}>
-          {TALLER}
-        </div>
-        <div style={{ fontSize: 10, color: "#9B59B6" }}>
-          {esAdmin ? "🔐 Admin" : "✂️ Operario"}
-          {muestraSync ? ` · ${syncInfo.t}` : ""}
-        </div>
-      </div>
-      {esAdmin && (
-        <div style={{ textAlign: "right" }}>
-          <div style={{ fontSize: 11, color: "#28A745", fontWeight: 700 }}>
-            {fmt$(porCobrar)}
+    <div className="ti-top">
+      <div className="ti-top-marca">
+        <div className="ti-logo" aria-hidden="true">TI</div>
+        <div style={{ minWidth: 0 }}>
+          <div className="ti-top-nombre">{TALLER}</div>
+          <div
+            className="ti-top-sub"
+            style={muestraSync ? { color: sync === "error" || sync === "error_fotos" ? "var(--peligro)" : "var(--alerta)", fontWeight: 700 } : undefined}
+          >
+            {muestraSync ? syncInfo.t : esAdmin ? "Administración" : "Taller"}
           </div>
-          <div style={{ fontSize: 9, color: "#9B59B6" }}>Por cobrar</div>
         </div>
-      )}
-      <div
-        style={{
-          background: "rgba(255,255,255,0.1)",
-          borderRadius: 8,
-          padding: "6px 10px",
-          textAlign: "center",
-        }}
-      >
-        <div style={{ fontSize: 20, fontWeight: 800, color: "#CE93D8" }}>
-          {activos}
-        </div>
-        <div style={{ fontSize: 9, color: "#9B59B6" }}>activos</div>
       </div>
       {onAbrirEstimador && (
         <button
+          type="button"
+          className="ti-icono-btn"
           onClick={onAbrirEstimador}
+          aria-label="Estimador de precio"
           title="Estimador de precio"
-          style={{
-            background: "rgba(40, 167, 69, 0.25)",
-            border: "1px solid #28A745",
-            color: "#7ee59a",
-            width: 40,
-            height: 40,
-            borderRadius: 8,
-            fontSize: 18,
-            cursor: "pointer",
-            fontFamily: "inherit",
-          }}
         >
           💰
         </button>
       )}
       <PushSwitch compact />
       <button
+        type="button"
+        className="ti-icono-btn"
         onClick={refrescar}
         disabled={refrescando}
+        aria-label="Actualizar datos"
         title="Actualizar datos"
-        style={{
-          background: "rgba(255,255,255,0.1)",
-          border: "none",
-          color: "#CE93D8",
-          width: 40,
-          height: 40,
-          borderRadius: 8,
-          fontSize: 18,
-          cursor: refrescando ? "default" : "pointer",
-          opacity: refrescando ? 0.5 : 1,
-        }}
       >
         {refrescando ? "⏳" : "🔄"}
       </button>

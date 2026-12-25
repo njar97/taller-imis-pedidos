@@ -22,11 +22,28 @@ export const SUPA_ANON_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd
 // Estatus simplificados (21-may-2026): 4 estados visibles. Cancelado se
 // implementa como soft-delete (papelera), no como estatus. Los estados
 // viejos siguen mapeados en EC por si quedan pedidos legacy sin migrar.
+//
+// 25-dic-2026: se agrega "Pendiente" (tomado, sin empezar). Los pedidos que se
+// cargan por fuera de la app (asistente de WhatsApp, cargas a mano) entran con
+// ese estado y la app no lo conocía: el selector mostraba "Cotización" y no
+// salían en ninguna pestaña. Los que se registran en la app siguen naciendo
+// en "Corte", como se acordó en mayo.
 export const ESTATUS = [
-  "Cotización", "Corte", "Producción", "Listo", "Entregado",
+  "Cotización", "Pendiente", "Corte", "Producción", "Listo", "Entregado",
 ];
+// Estados en los que el pedido sigue en el taller (ni entregado ni cancelado).
+export const ESTATUS_CERRADOS = ["Entregado", "Cancelado"];
+// Opciones para el selector de estado de UN pedido. Un pedido firme no ofrece
+// "Cotización" (para eso está la sección Cotizaciones), y si el pedido trae un
+// estado que no está en la lista (datos viejos) se agrega para que el selector
+// muestre el estado REAL en vez de la primera opción.
+export function opcionesEstatus(actual, { conCotizacion = false } = {}) {
+  const base = ESTATUS.filter(e => conCotizacion || e !== "Cotización" || actual === "Cotización");
+  return actual && !base.includes(actual) ? [actual, ...base] : base;
+}
 export const EC = {
   "Cotización":     { bg: "#EDE7F6", fg: "#4527A0" },
+  "Pendiente":      { bg: "#FFE9CC", fg: "#8A4B00" },
   "Corte":          { bg: "#FFF9C4", fg: "#795548" },
   "Producción":     { bg: "#CCE5FF", fg: "#004085" },
   "Listo":          { bg: "#D4EDDA", fg: "#155724" },

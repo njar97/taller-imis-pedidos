@@ -4,7 +4,7 @@
 import { agruparPrendas } from "../ListaPrendas.jsx";
 import { EMPRESA, setEmpresaActiva } from "./empresa.js";
 import { nombrePDF } from "./pdfNombre.js";
-import { agujasTejido, componentesResumen, conjuntosResueltos, itemsResumen, medidaCuelloParaTalla, montoNum, PLANTILLA_TEJIDO, rankTalla, resumenTallas, sumarAbonos } from "./dominio.js";
+import { agujasTejido, componentesResumen, conjuntosResueltos, hoy, itemsResumen, medidaCuelloParaTalla, montoNum, PLANTILLA_TEJIDO, rankTalla, resumenTallas, sumarAbonos } from "./dominio.js";
 import { dbMoldesLeer, dbTejidosLeer } from "./db.js";
 import { mensajeWA, mensajeCotizacionWA } from "./whatsapp.js";
 import { imgSrc } from "./imagenes.js";
@@ -2437,7 +2437,7 @@ export function exportarExcelMes(pedidos, bordados, cuellos, periodo) {
     }];
     XLSX.utils.book_append_sheet(wb, ws, mod.substring(0, 15));
   });
-  const fecha = new Date().toISOString().split("T")[0];
+  const fecha = hoy();
   XLSX.writeFile(wb, `TallerIMIS_${periodo}_${fecha}.xlsx`);
 }
 export function exportarPedidoPDF(pedido, tipo) {

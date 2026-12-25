@@ -19,7 +19,7 @@
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  body{font-family:'Outfit','Segoe UI',system-ui,sans-serif;background:#F7F4FA}
+  body{font-family:'Outfit','Segoe UI',system-ui,sans-serif;background:#F5F3F9}
   ::-webkit-scrollbar{width:6px;height:6px}
   ::-webkit-scrollbar-track{background:#f1f1f1}
   ::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
@@ -42,8 +42,8 @@
   .skeleton{background:linear-gradient(90deg,#ede8f3 25%,#f5f2f8 50%,#ede8f3 75%);background-size:800px 100%;animation:shimmer 1.4s infinite}
 
   @media(max-width:767px){
-    .sidebar-desktop{display:none!important}.bottomnav{display:flex!important;padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
-    .topbar-mobile{display:flex!important}.tabla-pedidos{display:none!important}
+    /* El armazón (barra, menú de abajo, columna) vive en src/estilos.css */
+    .tabla-pedidos{display:none!important}
     .cards-pedidos{display:flex!important}.g2{grid-template-columns:1fr!important}
     .g3{grid-template-columns:1fr!important}.gm{grid-template-columns:1fr 1fr!important}
     .inv-grid{grid-template-columns:1fr!important}.main-area{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
@@ -72,8 +72,7 @@
     .search-pedidos{width:200px!important}
   }
   @media(min-width:768px){
-    .sidebar-desktop{display:flex!important}.bottomnav{display:none!important}
-    .topbar-mobile{display:none!important}.tabla-pedidos{display:table!important}
+    .tabla-pedidos{display:table!important}
     .cards-pedidos{display:none!important}
   }
 
@@ -93,11 +92,10 @@
      navegador móvil), lo que empuja la bottomnav (bottom:0) fuera de pantalla.
      Anclamos #root al viewport visible (100dvh) para que quede en su lugar. */
   html.theme-dark #root{height:100vh;height:100dvh;overflow:hidden}
+  /* dic-2026: las barras ahora son claras y se oscurecen con el resto; ya no
+     se contra-invierten. Solo fotos, video y lo marcado .no-invert. */
   html.theme-dark #root img,
   html.theme-dark #root video,
-  html.theme-dark #root .sidebar-desktop,
-  html.theme-dark #root .topbar-mobile,
-  html.theme-dark #root .bottomnav,
   html.theme-dark #root .no-invert{filter:invert(1) hue-rotate(180deg)}
 </style>
 <script>

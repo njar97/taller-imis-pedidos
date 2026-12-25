@@ -1,11 +1,18 @@
 // Helpers de dominio: formato, resúmenes, plantilla de pedido base.
 
 import { MEDIDAS_DEF } from "./constants.js";
+import { hoy } from "./fechas.js";
 
 export const medInit = () => Object.fromEntries(MEDIDAS_DEF.map(m => [m.k, ""]));
-export const hoy = () => new Date().toISOString().split("T")[0];
+// "Hoy" es la fecha de El Salvador, no la de Londres — ver fechas.js.
+export { hoy };
 /** Formatea un número como precio en dólares: `fmt$(4.5)` → `"$4.50"`. Trata null/undefined como 0. */
 export const fmt$ = n => "$" + parseFloat(n || 0).toFixed(2);
+
+// Dinero para PANTALLA, con separador de miles ($11,041.55). Las hojas
+// impresas y los textos de WhatsApp siguen con fmt$ (no se les cambia nada).
+export const dinero = n =>
+  "$" + (parseFloat(n || 0) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // Monto en número, venga como venga: hay data real con "$335" y "$1113.50"
 // en `anticipo` — parseFloat("$335") da NaN y el NaN se propaga al recibo.
@@ -27,6 +34,25 @@ export const sumarAbonos = p =>
   (p.abonos || []).length > 0
     ? p.abonos.reduce((s, a) => s + montoNum(a.monto), 0)
     : montoNum(p.anticipo);
+
+// ── UNA sola cuenta del dinero de un pedido ─────────────────────────────
+// Antes cada pantalla hacía la suya: la tarjeta restaba abonos, el encabezado
+// restaba solo el anticipo, las estadísticas otra cosa — y los números no
+// cuadraban entre sí. Tarjeta, lista, encabezado y factura leen de acá.
+//
+// Total = el precio acordado; si no se escribió, la suma de los renglones con
+// precio (pedidos por persona o por tallas con precio en cada renglón).
+export const totalPedido = p => {
+  if (!p) return 0;
+  const acordado = montoNum(p.precio != null && p.precio !== "" ? p.precio : p.precioT);
+  if (acordado > 0) return acordado;
+  // Bordados y cuellos no traen renglones: su total es precioT y ya se vio arriba.
+  if (!("tipoPrenda" in p) && !Array.isArray(p.personas) && !Array.isArray(p.tallasItems)) return 0;
+  const d = detalleFactura(p);
+  return d.sumaLineas || 0;
+};
+// Lo que falta cobrar. Nunca negativo: si pagó de más, el saldo es cero.
+export const saldoPedido = p => Math.max(0, +(totalPedido(p) - sumarAbonos(p)).toFixed(2));
 
 // Dinero anotado por persona en la captura de medidas que NO aparece en el
 // registro de pagos. En los pedidos históricos da 0 (todo transcrito); si un
@@ -400,7 +426,8 @@ export function detalleFactura(p) {
   const sumaLineas = lineas.length && lineas.every(l => l.subtotal != null)
     ? +lineas.reduce((s, l) => s + l.subtotal, 0).toFixed(2)
     : null;
-  const total = parseFloat(p.precio || 0) || sumaLineas || 0;
+  // montoNum y no parseFloat: hay precios guardados como "$335" (daba NaN).
+  const total = montoNum(p.precio) || sumaLineas || 0;
   const gravado = +(total / 1.13).toFixed(2);
   const iva = +(total - gravado).toFixed(2);
   const descuadre = sumaLineas != null && Math.abs(sumaLineas - total) > 0.01;

@@ -7,6 +7,7 @@
 
 import { useMemo, useState, useRef, useEffect } from "react";
 import { fmt$, itemsResumen } from "./lib/dominio.js";
+import { diasDesde } from "./lib/fechas.js";
 import { TallasChips } from "./SelectorTallas.jsx";
 import { pushConfirm, pushToast } from "./lib/feedback.js";
 import { compartirCotizacion, compartirComparativo } from "./lib/whatsapp.js";
@@ -183,9 +184,7 @@ function CardCotizacion({ c, seleccionado, onToggleSel, onConvertir, onEliminar,
   // Ya no se habla de "vencida": la validez era una política que nadie
   // estableció. Lo que importa es cuánto lleva sin volverse pedido, para
   // decidir si se archiva (Javier: a los 7 días preguntar).
-  const diasSinRespuesta = c.fecha
-    ? Math.floor((new Date() - new Date(c.fecha + "T12:00:00")) / 86400000)
-    : null;
+  const diasSinRespuesta = diasDesde(c.fecha);
   const paraArchivar = !c.archivada && diasSinRespuesta !== null && diasSinRespuesta >= DIAS_PARA_ARCHIVAR;
   const telWA = c.telefono ? `https://wa.me/${c.telefono.replace(/[^0-9]/g, "")}` : null;
   // Mockup / imagen de referencia (si la cotización tiene imágenes).

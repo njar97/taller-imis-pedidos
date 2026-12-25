@@ -1,4 +1,6 @@
 ﻿
+import "./estilos.css";
+import { FILTRO_INICIAL, listarPedidos, contarPedidos, esPedidoFirme, esVencido } from "./lib/listaPedidos.js";
 import { useAtras } from "./lib/atras.js";
 import {
   lazy,
@@ -54,7 +56,6 @@ import { SelectorTallas, TallasChips } from "./SelectorTallas.jsx";
 import BuscadorConfRef from "./BuscadorConfRef.jsx";
 
 // Carrusel de próximas entregas (decompilado a JSX)
-import ProximasEntregas from "./ProximasEntregas.jsx";
 
 // Tarjeta de pedido (decompilada a JSX)
 import CardPedido from "./CardPedido.jsx";
@@ -182,9 +183,11 @@ import {
   dbRestaurar       as gsRestaurar,
   dbBordLeer        as gsBordLeer,
   dbBordGuardar     as gsBordGuardar,
+  dbBordCrear       as gsBordCrear,
   dbBordBorrar      as gsBordBorrar,
   dbCuelLeer        as gsCuelLeer,
   dbCuelGuardar     as gsCuelGuardar,
+  dbCuelCrear       as gsCuelCrear,
   dbCuelBorrar      as gsCuelBorrar,
   dbClientesLeer    as gsClientesLeer,
   dbClientesGuardar as gsClientesGuardar,
@@ -224,6 +227,8 @@ import {
   medInit,
   hoy,
   sumarAbonos,
+  saldoPedido,
+  totalPedido,
   fmt$,
   tallasTexto,
   tallasItemsTexto,
@@ -231,6 +236,7 @@ import {
   itemsResumen,
   PEDIDO_BASE,
 } from "./lib/dominio.js";
+import { diasPara } from "./lib/fechas.js";
 import { EMPRESA } from "./lib/empresa.js";
 import { nombrePDF } from "./lib/pdfNombre.js";
 import { guardarSnapshot as guardarSnapshotEdicion } from "./lib/edicionReciente.js";
@@ -359,7 +365,7 @@ function App() {
   const [detalle, setDet] = useState(null);
   const [confirmar, setConf] = useState(null);
   const [busqueda, setBusq] = useState("");
-  const [filtro, setFiltro] = useState("Todos");
+  const [filtro, setFiltro] = useState(FILTRO_INICIAL);
   const [sync, setSync] = useState("idle");
   // Último pedido cuyo guardado al servidor falló (quedó solo local). Se usa
   // para el banner de "sin sincronizar" y para reintentar el push SIN pisar
@@ -384,6 +390,11 @@ function App() {
   // modal === "nuevo". Permite "Duplicar pedido" con flow correcto
   // (esNuevo = true, nextId avanza, state local se actualiza).
   const [seedDuplicar, setSeedDuplicar] = useState(null);
+  // La clave del formulario al duplicar tiene que ser la misma mientras el
+  // formulario esté abierto. Antes llevaba Date.now() suelto: cada vez que la
+  // app se redibujaba (un guardado desde otro aparato, el aviso "guardando")
+  // el formulario se armaba de nuevo y se perdía lo que se estaba escribiendo.
+  const seedKey = useMemo(() => "seed-" + Date.now(), [seedDuplicar]);
   const [modalIA, setModalIA] = useState(false);
   const [modalEstimador, setModalEstimador] = useState(false);
   // Cuando abrimos el estimador con una cotización existente para
@@ -785,9 +796,14 @@ function App() {
     const anterior = pedidos.find(p => p.id === id);
     setPedidos(p => p.filter(x => x.id !== id));
     setConf(null);
-    try {
-      await Promise.all([gsBorrar(id), idbBorrar(id)]);
-    } catch {}
+    // Si el servidor no lo mandó a la papelera, el pedido vuelve a la lista:
+    // antes desaparecía de la pantalla y reaparecía al recargar.
+    const borrado = await gsBorrar(id).catch(() => false);
+    if (!borrado) {
+      if (anterior) setPedidos(prev => [...prev.filter(x => x.id !== id), anterior]);
+      return;
+    }
+    idbBorrar(id).catch(() => {});
     const nombre = anterior?.cliente ? `pedido de ${anterior.cliente}` : "pedido";
     pushUndo(`🗑️ ${nombre} eliminado`, async () => {
       try {
@@ -798,17 +814,11 @@ function App() {
       }
     });
   }
-  const diasPara = f => f ? Math.ceil((new Date(f + "T12:00:00") - new Date()) / 86400000) : null;
-  // Una sola definición de "vencido" para la pestaña y el banner: pasó la
-  // fecha prometida y el pedido no está cerrado.
-  const esVencidoActivo = p =>
-    !["Entregado", "Cancelado"].includes(p.estatus) &&
-    p.fechaEntrega &&
-    p.fechaEntrega < new Date().toISOString().split("T")[0];
-  // (antes el banner usaba otra regla: exigía saldo cero por `anticipo` y
-  // excluía "Listo", y los números no cuadraban con la pestaña).
+  // Una sola definición de "vencido" (lib/listaPedidos.js): pasó la fecha
+  // prometida y el pedido sigue en el taller. La usan la lista, los números y
+  // el globito rojo del menú.
   const vencidosSinArchivar = useMemo(
-    () => pedidos.filter(p => !p.esCotizacion && p.estatus !== "Cotización" && esVencidoActivo(p)),
+    () => pedidos.filter(p => esPedidoFirme(p) && esVencido(p)),
     [pedidos]
   );
   async function archivarPedido(p, fechaEntregaReal) {
@@ -821,51 +831,14 @@ function App() {
     const ok = await dbParche(p.id, cambios);
     if (ok) pushToast(`Archivado: entregado el ${cambios.fechaEntregaReal} ✓`, "success");
   }
-  const filtrados = useMemo(() => {
-    const q = busqueda.toLowerCase();
-    return pedidos.filter(p => {
-      // Cotizaciones (borradores) no aparecen en el listado normal de pedidos.
-      if (p.esCotizacion) return false;
-      const match = !q || [p.cliente, p.tipoPrenda, p.tela, p.color, p.costurera, p.notas, p.descripcion, p.nombreContacto, p.estatus, String(p.id || ""), p.fechaEntrega, p.tipoDocumento].some(v => v && String(v).toLowerCase().includes(q));
-      if (!match) return false;
-      // Tab "Vencidos": solo los que pasaron la fecha y NO están cerrados.
-      if (filtro === "Vencidos") return esVencidoActivo(p);
-      // Tab por estatus específico: muestra ese estatus tal cual.
-      if (filtro !== "Todos") return p.estatus === filtro;
-      // Filtro "Todos" = activos en taller. Oculta terminales y vencidos.
-      if (["Entregado", "Cancelado"].includes(p.estatus)) return false;
-      if (esVencidoActivo(p)) return false;
-      return true;
-    });
-  }, [pedidos, busqueda, filtro]);
-  const conteos = useMemo(() => {
-    const hoyStr = new Date().toISOString().split("T")[0];
-    // Conteos excluyen cotizaciones (las cotizaciones tienen su propia sección)
-    const reales = pedidos.filter(p => !p.esCotizacion && p.estatus !== "Cotización");
-    const base = ESTATUS.reduce((a, e) => ({
-      ...a,
-      [e]: reales.filter(p => p.estatus === e).length,
-    }), {});
-    // La pestaña "Cotización" sí lista los pedidos con ese estatus, así que
-    // el contador tiene que contarlos (antes quedaba en 0 siempre).
-    base["Cotización"] = pedidos.filter(p => p.estatus === "Cotización").length;
-    base.Vencidos = reales.filter(p =>
-      !["Entregado", "Cancelado"].includes(p.estatus) &&
-      p.fechaEntrega &&
-      p.fechaEntrega < hoyStr
-    ).length;
-    return base;
-  }, [pedidos]);
-  const parseMonto = v => {
-    const n = parseFloat(String(v || "").replace(/[^0-9.]/g, ""));
-    return isNaN(n) ? 0 : n;
-  };
-  const porCobrar = useMemo(() => [...pedidos.filter(p => p.estatus !== "Cancelado" && p.estatus !== "Cotización" && !p.esCotizacion), ...bordados.filter(b => b.estatus !== "Cancelado"), ...cuellos.filter(c => c.estatus !== "Cancelado")].reduce((s, p) => {
-    const precio = parseMonto(p.precio || p.precioT);
-    const anticipo = parseMonto(p.anticipo);
-    const saldo = precio - anticipo;
-    return saldo > 0 ? s + saldo : s;
-  }, 0), [pedidos, bordados, cuellos]);
+  // Qué sale en la lista, en qué orden y cuántos hay en cada filtro: una sola
+  // regla, probada, en lib/listaPedidos.js.
+  const filtrados = useMemo(() => listarPedidos(pedidos, { filtro, busqueda }), [pedidos, busqueda, filtro]);
+  const conteos = useMemo(() => contarPedidos(pedidos), [pedidos]);
+  // Misma cuenta que la tarjeta y el detalle (saldoPedido): total menos lo
+  // abonado. Antes acá se restaba solo el anticipo y el número no cuadraba
+  // con lo que decía cada pedido.
+  const porCobrar = useMemo(() => [...pedidos.filter(p => p.estatus !== "Cancelado" && p.estatus !== "Cotización" && !p.esCotizacion), ...bordados.filter(b => b.estatus !== "Cancelado"), ...cuellos.filter(c => c.estatus !== "Cancelado")].reduce((s, p) => s + saldoPedido(p), 0), [pedidos, bordados, cuellos]);
   const alertaCF = useMemo(() => pedidos.filter(p => p.tipoDocumento === "Crédito Fiscal (pendiente datos)").length, [pedidos]);
   const activos = useMemo(() => pedidos.filter(p => !p.esCotizacion && !["Entregado", "Cancelado"].includes(p.estatus)).length + bordados.filter(b => !["Entregado", "Cancelado"].includes(b.estatus)).length + cuellos.filter(c => !["Entregado", "Cancelado"].includes(c.estatus)).length, [pedidos, bordados, cuellos]);
   const matAgotados = useMemo(() => inventario.filter(m => m.categoria === "material" && m.cantidad - asignaciones.filter(a => a.materialId === m.id).reduce((s, a) => s + a.cantidad, 0) <= 0).length, [inventario, asignaciones]);
@@ -875,24 +848,24 @@ function App() {
       t: ""
     },
     cargando: {
-      c: "#FFC107",
-      t: "⏳ Cargando..."
+      c: "#9A5B00",
+      t: "Cargando…"
     },
     guardando: {
-      c: "#FFC107",
-      t: "⏳ Guardando..."
+      c: "#9A5B00",
+      t: "Guardando…"
     },
     ok: {
-      c: "#28A745",
-      t: "✅ Sync"
+      c: "#1B7F45",
+      t: "Todo guardado ✓"
     },
     error: {
-      c: "#DC3545",
-      t: "⚠️ Sin conexión"
+      c: "#C22B3A",
+      t: "Sin conexión"
     },
     error_fotos: {
-      c: "#E67E22",
-      t: "⚠️ Fotos no subidas"
+      c: "#9A5B00",
+      t: "Fotos sin subir"
     }
   }[sync];
   if (CAPTURA_TOKEN) return (
@@ -929,7 +902,7 @@ function App() {
   );
   const NAV = (esAdmin && modoProduccion) ? getNavItems("operario", false) : getNavItems(rol, esAdmin);
   return (
-    <div style={{ display: "flex", height: "100vh" }}>
+    <div className="ti-app">
       {progreso && (
         <BarraProgreso
           actual={progreso.actual}
@@ -976,8 +949,6 @@ function App() {
           esAdmin={esAdmin}
           sync={sync}
           syncInfo={syncInfo}
-          porCobrar={porCobrar}
-          activos={activos}
           refrescar={refrescar}
           refrescando={refrescando}
           onAbrirEstimador={() => setModalEstimador(true)}
@@ -1129,9 +1100,12 @@ function App() {
             onArchivar={async (c, archivar) => {
               // Cotización que no llegó a pedido: sale de la lista pero se
               // sigue consultando en el filtro 📦 Archivadas.
-              const actualizado = { ...c, archivada: archivar, archivadaEn: archivar ? new Date().toISOString() : null };
-              setPedidos(prev => prev.map(p => p.id === c.id ? actualizado : p));
-              try { await gsGuardar(actualizado); } catch {}
+              // Solo las dos columnas (antes se reescribía la fila entera y se
+              // decía "archivada" aunque el guardado hubiera fallado).
+              const cambios = { archivada: archivar, archivadaEn: archivar ? new Date().toISOString() : null };
+              const ok = await dbParche(c.id, cambios);
+              if (!ok) return;
+              setPedidos(prev => prev.map(p => p.id === c.id ? { ...p, ...cambios } : p));
               pushToast(archivar ? "📦 Cotización archivada" : "♻️ Cotización de vuelta en la lista", "success");
             }}
             onConvertirPedido={async (c) => {
@@ -1141,36 +1115,27 @@ function App() {
                 okLabel: "Sí, convertir",
               });
               if (!ok) return;
-              const actualizado = { ...c, esCotizacion: false, estatus: "Corte" };
-              setPedidos(prev => prev.map(p => p.id === c.id ? actualizado : p));
-              try { await gsGuardar(actualizado); } catch {}
-              // Si el cliente NO existe en el CRM, lo agregamos automático.
-              // Match case-insensitive por nombre normalizado.
-              const nombre = (c.cliente || "").trim();
-              if (nombre) {
-                const yaExiste = clientes.some(cl =>
-                  (cl.nombre || "").trim().toLowerCase() === nombre.toLowerCase()
-                );
-                if (!yaExiste) {
-                  const nuevoCliente = {
-                    id: clientes.length > 0 ? Math.max(...clientes.map(x => x.id || 0)) + 1 : 1,
-                    nombre,
-                    telefono: c.telefono || "",
-                    tipo: c.tipoCliente || "persona",
-                    contacto: c.nombreContacto || "",
-                    nit: c.nit || "",
-                    nrc: c.nrc || "",
-                    razonSocial: c.razonSocial || "",
-                    dirFiscal: c.dirFiscal || "",
-                    notas: `Agregado al convertir COT-${String(c.id).padStart(4, "0")}`,
-                    medidas: c.medidas || {},
-                    fecha: new Date().toISOString().split("T")[0],
-                  };
-                  setClientes(prev => [...prev, nuevoCliente]);
-                  try { await gsClientesGuardar(nuevoCliente); } catch {}
-                  pushToast(`Cliente "${nombre}" agregado al CRM`, "success", 4000);
-                }
-              }
+              // Solo las dos columnas que cambian, y se espera la respuesta:
+              // antes se reescribía la fila entera y se decía "convertida"
+              // aunque el guardado hubiera fallado.
+              const cambios = { esCotizacion: false, estatus: "Corte" };
+              const guardado = await dbParche(c.id, cambios);
+              if (!guardado) return;
+              setPedidos(prev => prev.map(p => p.id === c.id ? { ...p, ...cambios } : p));
+              // Si el cliente no está en la lista de clientes, se agrega (misma
+              // función que usa el formulario: el número lo confirma el servidor,
+              // así no se pisa a otro cliente).
+              upsertClienteLocal(c.cliente, {
+                telefono: c.telefono || "",
+                tipo: c.tipoCliente || "persona",
+                contacto: c.nombreContacto || "",
+                nit: c.nit || "",
+                nrc: c.nrc || "",
+                razonSocial: c.razonSocial || "",
+                dirFiscal: c.dirFiscal || "",
+                notas: `Agregado al convertir COT-${String(c.id).padStart(4, "0")}`,
+                medidas: c.medidas || {},
+              });
               pushToast("Cotización convertida a pedido ✓", "success");
               setSec("pedidos");
             }}
@@ -1208,17 +1173,14 @@ function App() {
             filtro={filtro}
             setFiltro={setFiltro}
             sync={sync}
-            vencidosSinArchivar={vencidosSinArchivar}
             onArchivarVencido={setModalArchivar}
             pullDist={pullDist}
             onMainTouchStart={onMainTouchStart}
             onMainTouchMove={onMainTouchMove}
             onMainTouchEnd={onMainTouchEnd}
-            diasPara={diasPara}
             esAdmin={esAdmin}
             asignaciones={asignaciones}
             inventario={inventario}
-            nextId={nextId}
             setDet={setDet}
             setModal={setModal}
             setSeedDuplicar={setSeedDuplicar}
@@ -1233,10 +1195,8 @@ function App() {
               if (modoProduccion || !esAdmin) imprimirHojaTaller(p);
               else imprimirPedido(p, esAdmin, pedidos);
             }}
-            onCopiarWA={(p) => copiarWA(p, esAdmin)}
-            cotizaciones={pedidos.filter(p => p.esCotizacion && !p.archivada)}
-            onEditarCotizacion={(c) => setModal(c)}
-            onImprimirCotizacion={(c) => imprimirCotizacion(c)}
+            nCotizaciones={pedidos.filter(p => p.esCotizacion && !p.archivada).length}
+            onIrACotizaciones={esAdmin && !modoProduccion ? () => setSec("cotizaciones") : undefined}
           />
         )}
         <BottomNav
@@ -1259,6 +1219,9 @@ function App() {
             setRol={setRol}
             esAdmin={esAdmin}
             sesionEmail={sesionUser?.email}
+            matAgotados={matAgotados}
+            activos={activos}
+            porCobrar={porCobrar}
           />
         )}
       </main>
@@ -1284,8 +1247,8 @@ function App() {
         onActualizarCotizacion={async (id, cot) => {
           const existente = pedidos.find(p => p.id === id);
           if (!existente) return;
-          const actualizado = {
-            ...existente,
+          // Solo lo que el estimador recalculó; el resto de la fila no se toca.
+          const cambios = {
             cliente: cot.cliente,
             telefono: cot.telefono,
             tipoPrenda: cot.tipoPrenda,
@@ -1294,8 +1257,9 @@ function App() {
             precio: cot.precio,
             desgloseEstimador: cot.desgloseEstimador,
           };
-          setPedidos(prev => prev.map(p => p.id === id ? actualizado : p));
-          try { await gsGuardar(actualizado); } catch {}
+          const guardado = await dbParche(id, cambios);
+          if (!guardado) return;
+          setPedidos(prev => prev.map(p => p.id === id ? { ...p, ...cambios } : p));
           pushToast(`COT-${String(id).padStart(4, "0")} actualizada con nuevos precios`, "success");
         }}
         onGuardarCotizacion={(cot) => {
@@ -1419,7 +1383,7 @@ function App() {
             </>
           )}
           <FormPedido
-            key={modal === "nuevo" && seedDuplicar ? `seed-${seedDuplicar.id || Date.now()}` : (modal === "nuevo" ? "nuevo" : (modal && modal.id) || "blank")}
+            key={modal === "nuevo" && seedDuplicar ? seedKey : (modal === "nuevo" ? "nuevo" : (modal && modal.id) || "blank")}
             initial={modal !== "nuevo" ? modal : seedDuplicar}
             onSave={f => { setSeedDuplicar(null); guardarPedido(f); }}
             onCancel={() => { setSeedDuplicar(null); setModal(null); }}
@@ -1433,6 +1397,11 @@ function App() {
       )}
       {detalle && (
         <DetallePedidoModal
+          // La llave es el número del pedido: al saltar a OTRO pedido (enlaces
+          // "viene de…") el detalle se arma de cero. Sin esto quedaban pegados
+          // los datos del pedido anterior — razón social, NIT, emisor, el enlace
+          // de medidas y hasta el "Deshacer", que podía escribir encima de otro.
+          key={detalle.id}
           pedido={detalle}
           pedidos={pedidos}
           asignaciones={asignaciones}
@@ -1494,7 +1463,7 @@ function App() {
               confRef: String(detalle.id),
               soporte: detalle.tipoPrenda || "",
               estatus: "Dise\u00F1o",
-              fecha: new Date().toISOString().split("T")[0],
+              fecha: hoy(),
               anticipo: "",
               precioU: "",
               precioT: "",
@@ -1509,9 +1478,18 @@ function App() {
                 "Creado desde confecci\u00F3n N\u00B0" +
                 String(detalle.id).padStart(4, "0"),
             };
-            setBordados((prev) => [...prev, nb]);
-            setNextBordId((n) => n + 1);
-            gsBordGuardar(nb);
+            // Alta pura: si otro aparato ya usó ese número, se toma el siguiente
+            // libre (antes se guardaba encima del bordado que ya lo tenía).
+            try {
+              const idReal = await gsBordCrear(nb);
+              nb.id = idReal;
+              setBordados((prev) => [...prev, nb]);
+              setNextBordId((n) => Math.max(n, idReal + 1));
+            } catch (e) {
+              console.error("crear bordado vinculado:", e);
+              pushToast("No se pudo crear el bordado. Revise la conexión e intente de nuevo.", "error", 6000);
+              return;
+            }
             setSec("bordados");
             setDet(null);
           }}
@@ -1531,7 +1509,7 @@ function App() {
               material: "Acr\u00EDlico",
               calibre: "Medio",
               estatus: "Pendiente",
-              fecha: new Date().toISOString().split("T")[0],
+              fecha: hoy(),
               anticipo: "",
               precioU: "",
               precioT: "",
@@ -1543,9 +1521,16 @@ function App() {
                 "Creado desde confecci\u00F3n N\u00B0" +
                 String(detalle.id).padStart(4, "0"),
             };
-            setCuellos((prev) => [...prev, nc]);
-            setNextCuelId((n) => n + 1);
-            gsCuelGuardar(nc);
+            try {
+              const idReal = await gsCuelCrear(nc);
+              nc.id = idReal;
+              setCuellos((prev) => [...prev, nc]);
+              setNextCuelId((n) => Math.max(n, idReal + 1));
+            } catch (e) {
+              console.error("crear cuello vinculado:", e);
+              pushToast("No se pudo crear el cuello. Revise la conexión e intente de nuevo.", "error", 6000);
+              return;
+            }
             setSec("cuellos");
             setDet(null);
           }}
@@ -1627,7 +1612,7 @@ function App() {
       {esAdmin && (
         <RecordatorioInicio
           pedidos={pedidos}
-          onIrAVencidos={() => { setSec("pedidos"); setFiltro("Vencidos"); }}
+          onIrAVencidos={() => { setSec("pedidos"); setBusq(""); setFiltro("Vencidos"); }}
           onIrAProximos={() => { setSec("calendario"); }}
           onIrACotizaciones={() => { setSec("cotizaciones"); }}
         />

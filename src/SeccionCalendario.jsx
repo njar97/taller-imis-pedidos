@@ -5,11 +5,12 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { EC, BORD_EC, CUEL_EC } from "./lib/constants.js";
+import { hoy, fechaISO } from "./lib/fechas.js";
 
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-const todayStr = () => new Date().toISOString().split("T")[0];
+const todayStr = () => hoy();
 
 // Numero corto del item — sin padding, util para chips estrechos del grid.
 const numCorto = (it) => it.id != null ? `#${it.id}` : "";
@@ -89,7 +90,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
     return semanas;
   }, [base]);
 
-  const fmtKey = d => d ? d.toISOString().split("T")[0] : "";
+  const fmtKey = d => d ? fechaISO(d) : "";
   const cambiarMes = (delta) => {
     setBase(prev => {
       const next = new Date(prev.year, prev.month + delta, 1);

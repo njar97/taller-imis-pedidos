@@ -1,4 +1,4 @@
-// Sidebar fijo (desktop). En mobile se oculta vía CSS (.sidebar-desktop).
+// Columna de la izquierda (computadora). En teléfono se oculta por CSS (.ti-lado).
 // Tres bloques:
 //   1) Header con nombre del taller + badge de rol + estado de sync.
 //   2) Lista de navegación (recibe NAV ya filtrado por rol).
@@ -8,16 +8,15 @@
 // y se pasan como props.
 
 import { TALLER } from "./lib/constants.js";
-import { fmt$ } from "./lib/dominio.js";
+import { dinero } from "./lib/dominio.js";
 import PushSwitch from "./PushSwitch.jsx";
 import { soportaHuella, huellaActivada, activarHuella, desactivarHuella } from "./lib/biometria.js";
 import { pushToast } from "./lib/feedback.js";
 
 import { useState, useEffect } from "react";
 
-// Toggle del ingreso con huella (candado biométrico). Solo se renderiza
-// si el dispositivo tiene autenticador de plataforma (Windows Hello,
-// Touch ID, etc.). El registro queda asociado al email de la sesión.
+// Entrar con huella (candado del aparato). Solo se ofrece si el equipo tiene
+// lector (Windows Hello, huella, etc.). Queda asociado al correo de la sesión.
 function BotonHuella({ sesionEmail }) {
   const [haySensor, setHaySensor] = useState(false);
   const [huellaOn, setHuellaOn] = useState(() => huellaActivada());
@@ -29,7 +28,7 @@ function BotonHuella({ sesionEmail }) {
     if (huellaOn) {
       desactivarHuella();
       setHuellaOn(false);
-      pushToast("Huella desactivada. Volvés a entrar con código.", "success");
+      pushToast("Huella desactivada. Se vuelve a entrar con código.", "success");
       return;
     }
     if (!sesionEmail) {
@@ -41,29 +40,16 @@ function BotonHuella({ sesionEmail }) {
     setActivando(false);
     if (r.ok) {
       setHuellaOn(true);
-      pushToast("Huella activada 👆 Al reabrir la app entrás con un toque", "success", 5000);
+      pushToast("Huella activada 👆 Al abrir la app se entra con un toque", "success", 5000);
     } else if (!r.cancelado) {
       pushToast("No se pudo activar: " + (r.error || ""), "error", 5000);
     }
   }
 
   return (
-    <button
-      onClick={toggle}
-      disabled={activando}
-      style={{
-        width: "100%",
-        padding: "7px",
-        borderRadius: 8,
-        border: "1px solid " + (huellaOn ? "#27AE6055" : "#3a1f6b"),
-        background: huellaOn ? "rgba(39,174,96,0.12)" : "transparent",
-        color: huellaOn ? "#27AE60" : "#555",
-        cursor: activando ? "wait" : "pointer",
-        fontSize: 11,
-        marginBottom: 6,
-      }}
-    >
-      {activando ? "⏳ Esperando el sensor..." : huellaOn ? "👆 Huella activada ✓" : "👆 Activar ingreso con huella"}
+    <button type="button" className={"ti-lado-btn" + (huellaOn ? " ok" : "")} onClick={toggle} disabled={activando}>
+      <span aria-hidden="true">{activando ? "⏳" : "👆"}</span>
+      {activando ? "Esperando el lector…" : huellaOn ? "Huella activada" : "Entrar con huella"}
     </button>
   );
 }
@@ -71,66 +57,18 @@ function BotonHuella({ sesionEmail }) {
 function NavButton({ item, activo, bloqueado, matAgotados, esAdmin, onClick }) {
   return (
     <button
+      type="button"
+      className={"ti-lado-item" + (activo ? " activo" : "") + (bloqueado ? " bloqueado" : "")}
+      aria-current={activo ? "page" : undefined}
       onClick={onClick}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        width: "100%",
-        padding: "9px 10px",
-        borderRadius: 8,
-        border: "none",
-        background: activo ? "rgba(155,89,182,0.25)" : "transparent",
-        color: bloqueado ? "#3a2060" : activo ? "#CE93D8" : "#bbb",
-        cursor: bloqueado ? "default" : "pointer",
-        fontSize: 12,
-        fontWeight: activo ? 700 : 400,
-        textAlign: "left",
-        marginBottom: 2,
-      }}
     >
-      <span>{item.icon}</span>
+      <span className="ico" aria-hidden="true">{item.icon}</span>
       <span style={{ flex: 1 }}>{item.label}</span>
       {item.id === "inventario" && matAgotados > 0 && !bloqueado && (
-        <span
-          style={{
-            fontSize: 10,
-            background: "#DC3545",
-            color: "#fff",
-            padding: "1px 5px",
-            borderRadius: 10,
-            fontWeight: 700,
-          }}
-        >
-          ⚠️
-        </span>
+        <span className="ti-etq peligro" title="Hay material agotado">{matAgotados}</span>
       )}
-      {item.pronto && (
-        <span
-          style={{
-            fontSize: 9,
-            background: "#3a1f6b",
-            color: "#555",
-            padding: "2px 5px",
-            borderRadius: 8,
-          }}
-        >
-          PRONTO
-        </span>
-      )}
-      {item.soloAdmin && !esAdmin && !item.pronto && (
-        <span
-          style={{
-            fontSize: 9,
-            background: "#3a1f6b",
-            color: "#555",
-            padding: "2px 5px",
-            borderRadius: 8,
-          }}
-        >
-          🔐
-        </span>
-      )}
+      {item.pronto && <span className="ti-etq">Pronto</span>}
+      {item.soloAdmin && !esAdmin && !item.pronto && <span aria-hidden="true">🔐</span>}
     </button>
   );
 }
@@ -157,80 +95,27 @@ export default function SidebarDesktop({
   onCerrarSesion,
 }) {
   const muestraSync =
-    (sync === "ok" || sync === "error" || sync === "error_fotos") && syncInfo;
+    (sync === "ok" || sync === "error" || sync === "error_fotos" || sync === "guardando") && syncInfo;
   return (
-    <aside
-      className="sidebar-desktop"
-      style={{
-        width: 196,
-        height: "100vh",
-        background: "#2C1654",
-        flexDirection: "column",
-        flexShrink: 0,
-        overflow: "hidden",
-      }}
-    >
-      <div style={{ padding: "20px 16px 12px" }}>
-        <div
-          style={{
-            fontSize: 10,
-            fontWeight: 700,
-            letterSpacing: 2,
-            color: "#9B59B6",
-            textTransform: "uppercase",
-            marginBottom: 4,
-          }}
-        >
-          {TALLER}
-        </div>
-        <div
-          style={{
-            fontSize: 16,
-            fontWeight: 800,
-            color: "#fff",
-            fontFamily: "Georgia,serif",
-            lineHeight: 1.3,
-          }}
-        >
-          Sistema de<br />Pedidos
-        </div>
-        <div style={{ marginTop: 8 }}>
-          <span
-            style={{
-              fontSize: 10,
-              background: esAdmin ? "#9B59B6" : "#3a1f6b",
-              color: "#fff",
-              padding: "2px 8px",
-              borderRadius: 20,
-              fontWeight: 700,
-            }}
-          >
-            {esAdmin ? "🔐 Admin" : "✂️ Operario"}
-          </span>
-        </div>
-        {muestraSync && (
-          <div
-            style={{
-              fontSize: 10,
-              color: syncInfo.c,
-              fontWeight: 700,
-              marginTop: 6,
-            }}
-          >
-            {syncInfo.t}
+    <aside className="ti-lado">
+      <div className="ti-lado-cab">
+        <div className="ti-logo" aria-hidden="true">TI</div>
+        <div style={{ minWidth: 0 }}>
+          <div className="ti-top-nombre">{TALLER}</div>
+          <div className="ti-top-sub" style={muestraSync ? { color: syncInfo.c, fontWeight: 700 } : undefined}>
+            {muestraSync ? syncInfo.t : esAdmin ? "Administración" : "Taller"}
           </div>
-        )}
+        </div>
       </div>
 
-      <div style={{ flex: 1, padding: "4px 8px", overflowY: "auto", minHeight: 0 }}>
+      <div className="ti-lado-nav">
         {nav.map(item => {
           const bloqueado = item.pronto || (item.soloAdmin && !esAdmin);
-          const activo = seccion === item.id;
           return (
             <NavButton
               key={item.id}
               item={item}
-              activo={activo}
+              activo={seccion === item.id}
               bloqueado={bloqueado}
               matAgotados={matAgotados}
               esAdmin={esAdmin}
@@ -240,152 +125,69 @@ export default function SidebarDesktop({
         })}
       </div>
 
-      <div style={{ padding: "12px 16px", borderTop: "1px solid #3a1f6b", overflowY: "auto", flexShrink: 0, maxHeight: "55vh" }}>
-        <div style={{ fontSize: 10, color: "#666", marginBottom: 2 }}>
-          Pedidos activos
-        </div>
-        <div
-          style={{
-            fontSize: 22,
-            fontWeight: 800,
-            color: "#CE93D8",
-            marginBottom: 6,
-          }}
-        >
-          {activos}
-        </div>
-        {esAdmin && (
-          <>
-            <div style={{ fontSize: 10, color: "#666", marginBottom: 2 }}>
-              Por cobrar
+      <div className="ti-lado-pie">
+        <div className="ti-mas-titulo" style={{ margin: "0 2px 6px" }}>Todo el taller</div>
+        <div className="ti-lado-kpis">
+          <div className="ti-kpi" style={{ cursor: "default" }}>
+            <div className="n">{activos}</div>
+            <div className="t">Activos</div>
+          </div>
+          {esAdmin && (
+            <div className="ti-kpi ok" style={{ cursor: "default" }}>
+              <div className="n" style={{ fontSize: 16 }}>{dinero(porCobrar)}</div>
+              <div className="t">Por cobrar</div>
             </div>
-            <div
-              style={{
-                fontSize: 16,
-                fontWeight: 800,
-                color: "#28A745",
-                marginBottom: 8,
-              }}
-            >
-              {fmt$(porCobrar)}
-            </div>
-            {alertaCF > 0 && (
-              <div
-                style={{
-                  background: "#FFF3CD",
-                  borderRadius: 8,
-                  padding: "5px 8px",
-                  fontSize: 10,
-                  color: "#856404",
-                  fontWeight: 700,
-                  marginBottom: 8,
-                }}
-              >
-                ⚠️ {alertaCF} CF pend.
-              </div>
-            )}
-          </>
+          )}
+        </div>
+        {esAdmin && alertaCF > 0 && (
+          <div className="ti-aviso alerta" style={{ padding: "8px 10px", fontSize: 13 }}>
+            <span className="ico" aria-hidden="true">⚠️</span>
+            <div>{alertaCF} pedido{alertaCF === 1 ? "" : "s"} con crédito fiscal sin datos del cliente</div>
+          </div>
         )}
         {esAdmin && (
           <button
+            type="button"
+            className={"ti-lado-btn" + (modoProduccion ? " marcado" : "")}
             onClick={() => setModoProduccion(v => !v)}
-            style={{
-              width: "100%",
-              padding: "8px",
-              borderRadius: 8,
-              border: `1px solid ${modoProduccion ? "#9B59B6" : "#1A5F5A"}`,
-              background: modoProduccion
-                ? "rgba(155,89,182,0.15)"
-                : "rgba(26,95,90,0.2)",
-              color: modoProduccion ? "#CE93D8" : "#4ecdc4",
-              cursor: "pointer",
-              fontSize: 11,
-              marginBottom: 6,
-              fontWeight: 700,
-              fontFamily: "inherit",
-            }}
           >
-            {modoProduccion ? "🔐 Vista admin" : "✂️ Modo producción"}
+            <span aria-hidden="true">{modoProduccion ? "🔐" : "✂️"}</span>
+            {modoProduccion ? "Volver a vista de administración" : "Ver como el taller"}
           </button>
         )}
         {onAbrirEstimador && !modoProduccion && (
-          <button
-            onClick={onAbrirEstimador}
-            style={{
-              width: "100%",
-              padding: "8px",
-              borderRadius: 8,
-              border: "1px solid #28A745",
-              background: "rgba(40, 167, 69, 0.15)",
-              color: "#7ee59a",
-              cursor: "pointer",
-              fontSize: 11,
-              marginBottom: 6,
-              fontWeight: 700,
-              fontFamily: "inherit",
-            }}
-          >
-            💰 Estimador de precio
+          <button type="button" className="ti-lado-btn" onClick={onAbrirEstimador}>
+            <span aria-hidden="true">💰</span>Estimador de precio
           </button>
         )}
         <PushSwitch />
-        <button
-          onClick={refrescar}
-          disabled={refrescando}
-          style={{
-            width: "100%",
-            padding: "7px",
-            borderRadius: 8,
-            border: "1px solid #3a1f6b",
-            background: "transparent",
-            color: "#9B59B6",
-            cursor: refrescando ? "default" : "pointer",
-            fontSize: 11,
-            marginBottom: 6,
-            opacity: refrescando ? 0.5 : 1,
-          }}
-        >
-          {refrescando ? "⏳ Actualizando..." : "🔄 Actualizar"}
+        <button type="button" className="ti-lado-btn" onClick={refrescar} disabled={refrescando}>
+          <span aria-hidden="true">{refrescando ? "⏳" : "🔄"}</span>
+          {refrescando ? "Actualizando…" : "Actualizar datos"}
         </button>
+        <BotonHuella sesionEmail={sesionEmail} />
         {sesionEmail && (
-          <div style={{ marginBottom: 4, padding: "6px 8px", background: "rgba(155,89,182,0.1)", borderRadius: 6 }}>
+          <div style={{ margin: "8px 2px 6px", fontSize: 12.5, color: "var(--texto-3)", lineHeight: 1.35 }}>
             {sesionUser?.nombre && (
-              <div style={{ fontSize: 11, color: "#fff", fontWeight: 700, marginBottom: 2 }}>
-                {sesionUser.nombre}
+              <div style={{ color: "var(--texto)", fontWeight: 700, fontSize: 13.5 }}>{sesionUser.nombre}</div>
+            )}
+            <div style={{ wordBreak: "break-all" }}>{sesionEmail}</div>
+            {sesionUser?.rol && (
+              <div style={{ marginTop: 2 }}>
+                {sesionUser.rol === "admin" ? "Administración" : "Taller"}
               </div>
             )}
-            <div style={{ display: "flex", alignItems: "center", gap: 5, justifyContent: "space-between" }}>
-              <span style={{ fontSize: 9, color: "#9B59B6", wordBreak: "break-all", flex: 1, lineHeight: 1.3 }}>
-                ✉️ {sesionEmail}
-              </span>
-              {sesionUser?.rol && (
-                <span style={{
-                  fontSize: 8, fontWeight: 800, padding: "2px 6px", borderRadius: 4,
-                  background: sesionUser.rol === "admin" ? "#9B59B6" : "#1A5F5A",
-                  color: "#fff", textTransform: "uppercase", letterSpacing: 0.5, flexShrink: 0,
-                }}>{sesionUser.rol}</span>
-              )}
-            </div>
           </div>
         )}
-        <BotonHuella sesionEmail={sesionEmail} />
         <button
+          type="button"
+          className="ti-lado-btn"
           onClick={() => {
             if (onCerrarSesion) onCerrarSesion();
             setRol(null);
           }}
-          style={{
-            width: "100%",
-            padding: "7px",
-            borderRadius: 8,
-            border: "1px solid #3a1f6b",
-            background: "transparent",
-            color: "#555",
-            cursor: "pointer",
-            fontSize: 11,
-          }}
         >
-          🚪 Cerrar sesión
+          <span aria-hidden="true">🚪</span>Cerrar sesión
         </button>
       </div>
     </aside>

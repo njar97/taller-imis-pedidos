@@ -4,6 +4,7 @@
 // Decompilado a JSX legible. Antes: 640 líneas de React.createElement en main.js.
 
 import { EC, BORD_EC, CUEL_EC } from "./lib/constants.js";
+import { fechaISO, diasPara } from "./lib/fechas.js";
 
 import { useState } from "react";
 
@@ -32,7 +33,7 @@ function calcular(pedidos, bordados, cuellos, periodo) {
     else if (periodo === "trimestre") { d.setMonth(d.getMonth() - 2); d.setDate(1); }
     else if (periodo === "año")   { d.setMonth(0); d.setDate(1); }
     else return null;
-    return d.toISOString().split("T")[0];
+    return fechaISO(d);
   })();
 
   const cobradoConf = p => (p.abonos || []).length > 0
@@ -93,7 +94,7 @@ function calcular(pedidos, bordados, cuellos, periodo) {
     .map(p => ({
       ...p,
       saldo: Math.max(0, p.monto - p.cobrado),
-      dias: Math.ceil((new Date(p.fechaEntrega + "T12:00") - ahora) / 86400000),
+      dias: diasPara(p.fechaEntrega),
     }))
     .sort((a, b) => a.dias - b.dias)
     .slice(0, 8);
@@ -104,8 +105,8 @@ function calcular(pedidos, bordados, cuellos, periodo) {
     const d = new Date();
     d.setMonth(d.getMonth() - i);
     d.setDate(1);
-    const ini = d.toISOString().split("T")[0];
-    const fin = new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().split("T")[0];
+    const ini = fechaISO(d);
+    const fin = fechaISO(new Date(d.getFullYear(), d.getMonth() + 1, 0));
     const lst = todos.filter(p => {
       if (p.estatus === "Cancelado") return false;
       const f = (p.fecha || "").trim() || (p.fechaEntrega || "").trim();
