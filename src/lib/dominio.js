@@ -54,6 +54,23 @@ export const totalPedido = p => {
 // Lo que falta cobrar. Nunca negativo: si pagó de más, el saldo es cero.
 export const saldoPedido = p => Math.max(0, +(totalPedido(p) - sumarAbonos(p)).toFixed(2));
 
+/**
+ * Lista de pagos del pedido con lo que faltaba anotado como pago final.
+ * OJO: en cuanto abonos[] tiene algo, sumarAbonos deja de leer `anticipo`. Si
+ * el anticipo vivía solo en ese campo, aquí se pasa a la lista; sin eso se
+ * perdería y el pedido seguiría debiendo.
+ */
+export const abonosConPagoFinal = (p, { metodo = "", fecha = hoy(), id = Date.now() } = {}) => {
+  const saldo = saldoPedido(p);
+  const anticipo = montoNum(p.anticipo);
+  const previos = (p.abonos || []).length > 0
+    ? [...p.abonos]
+    : anticipo > 0
+      ? [{ id: id - 1, monto: anticipo, nota: "Anticipo", metodo: "", fecha: p.fecha || fecha }]
+      : [];
+  return saldo > 0 ? [...previos, { id, monto: saldo, nota: "Pago final", metodo, fecha }] : previos;
+};
+
 // Dinero anotado por persona en la captura de medidas que NO aparece en el
 // registro de pagos. En los pedidos históricos da 0 (todo transcrito); si un
 // día se captura y no se transcribe, esto es lo que hay que reclamar antes

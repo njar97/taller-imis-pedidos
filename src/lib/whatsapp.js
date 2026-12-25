@@ -2,7 +2,7 @@
 // Antes vivía como mensajeWA + copiarWA en main.js.
 // Usado por WABtn (lib/ui.jsx), CardPedido y App.
 
-import { resumenTallas, resumenAgregadoPorTipo, itemsResumen, comparativoOpciones } from "./dominio.js";
+import { resumenTallas, resumenAgregadoPorTipo, itemsResumen, comparativoOpciones, montoNum, sumarAbonos } from "./dominio.js";
 import { diasPara } from "./fechas.js";
 import { agruparPrendas } from "../ListaPrendas.jsx";
 
@@ -85,7 +85,10 @@ export function mensajeWA(p, esAdmin = false) {
     per.prendas.some(pr => pr.tipo || pr.talla)
   );
 
-  const saldo = parseFloat(p.precio || 0) - parseFloat(p.anticipo || 0);
+  // Lo pagado sale de la lista de abonos (misma cuenta que la tarjeta): con el
+  // campo `anticipo` solo, un pedido ya pagado le decía «Saldo pendiente» al cliente.
+  const abonado = sumarAbonos(p);
+  const saldo = +(montoNum(p.precio) - abonado).toFixed(2);
   const tipoIcon = p.tipoCliente === "escuela" ? "🏫" : p.tipoCliente === "empresa" ? "🏢" : "👤";
 
   let msg = `🧵 *TALLER IMIS — Pedido N°${num}*\n`;
@@ -126,8 +129,8 @@ export function mensajeWA(p, esAdmin = false) {
     if (totalPzas > 0) msg += `\n\n📦 *Total piezas: ${totalPzas}*`;
     if (p.precio) {
       msg += `\n💰 *Total: $${parseFloat(p.precio).toFixed(2)}*`;
-      if (parseFloat(p.anticipo || 0) > 0) {
-        msg += `\n✅ Adelanto recibido: $${parseFloat(p.anticipo).toFixed(2)}`;
+      if (abonado > 0) {
+        msg += `\n✅ Adelanto recibido: $${abonado.toFixed(2)}`;
       }
       if (saldo > 0) {
         msg += `\n⏳ *Saldo pendiente: $${saldo.toFixed(2)}*`;

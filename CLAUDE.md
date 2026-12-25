@@ -140,6 +140,16 @@ Push a `main` dispara GitHub Actions → `npm ci && npm run build` → publica `
 
 ## Historial reciente
 
+**25 dic 2026 (noche) — «¿Ya le pagaron?» al marcar Entregado**
+
+Punto de regreso: tag `antes-pregunta-saldo` (= `fe5c0c6`).
+
+- Por qué: «Por cobrar» decía $11,041.55 y nadie debía; eran pedidos entregados a los que nunca se les anotó el último pago.
+- `lib/entrega.js` (`debePreguntarPago`, `preguntarPago`) es el único lugar con esa regla. La usan la tarjeta, el detalle, «Ya se entregó», el formulario, Bordados y Cuellos. Solo pregunta a quien ve precios.
+- `abonosConPagoFinal` (dominio): si el anticipo vivía solo en su campo, lo pasa a `abonos[]` antes de agregar el pago final. Sin eso se perdía, porque `sumarAbonos` ignora `anticipo` en cuanto hay abonos.
+- El saldo se saca SIEMPRE con `saldoPedido` / `sumarAbonos`. Bordados, Cuellos y el texto de WhatsApp restaban solo `anticipo` y decían «Resta» en trabajos ya pagados.
+- Pruebas: `src/lib/entrega.test.js`.
+
 **25 dic 2026 (tarde) — Entrada con correo y contraseña**
 
 Punto de regreso: tag `antes-entrada-contrasena` (= `bac22fb`).

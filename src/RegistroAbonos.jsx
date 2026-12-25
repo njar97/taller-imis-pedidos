@@ -4,8 +4,7 @@
 
 import { useState } from "react";
 import { hoy } from "./lib/fechas.js";
-
-const METODOS = ["Efectivo", "Transferencia", "Depósito", "Cheque", "Otro"];
+import { METODOS_PAGO as METODOS } from "./lib/constants.js";
 
 const INP_BASE = {
   width: "100%",
@@ -128,7 +127,7 @@ export default function RegistroAbonos({ abonos, precioTotal, onChange, esAdmin 
                 <span style={{ fontSize: 14, fontWeight: 900, color: "#155724", minWidth: 52 }}>
                   ${parseFloat(a.monto || 0).toFixed(2)}
                 </span>
-                <span style={{ ...MONTO_BADGE, flexShrink: 0 }}>{a.metodo}</span>
+                {a.metodo && <span style={{ ...MONTO_BADGE, flexShrink: 0 }}>{a.metodo}</span>}
                 <span style={{ fontSize: 12.5, color: "#666", flex: 1 }}>{a.nota || ""}</span>
                 <span style={{ fontSize: 12, color: "#77727F", flexShrink: 0 }}>{a.fecha}</span>
               </div>
@@ -230,7 +229,7 @@ export default function RegistroAbonos({ abonos, precioTotal, onChange, esAdmin 
                   <span style={{ fontSize: 14, fontWeight: 800, color: "#155724" }}>
                     ${parseFloat(a.monto).toFixed(2)}
                   </span>
-                  <span style={MONTO_BADGE}>{a.metodo}</span>
+                  {a.metodo && <span style={MONTO_BADGE}>{a.metodo}</span>}
                   <span style={{ fontSize: 12, color: "#77727F" }}>{a.fecha}</span>
                 </div>
                 {a.nota && (
