@@ -187,7 +187,7 @@ export function parsearLibroMedidas(hojas) {
 // Archivo .xlsx → borrador de pedido listo para abrir en el FormPedido.
 export async function importarExcelPedido(file) {
   const XLSX = window.XLSX;
-  if (!XLSX) throw new Error("La librería de Excel no cargó — revisá tu conexión y recargá.");
+  if (!XLSX) throw new Error("No se pudo cargar lo necesario para Excel. Revise la conexión y recargue la app.");
   const data = await file.arrayBuffer();
   const wb = XLSX.read(data, { type: "array" });
   const hojas = wb.SheetNames.map(name => ({

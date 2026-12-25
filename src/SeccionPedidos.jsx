@@ -87,6 +87,7 @@ function FilaPedido({
   const cerrado = estaCerrado(p);
   const vencido = !cerrado && dias !== null && dias < 0;
   const esCFp = p.tipoDocumento === "Crédito Fiscal (pendiente datos)";
+  const esCredito = !!p.tipoDocumento && p.tipoDocumento !== "Consumidor Final";
   const tallasR = resumenTallas(p);
   const itemsP = itemsResumen(p);
   const imgs = (p.imagenes || []).filter(i => imgSrc(i));
@@ -178,15 +179,6 @@ function FilaPedido({
         )}
       </td>
       {esAdmin && (
-        <td style={celda}>
-          {p.tipoDocumento === "Consumidor Final" || !p.tipoDocumento ? (
-            <span style={{ fontSize: 12.5, color: "var(--texto-3)" }}>Consumidor final</span>
-          ) : (
-            <Etq tono={esCFp ? "alerta" : "ok"}>{esCFp ? "⚠️ Faltan datos" : "Crédito fiscal"}</Etq>
-          )}
-        </td>
-      )}
-      {esAdmin && (
         <td className="ti-num" style={{ ...celda, whiteSpace: "nowrap" }}>
           {total > 0 ? (
             <div>
@@ -199,6 +191,13 @@ function FilaPedido({
             <span style={{ color: "var(--borde-fuerte)" }}>—</span>
           ) : (
             <Etq tono="alerta">Sin precio</Etq>
+          )}
+          {/* El tipo de factura ya no gasta una columna: «Consumidor final»
+              es lo normal y no se repite; el crédito fiscal sí se avisa. */}
+          {esCredito && (
+            <div style={{ marginTop: 4 }}>
+              <Etq tono={esCFp ? "alerta" : "ok"}>{esCFp ? "⚠️ Crédito fiscal: faltan datos" : "Crédito fiscal"}</Etq>
+            </div>
           )}
         </td>
       )}
@@ -289,7 +288,7 @@ function TablaYCards({
   };
   const headers = [
     "N.º", "Cliente", "Prenda y tallas", "Fotos",
-    esAdmin ? "Factura" : null, esAdmin ? "Precio y saldo" : null,
+    esAdmin ? "Precio y saldo" : null,
     "Entrega", "Estado", "",
   ].filter(h => h !== null);
   return (

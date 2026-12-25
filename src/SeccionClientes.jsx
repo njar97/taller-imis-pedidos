@@ -25,7 +25,7 @@ const INPS = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#666",
   marginBottom: 3,
@@ -61,10 +61,10 @@ function ModalFormCliente({ initial, onSave, onCancel }) {
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 200 }}>
       <div style={{ background: "#fff", borderRadius: "16px 16px 0 0", padding: 16, width: "100%", maxWidth: 520, maxHeight: "92vh", overflowY: "auto", boxShadow: "0 -8px 40px rgba(0,0,0,0.25)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h2 style={{ margin: 0, fontSize: 16, color: "#2C1654", fontFamily: "Georgia,serif" }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#2C1654", fontWeight: 800 }}>
             {initial ? "✏️ Editar cliente" : "👥 Nuevo cliente"}
           </h2>
-          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}>✕</button>
+          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}>✕</button>
         </div>
 
         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
@@ -80,7 +80,7 @@ function ModalFormCliente({ initial, onSave, onCancel }) {
                 background: f.tipo === val ? "#9B59B6" : "#fff",
                 color: f.tipo === val ? "#fff" : "#666",
                 cursor: "pointer",
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: f.tipo === val ? 700 : 400,
               }}
             >
@@ -113,7 +113,7 @@ function ModalFormCliente({ initial, onSave, onCancel }) {
         )}
 
         <div style={{ border: "1.5px solid " + (tieneDatosFiscales ? "#a8d8a8" : "#f0f0f0"), borderRadius: 10, overflow: "hidden", marginBottom: 10 }}>
-          <div style={{ padding: "10px 14px", background: tieneDatosFiscales ? "#f0fff4" : "#fafafa", fontSize: 12, fontWeight: 700, color: tieneDatosFiscales ? "#155724" : "#aaa" }}>
+          <div style={{ padding: "10px 14px", background: tieneDatosFiscales ? "#f0fff4" : "#fafafa", fontSize: 13, fontWeight: 700, color: tieneDatosFiscales ? "#155724" : "#aaa" }}>
             🧾 Datos fiscales {tieneDatosFiscales ? "(registrados)" : "(opcional — para crédito fiscal)"}
           </div>
           <div style={{ padding: "12px 14px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -137,14 +137,14 @@ function ModalFormCliente({ initial, onSave, onCancel }) {
         </div>
 
         <div style={{ border: "1.5px solid #dce3ff", borderRadius: 10, overflow: "hidden", marginBottom: 12 }}>
-          <div style={{ background: "#f0f4ff", padding: "9px 14px", fontSize: 11, fontWeight: 800, color: "#1A5276", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ background: "#f0f4ff", padding: "9px 14px", fontSize: 12.5, fontWeight: 800, color: "#1A5276", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span>📐 Medidas del cliente (cm)</span>
-            <span style={{ fontSize: 10, color: "#888", fontWeight: 400 }}>Se autocompletarán en pedidos futuros</span>
+            <span style={{ fontSize: 12, color: "#888", fontWeight: 400 }}>Se autocompletarán en pedidos futuros</span>
           </div>
           <div style={{ padding: "10px 14px", display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8 }}>
             {MEDIDAS_DEF.map(m => (
               <div key={m.k}>
-                <label style={{ fontSize: 9, fontWeight: 700, color: "#888", marginBottom: 2, display: "block", textTransform: "uppercase" }}>{m.l}</label>
+                <label style={{ fontSize: 11, fontWeight: 700, color: "#888", marginBottom: 2, display: "block", textTransform: "uppercase" }}>{m.l}</label>
                 <input
                   type="number"
                   value={(f.medidas || {})[m.k] || ""}
@@ -280,10 +280,10 @@ export default function SeccionClientes({ clientes, setClientes, pedidos, bordad
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
-      <div style={{ padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eee", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-        <div style={{ flex: 1 }}>
-          <h1 style={{ margin: 0, fontSize: 16, color: "#2C1654", fontWeight: 800, fontFamily: "Georgia,serif" }}>👥 Clientes</h1>
-          <div style={{ fontSize: 11, color: "#aaa" }}>
+      <div style={{ padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eee", display: "flex", alignItems: "center", gap: 10, flexShrink: 0, flexWrap: "wrap" }}>
+        <div className="ti-cab-titulo">
+          <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>👥 Clientes</h1>
+          <div style={{ fontSize: 12.5, color: "#77727F" }}>
             {clientes.length} cliente(s){totalConCF > 0 ? ` · ${totalConCF} con datos fiscales` : ""}
           </div>
         </div>
@@ -291,7 +291,7 @@ export default function SeccionClientes({ clientes, setClientes, pedidos, bordad
           value={busq}
           onChange={e => setBusq(e.target.value)}
           placeholder="🔍 Buscar..."
-          style={{ padding: "7px 10px", borderRadius: 8, border: "1.5px solid #e0e0e0", fontSize: 13, outline: "none", width: 160 }}
+          style={{ padding: "7px 10px", borderRadius: 8, border: "1.5px solid #e0e0e0", fontSize: 13, outline: "none", flex: "1 1 160px", minWidth: 120, fontFamily: "inherit" }}
         />
         <button
           onClick={() => setModal("nuevo")}
@@ -303,12 +303,12 @@ export default function SeccionClientes({ clientes, setClientes, pedidos, bordad
 
       <div style={{ flex: 1, overflow: "auto", padding: 12 }}>
         {lista.length === 0 ? (
-          <div style={{ textAlign: "center", padding: 60, color: "#ccc" }}>
+          <div style={{ textAlign: "center", padding: 60, color: "#8C8794" }}>
             <div style={{ fontSize: 44, marginBottom: 10 }}>👥</div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: "#aaa" }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: "#77727F" }}>
               {clientes.length === 0 ? "Aún no hay clientes registrados" : "Sin resultados"}
             </div>
-            <div style={{ fontSize: 12, color: "#bbb", marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: "#827D8A", marginTop: 4 }}>
               {clientes.length === 0 ? "Los clientes se guardan automáticamente al registrar pedidos" : ""}
             </div>
           </div>
@@ -334,34 +334,34 @@ export default function SeccionClientes({ clientes, setClientes, pedidos, bordad
                   <div style={{ flex: 1, minWidth: 150 }}>
                     <div style={{ fontWeight: 800, color: "#2C1654", fontSize: 14 }}>{cli.nombre}</div>
                     <div style={{ display: "flex", gap: 10, marginTop: 2, flexWrap: "wrap" }}>
-                      {cli.telefono && <span style={{ fontSize: 11, color: "#555" }}>📱 {cli.telefono}</span>}
-                      {cli.contacto && <span style={{ fontSize: 11, color: "#888" }}>👤 {cli.contacto}</span>}
-                      {cli.nit && <span style={{ fontSize: 11, color: "#27AE60", fontWeight: 700 }}>📋 CF</span>}
+                      {cli.telefono && <span style={{ fontSize: 12.5, color: "#555" }}>📱 {cli.telefono}</span>}
+                      {cli.contacto && <span style={{ fontSize: 12.5, color: "#888" }}>👤 {cli.contacto}</span>}
+                      {cli.nit && <span style={{ fontSize: 12.5, color: "#27AE60", fontWeight: 700 }}>📋 CF</span>}
                     </div>
                     {cli.notas && (
-                      <div style={{ fontSize: 10, color: "#aaa", marginTop: 2, fontStyle: "italic" }}>{cli.notas}</div>
+                      <div style={{ fontSize: 12, color: "#77727F", marginTop: 2, fontStyle: "italic" }}>{cli.notas}</div>
                     )}
                   </div>
                   <div style={{ display: "flex", gap: 12, flexShrink: 0 }}>
                     <div style={{ textAlign: "center" }}>
                       <div style={{ fontSize: 18, fontWeight: 900, color: "#9B59B6" }}>{st.total}</div>
-                      <div style={{ fontSize: 9, color: "#aaa", fontWeight: 700, textTransform: "uppercase" }}>pedidos</div>
+                      <div style={{ fontSize: 11, color: "#77727F", fontWeight: 700, textTransform: "uppercase" }}>pedidos</div>
                     </div>
                     {st.activos > 0 && (
                       <div style={{ textAlign: "center" }}>
                         <div style={{ fontSize: 18, fontWeight: 900, color: "#E67E22" }}>{st.activos}</div>
-                        <div style={{ fontSize: 9, color: "#aaa", fontWeight: 700, textTransform: "uppercase" }}>activos</div>
+                        <div style={{ fontSize: 11, color: "#77727F", fontWeight: 700, textTransform: "uppercase" }}>activos</div>
                       </div>
                     )}
                     {st.monto > 0 && (
                       <div style={{ textAlign: "center" }}>
                         <div style={{ fontSize: 14, fontWeight: 800, color: "#27AE60" }}>${st.monto.toFixed(0)}</div>
-                        <div style={{ fontSize: 9, color: "#aaa", fontWeight: 700, textTransform: "uppercase" }}>historial</div>
+                        <div style={{ fontSize: 11, color: "#77727F", fontWeight: 700, textTransform: "uppercase" }}>historial</div>
                       </div>
                     )}
                   </div>
                   {st.ultimaFecha !== "—" && (
-                    <div style={{ fontSize: 10, color: "#aaa", flexShrink: 0 }}>
+                    <div style={{ fontSize: 12, color: "#77727F", flexShrink: 0 }}>
                       Último pedido:<br />
                       <strong style={{ color: "#555" }}>{st.ultimaFecha}</strong>
                     </div>
@@ -370,20 +370,20 @@ export default function SeccionClientes({ clientes, setClientes, pedidos, bordad
                     {st.total > 0 && (
                       <button
                         onClick={() => setDetalle(cli)}
-                        style={{ padding: "7px 12px", borderRadius: 8, border: "1.5px solid #1A5276", background: "#EBF5FB", color: "#1A5276", cursor: "pointer", fontWeight: 700, fontSize: 12 }}
+                        style={{ padding: "7px 12px", borderRadius: 8, border: "1.5px solid #1A5276", background: "#EBF5FB", color: "#1A5276", cursor: "pointer", fontWeight: 700, fontSize: 13 }}
                       >
                         📜 Historial
                       </button>
                     )}
                     <button
                       onClick={() => setModal(cli)}
-                      style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "#9B59B6", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12 }}
+                      style={{ padding: "7px 14px", borderRadius: 8, border: "none", background: "#9B59B6", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 13 }}
                     >
                       ✏️ Editar
                     </button>
                     <button
                       onClick={() => setConf(cli.id)}
-                      style={{ padding: "7px 10px", borderRadius: 8, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 12, color: "#DC3545" }}
+                      style={{ padding: "7px 10px", borderRadius: 8, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 13, color: "#DC3545" }}
                     >
                       🗑️
                     </button>

@@ -102,7 +102,7 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
   const previews = items.map(d => d.disenoImg).filter(Boolean);
   return (
     <div style={{ marginTop: 12, marginBottom: 4 }}>
-      <div style={{ fontSize: 10, color: "#9B59B6", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
+      <div style={{ fontSize: 12, color: "#9B59B6", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
         🎨 Especificaciones de diseño
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "10px 12px", background: "#faf6ff", border: "1px solid #e8d5f5", borderRadius: 10, flexWrap: "wrap" }}>
@@ -111,15 +111,15 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
             {piezas.map(pz => (
               <div key={pz.rol} style={{ textAlign: "center" }}>
                 <img src={pz.url} style={{ width: 108, height: "auto", borderRadius: 6, display: "block", background: "#fff" }} alt={pz.titulo} />
-                <div style={{ fontSize: 8, color: "#9B59B6", fontWeight: 800, marginTop: 2 }}>{pz.titulo}</div>
+                <div style={{ fontSize: 11, color: "#9B59B6", fontWeight: 800, marginTop: 2 }}>{pz.titulo}</div>
               </div>
             ))}
-            <div style={{ fontSize: 7, color: "#bbb", width: "100%", textAlign: "center" }}>
+            <div style={{ fontSize: 7, color: "#827D8A", width: "100%", textAlign: "center" }}>
               molde real · {prenda} talla {talla} · F = del escote al eje · D ← | → I (portador)
             </div>
           </div>
         ) : (
-          <div style={{ flexShrink: 0, maxWidth: 150, fontSize: 10, color: "#8a6d3b", background: "#fdf6e3", border: "1px solid #f0d9a0", borderRadius: 8, padding: "8px 10px" }}>
+          <div style={{ flexShrink: 0, maxWidth: 150, fontSize: 12, color: "#8a6d3b", background: "#fdf6e3", border: "1px solid #f0d9a0", borderRadius: 8, padding: "8px 10px" }}>
             ⚠ Esta prenda todavía no tiene molde trazado, así que no hay dibujo.
             Las medidas de la derecha son la referencia buena.
           </div>
@@ -130,7 +130,7 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
             const pIdx = d.disenoImg ? previews.indexOf(d.disenoImg) : -1;
             return (
               <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 8 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: 3, background: col, color: "#fff", fontSize: 8, fontWeight: 900, flexShrink: 0, marginTop: 1 }}>{i + 1}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: 3, background: col, color: "#fff", fontSize: 11, fontWeight: 900, flexShrink: 0, marginTop: 1 }}>{i + 1}</span>
                 {d.disenoImg && (
                   <img
                     src={d.disenoImg}
@@ -140,12 +140,12 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
                   />
                 )}
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#2C1654" }}>{d.ubicacion}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654" }}>{d.ubicacion}</div>
                   <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 1 }}>
-                    <span style={{ background: col + "22", color: col, borderRadius: 8, padding: "1px 7px", fontSize: 10, fontWeight: 700 }}>{d.tecnica || ""}</span>
-                    {d.ancho && d.alto && <span style={{ color: "#E67E22", fontWeight: 800, fontSize: 11 }}>{d.ancho}×{d.alto}cm</span>}
-                    {d.posicionCuello && <span style={{ color: "#888", fontSize: 10 }}>↕ {d.posicionCuello}cm</span>}
-                    {d.notas && <span style={{ color: "#999", fontStyle: "italic", fontSize: 10 }}>{d.notas}</span>}
+                    <span style={{ background: col + "22", color: col, borderRadius: 8, padding: "1px 7px", fontSize: 12, fontWeight: 700 }}>{d.tecnica || ""}</span>
+                    {d.ancho && d.alto && <span style={{ color: "#E67E22", fontWeight: 800, fontSize: 12.5 }}>{d.ancho}×{d.alto}cm</span>}
+                    {d.posicionCuello && <span style={{ color: "#888", fontSize: 12 }}>↕ {d.posicionCuello}cm</span>}
+                    {d.notas && <span style={{ color: "#6F6A78", fontStyle: "italic", fontSize: 12 }}>{d.notas}</span>}
                   </div>
                 </div>
               </div>
@@ -325,11 +325,11 @@ function DetalleFactura({ pedido }) {
       }
       pushToast("Detalle de factura copiado ✓", "success");
     } catch {
-      pushToast("No pude copiar — mantené presionado para seleccionar", "error");
+      pushToast("No se pudo copiar. Mantenga el dedo sobre el texto para seleccionarlo.", "error");
     }
   };
 
-  const th = { padding: "2px 4px", fontWeight: 700, color: "#aaa" };
+  const th = { padding: "2px 4px", fontWeight: 700, color: "#77727F" };
   const td = { padding: "4px" };
   const fila = { display: "flex", justifyContent: "space-between" };
 
@@ -337,7 +337,7 @@ function DetalleFactura({ pedido }) {
     <details open style={{ marginTop: 6, borderTop: "1px solid #f0f0f0", paddingTop: 8 }}>
       <summary
         style={{
-          fontSize: 12,
+          fontSize: 13,
           color: "#9a8",
           fontWeight: 700,
           cursor: "pointer",
@@ -355,7 +355,7 @@ function DetalleFactura({ pedido }) {
           padding: 10,
         }}
       >
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr style={{ textAlign: "left" }}>
               <th style={th}>Cant</th>
@@ -380,7 +380,7 @@ function DetalleFactura({ pedido }) {
             marginTop: 8,
             paddingTop: 8,
             borderTop: "1px solid #e8e8e8",
-            fontSize: 12,
+            fontSize: 13,
             color: "#333",
           }}
         >
@@ -389,7 +389,7 @@ function DetalleFactura({ pedido }) {
           <div style={{ ...fila, fontWeight: 800 }}><span>Total (IVA incl.)</span><span>{fmt$(d.total)}</span></div>
         </div>
         {d.descuadre && (
-          <div style={{ marginTop: 6, fontSize: 11, color: "#b8860b" }}>
+          <div style={{ marginTop: 6, fontSize: 12.5, color: "#b8860b" }}>
             ⚠ La suma de líneas ({fmt$(d.sumaLineas)}) no coincide con el precio del pedido ({fmt$(d.total)}).
           </div>
         )}
@@ -404,7 +404,7 @@ function DetalleFactura({ pedido }) {
             background: "#fff",
             color: "#444",
             fontWeight: 700,
-            fontSize: 12,
+            fontSize: 13,
             cursor: "pointer",
           }}
         >
@@ -444,26 +444,26 @@ function FichaFactura({ f, correoCliente }) {
       await navigator.clipboard.writeText(valor);
       pushToast(`${que} copiado ✓`, "success", 2000);
     } catch {
-      pushToast("No se pudo copiar — mantené presionado para seleccionar", "error");
+      pushToast("No se pudo copiar. Mantenga el dedo sobre el texto para seleccionarlo.", "error");
     }
   };
 
   const col = anulada ? "#8a1c1c" : "#2e5f38";
   const chip = {
-    fontSize: 9, fontWeight: 800, padding: "1px 6px", borderRadius: 10,
+    fontSize: 11, fontWeight: 800, padding: "1px 6px", borderRadius: 10,
     background: anulada ? "#f8d7da" : "#d4edda", color: col,
   };
   const codigo = {
-    fontFamily: "monospace", fontSize: 10, wordBreak: "break-all", flex: 1,
+    fontFamily: "monospace", fontSize: 12, wordBreak: "break-all", flex: 1,
   };
   const btnCopiar = {
     border: "none", background: "transparent", cursor: "pointer",
-    fontSize: 12, padding: "0 2px", color: col,
+    fontSize: 13, padding: "0 2px", color: col,
   };
 
   return (
     <div style={{
-      fontSize: 11, background: anulada ? "#fdf3f3" : "#f0f9f1",
+      fontSize: 12.5, background: anulada ? "#fdf3f3" : "#f0f9f1",
       border: `1px solid ${anulada ? "#f0c8c8" : "#d4ead7"}`,
       borderRadius: 7, padding: "7px 9px", marginBottom: 6, color: col,
       opacity: anulada ? 0.85 : 1,
@@ -509,7 +509,7 @@ function FichaFactura({ f, correoCliente }) {
           style={{
             display: "block", textAlign: "center", marginTop: 7, padding: "9px 10px",
             borderRadius: 8, background: anulada ? "#8a1c1c" : "#1B6B4A",
-            color: "#fff", fontWeight: 700, textDecoration: "none", fontSize: 12,
+            color: "#fff", fontWeight: 700, textDecoration: "none", fontSize: 13,
           }}>
           📄 Ver factura · PDF · enviar al cliente
         </a>
@@ -546,13 +546,13 @@ function FichaFactura({ f, correoCliente }) {
           style={{
             width: "100%", marginTop: 6, padding: "8px 10px", borderRadius: 8,
             border: `1.5px solid ${col}`, background: "#fff", color: col,
-            fontWeight: 700, fontSize: 12, cursor: enviando ? "wait" : "pointer",
+            fontWeight: 700, fontSize: 13, cursor: enviando ? "wait" : "pointer",
           }}>
           {enviando ? "Enviando…" : enviadoA ? "✉ Reenviar por correo" : "✉ Enviar al cliente (PDF + JSON)"}
         </button>
       )}
       {enviadoA && (
-        <div style={{ marginTop: 3, fontSize: 10 }}>Enviada a {[].concat(enviadoA).join(", ")}</div>
+        <div style={{ marginTop: 3, fontSize: 12 }}>Enviada a {[].concat(enviadoA).join(", ")}</div>
       )}
 
       <div style={{ display: "flex", gap: 10, marginTop: 5, flexWrap: "wrap" }}>
@@ -1061,7 +1061,7 @@ function FacturaElectronica({ pedido }) {
                 return (
                   <div key={origen} style={{ marginBottom: 4 }}>
                     <div style={{
-                      fontSize: 12, color: "#999", fontWeight: 700,
+                      fontSize: 13, color: "#6F6A78", fontWeight: 700,
                       textTransform: "uppercase", margin: "4px 0 2px",
                     }}>
                       {titulo}
@@ -1227,7 +1227,7 @@ function Abonos({ abonos, personas }) {
           {a.metodo && (
             <span
               style={{
-                fontSize: 10,
+                fontSize: 12,
                 background: "#d4edda",
                 color: "#155724",
                 padding: "1px 7px",
@@ -1238,13 +1238,13 @@ function Abonos({ abonos, personas }) {
               {a.metodo}
             </span>
           )}
-          <span style={{ fontSize: 11, color: "#666", flex: 1 }}>{a.nota}</span>
-          <span style={{ fontSize: 10, color: "#aaa" }}>{a.fecha}</span>
+          <span style={{ fontSize: 12.5, color: "#666", flex: 1 }}>{a.nota}</span>
+          <span style={{ fontSize: 12, color: "#77727F" }}>{a.fecha}</span>
         </div>
       ));
 
   const titulo = {
-    fontSize: 10,
+    fontSize: 12,
     color: "#27AE60",
     fontWeight: 700,
     textTransform: "uppercase",
@@ -1256,7 +1256,7 @@ function Abonos({ abonos, personas }) {
       <details style={{ marginTop: 12 }}>
         <summary style={{ ...titulo, cursor: "pointer", userSelect: "none", marginBottom: 0 }}>
           💵 {abonos.length} abonos · {fmt$(total)}
-          <span style={{ color: "#bbb", fontWeight: 600, textTransform: "none", marginLeft: 6 }}>
+          <span style={{ color: "#827D8A", fontWeight: 600, textTransform: "none", marginLeft: 6 }}>
             — desglosados en cada beneficiario
           </span>
         </summary>
@@ -1281,7 +1281,7 @@ function Imagenes({ pedido, onVerFoto }) {
     <div style={{ marginTop: 12 }}>
       <div
         style={{
-          fontSize: 10,
+          fontSize: 12,
           color: "#28A745",
           fontWeight: 700,
           textTransform: "uppercase",
@@ -1316,7 +1316,7 @@ function Imagenes({ pedido, onVerFoto }) {
                   background: "rgba(40,167,69,0.9)",
                   borderRadius: 4,
                   padding: "1px 4px",
-                  fontSize: 9,
+                  fontSize: 11,
                   color: "#fff",
                   fontWeight: 700,
                 }}
@@ -1339,7 +1339,7 @@ export function UniformesCompletos({ pedido }) {
   if (!kits.length) return null;
   return (
     <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
+      <div style={{ fontSize: 13, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
         🧑‍🍳 Uniformes completos
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1349,11 +1349,11 @@ export function UniformesCompletos({ pedido }) {
               <span style={{ fontSize: 14, fontWeight: 700, color: "#2C1654" }}>{k.nombre || "Uniforme"}</span>
               <span style={{ fontSize: 15, fontWeight: 900, color: "#6E2B39", fontVariantNumeric: "tabular-nums" }}>{fmt$(k.total)}</span>
             </div>
-            <div style={{ fontSize: 11.5, color: "#888", marginTop: 3 }}>
+            <div style={{ fontSize: 12.5, color: "#888", marginTop: 3 }}>
               {k.piezas.map(pz => (pz.qty > 1 ? `${pz.qty}× ` : "") + pz.nombre).join(" + ")}
             </div>
             {k.faltantes.length > 0 && (
-              <div style={{ fontSize: 11, color: "#B3392F", marginTop: 3 }}>
+              <div style={{ fontSize: 12.5, color: "#B3392F", marginTop: 3 }}>
                 Sin precio en el pedido: {k.faltantes.join(", ")}
               </div>
             )}
@@ -1370,7 +1370,7 @@ export function ComponentesKit({ componentes, catalogo }) {
   const buscar = ref => (Array.isArray(catalogo) ? catalogo : []).find(p => String(p.id) === String(ref));
   return (
     <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
+      <div style={{ fontSize: 13, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
         ➕ Otras prendas del pedido
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1403,14 +1403,14 @@ export function ComponentesKit({ componentes, catalogo }) {
                   <div style={{ fontSize: 14, fontWeight: 700, color: "#2C1654" }}>
                     {c.nombre || (prod ? prod.nombre : "Prenda")}
                     {!tallas.length && c.talla && (
-                      <span style={{ marginLeft: 6, fontSize: 11, color: "#777", fontWeight: 600 }}>
+                      <span style={{ marginLeft: 6, fontSize: 12.5, color: "#777", fontWeight: 600 }}>
                         · {/[úu]nica/i.test(String(c.talla)) ? "talla única" : "talla " + c.talla}
                       </span>
                     )}
                   </div>
-                  {c.nota && <div style={{ fontSize: 11.5, color: "#888", marginTop: 2 }}>{c.nota}</div>}
+                  {c.nota && <div style={{ fontSize: 12.5, color: "#888", marginTop: 2 }}>{c.nota}</div>}
                   {prod && (
-                    <div style={{ fontSize: 10.5, color: "#9B59B6", marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: "#9B59B6", marginTop: 2 }}>
                       {prod.icono || "📖"} ficha de «{prod.nombre}»
                       {bordados.length ? ` · ${bordados.length} bordado${bordados.length !== 1 ? "s" : ""}` : ""}
                     </div>
@@ -1421,7 +1421,7 @@ export function ComponentesKit({ componentes, catalogo }) {
               {tallas.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8, paddingTop: 8, borderTop: "1px solid #f4f4f4" }}>
                   {tallas.map(([t, v]) => (
-                    <span key={t} style={{ fontSize: 11.5, fontWeight: 700, background: "#f4f0fa", color: "#2C1654", borderRadius: 6, padding: "3px 8px", fontVariantNumeric: "tabular-nums" }}>
+                    <span key={t} style={{ fontSize: 12.5, fontWeight: 700, background: "#f4f0fa", color: "#2C1654", borderRadius: 6, padding: "3px 8px", fontVariantNumeric: "tabular-nums" }}>
                       {t} <span style={{ color: "#9B59B6" }}>{v}</span>
                     </span>
                   ))}
@@ -1494,15 +1494,15 @@ export function Personas({ personas, abonos, esAdmin }) {
   const filtrando = !!busca || Object.values(filtros).some(Boolean);
   const porTalla = resumenPorTalla(gente);
 
-  const th = { padding: "5px 8px", fontSize: 10, fontWeight: 700, color: "#1A5276", textTransform: "uppercase" };
-  const ctrl = { fontSize: 12, padding: "5px 8px", border: "1px solid #cfe0ee", borderRadius: 7, background: "#fff", color: "#2C1654" };
+  const th = { padding: "5px 8px", fontSize: 12, fontWeight: 700, color: "#1A5276", textTransform: "uppercase" };
+  const ctrl = { fontSize: 13, padding: "5px 8px", border: "1px solid #cfe0ee", borderRadius: 7, background: "#fff", color: "#2C1654" };
 
   return (
     <div style={{ marginTop: 12 }}>
       <div
         onClick={() => setAbierta(v => !v)}
         style={{
-          fontSize: 10, color: "#1A5276", fontWeight: 700, textTransform: "uppercase",
+          fontSize: 12, color: "#1A5276", fontWeight: 700, textTransform: "uppercase",
           marginBottom: 6, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap",
         }}
       >
@@ -1527,7 +1527,7 @@ export function Personas({ personas, abonos, esAdmin }) {
         />
         {filtrando && (
           <>
-            <span style={{ fontSize: 11, color: "#1A5276", fontWeight: 700 }}>
+            <span style={{ fontSize: 12.5, color: "#1A5276", fontWeight: 700 }}>
               {visibles.length} de {gente.length}
             </span>
             <button
@@ -1607,8 +1607,8 @@ export function Personas({ personas, abonos, esAdmin }) {
       )}
 
       {abierta && visibles.length === 0 && (
-        <div style={{ fontSize: 12, color: "#999", fontStyle: "italic", padding: "10px 4px" }}>
-          Ninguna persona coincide. Probá con menos filtros.
+        <div style={{ fontSize: 13, color: "#6F6A78", fontStyle: "italic", padding: "10px 4px" }}>
+          Ninguna persona coincide. Pruebe con menos filtros.
         </div>
       )}
 
@@ -1617,7 +1617,7 @@ export function Personas({ personas, abonos, esAdmin }) {
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            fontSize: 12,
+            fontSize: 13,
           }}
         >
           <thead>
@@ -1635,7 +1635,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                   style={{
                     padding: "5px 8px",
                     textAlign: h === "Abonado" ? "right" : "left",
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: 700,
                     color: orden === clave && clave ? "#0d3b5c" : "#1A5276",
                     textTransform: "uppercase",
@@ -1669,7 +1669,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                   cursor: "pointer",
                 }}
               >
-                <td style={{ padding: "5px 8px", color: "#aaa", verticalAlign: "top" }}>{i + 1}</td>
+                <td style={{ padding: "5px 8px", color: "#77727F", verticalAlign: "top" }}>{i + 1}</td>
                 <td style={{ padding: "5px 8px", fontWeight: 700, color: "#2C1654", verticalAlign: "top" }}>
                   {p.nombre || "—"}
                 </td>
@@ -1679,7 +1679,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                 </td>
                 <td style={{ padding: "5px 8px" }}>
                   {p.prendas.length === 0
-                    ? <span style={{ color: "#bbb" }}>—</span>
+                    ? <span style={{ color: "#827D8A" }}>—</span>
                     : (
                       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         {agruparPrendas(p.prendas).map((g, j) => {
@@ -1690,11 +1690,11 @@ export function Personas({ personas, abonos, esAdmin }) {
                           return (
                             <span key={j} style={{ display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
                               {g.qty > 1 && (
-                                <span style={{ fontWeight: 800, color: "#E67E22", fontSize: 11 }}>
+                                <span style={{ fontWeight: 800, color: "#E67E22", fontSize: 12.5 }}>
                                   {g.qty}×
                                 </span>
                               )}
-                              {g.tipo && <span style={{ color: "#555", fontSize: 11 }}>{g.tipo}</span>}
+                              {g.tipo && <span style={{ color: "#555", fontSize: 12.5 }}>{g.tipo}</span>}
                               {g.talla && (
                                 <span
                                   style={{
@@ -1703,19 +1703,19 @@ export function Personas({ personas, abonos, esAdmin }) {
                                     borderRadius: 10,
                                     padding: "1px 7px",
                                     fontWeight: 700,
-                                    fontSize: 10,
+                                    fontSize: 12,
                                   }}
                                 >
                                   {g.talla}
                                 </span>
                               )}
                               {subtotal != null && (
-                                <span style={{ fontSize: 10, color: "#27AE60", fontWeight: 700 }}>
+                                <span style={{ fontSize: 12, color: "#27AE60", fontWeight: 700 }}>
                                   ${subtotal.toFixed(2)}
                                 </span>
                               )}
                               {g.spec && (
-                                <span style={{ fontSize: 9, color: "#888", fontStyle: "italic" }}>
+                                <span style={{ fontSize: 11, color: "#888", fontStyle: "italic" }}>
                                   {g.spec}
                                 </span>
                               )}
@@ -1731,7 +1731,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                     {abono != null ? fmt$(abono) : "—"}
                   </td>
                 )}
-                <td style={{ padding: "5px 8px", textAlign: "right", verticalAlign: "top", color: "#1A5276", fontSize: 10 }}>
+                <td style={{ padding: "5px 8px", textAlign: "right", verticalAlign: "top", color: "#1A5276", fontSize: 12 }}>
                   {open ? "▲" : "▼"}
                 </td>
               </tr>
@@ -1760,7 +1760,7 @@ function DetallePersona({ persona, abono }) {
   const hayMeds = meds.pantalon || meds.chaqueta || meds.quepi;
   const nada = prendas.length === 0 && !hayMeds && abono == null;
   if (nada) {
-    return <span style={{ fontSize: 11, color: "#bbb", fontStyle: "italic" }}>Sin detalle capturado para esta persona.</span>;
+    return <span style={{ fontSize: 12.5, color: "#827D8A", fontStyle: "italic" }}>Sin detalle capturado para esta persona.</span>;
   }
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -1769,10 +1769,10 @@ function DetallePersona({ persona, abono }) {
           <div style={SUBTIT}>Prendas</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
             {prendas.map((g, j) => (
-              <div key={j} style={{ fontSize: 11.5, color: "#444", display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap" }}>
+              <div key={j} style={{ fontSize: 12.5, color: "#444", display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ fontWeight: 800, color: "#E67E22" }}>{g.qty}×</span>
                 <span>{g.tipo || "Prenda"}</span>
-                <span style={{ background: g.talla ? "#1A5276" : "#ddd", color: g.talla ? "#fff" : "#888", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 10 }}>
+                <span style={{ background: g.talla ? "#1A5276" : "#ddd", color: g.talla ? "#fff" : "#888", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 12 }}>
                   {g.talla || "sin talla"}
                 </span>
                 {g.precio != null && g.precio !== "" && (
@@ -1791,14 +1791,14 @@ function DetallePersona({ persona, abono }) {
           {seccionMedidas("Chaqueta", "#6C3483", CHAQ_LABELS, meds.chaqueta)}
           {meds.quepi?.contornoCabeza != null && (
             <div>
-              <div style={{ fontSize: 9, fontWeight: 800, color: "#1A5276", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>Quepi</div>
+              <div style={{ fontSize: 11, fontWeight: 800, color: "#1A5276", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>Quepi</div>
               {chipMedida("Contorno", `${meds.quepi.contornoCabeza} cm`)}
             </div>
           )}
         </div>
       )}
       {abono != null && (
-        <div style={{ fontSize: 11.5, color: "#2e7d32", fontWeight: 700 }}>
+        <div style={{ fontSize: 12.5, color: "#2e7d32", fontWeight: 700 }}>
           💵 Abonó {fmt$(abono)}
         </div>
       )}
@@ -1806,12 +1806,12 @@ function DetallePersona({ persona, abono }) {
   );
 }
 
-const SUBTIT = { fontSize: 9, fontWeight: 800, color: "#888", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 };
+const SUBTIT = { fontSize: 11, fontWeight: 800, color: "#888", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 };
 
 const chipMedida = (label, val) => (
   <span key={label} style={{ display: "inline-flex", gap: 2, alignItems: "baseline", background: "#f0f4f8", borderRadius: 4, padding: "1px 5px", marginRight: 3, marginBottom: 3 }}>
-    <span style={{ fontSize: 8, color: "#999", fontWeight: 700 }}>{label}</span>
-    <span style={{ fontSize: 11, fontWeight: 800, color: "#1A5276" }}>{val}</span>
+    <span style={{ fontSize: 11, color: "#6F6A78", fontWeight: 700 }}>{label}</span>
+    <span style={{ fontSize: 12.5, fontWeight: 800, color: "#1A5276" }}>{val}</span>
   </span>
 );
 
@@ -1821,7 +1821,7 @@ function seccionMedidas(titulo, color, labels, obj) {
   if (!vals.length) return null;
   return (
     <div style={{ marginBottom: 6 }}>
-      <div style={{ fontSize: 9, fontWeight: 800, color, textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>{titulo}</div>
+      <div style={{ fontSize: 11, fontWeight: 800, color, textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>{titulo}</div>
       <div style={{ display: "flex", flexWrap: "wrap" }}>
         {vals.map(([k, l]) => chipMedida(l, `${obj[k]} cm`))}
       </div>
@@ -1873,10 +1873,10 @@ function CadenaPedido({ pedido, pedidos, onVerPedido }) {
       }}
     >
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: "#6C3483" }}>
+        <div style={{ fontSize: 13, fontWeight: 800, color: "#6C3483" }}>
           {titulo} — {etiqueta(p)}
         </div>
-        <div style={{ fontSize: 11, color: "#555", marginTop: 2 }}>
+        <div style={{ fontSize: 12.5, color: "#555", marginTop: 2 }}>
           {p.cliente}
           {resumen(p) ? " · " + resumen(p) : ""}
         </div>
@@ -1892,7 +1892,7 @@ function CadenaPedido({ pedido, pedidos, onVerPedido }) {
             color: "#fff",
             cursor: "pointer",
             fontWeight: 700,
-            fontSize: 11,
+            fontSize: 12.5,
             flexShrink: 0,
           }}
         >
@@ -1925,10 +1925,10 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
         }}
       >
         <div>
-          <div style={{ fontSize: 12, fontWeight: 800, color: color.borde }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: color.borde }}>
             {icono} {label} — {prefijo}-{String(vinc.id).padStart(3, "0")}
           </div>
-          <div style={{ fontSize: 11, color: "#555", marginTop: 2 }}>
+          <div style={{ fontSize: 12.5, color: "#555", marginTop: 2 }}>
             {vinc.estatus}
             {vinc.precioT ? " · $" + parseFloat(vinc.precioT).toFixed(2) : ""}
           </div>
@@ -1943,7 +1943,7 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
             color: "#fff",
             cursor: "pointer",
             fontWeight: 700,
-            fontSize: 11,
+            fontSize: 12.5,
           }}
         >
           Ver →
@@ -1963,7 +1963,7 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
         padding: "10px 14px",
       }}
     >
-      <div style={{ fontSize: 12, color: "#888" }}>
+      <div style={{ fontSize: 13, color: "#888" }}>
         {icono} Lleva {label.toLowerCase()} — sin registrar aún
       </div>
       <button
@@ -1976,7 +1976,7 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
           color: "#fff",
           cursor: "pointer",
           fontWeight: 700,
-          fontSize: 12,
+          fontSize: 13,
         }}
       >
         + Crear {label.toLowerCase()}
@@ -2000,7 +2000,7 @@ function ResumenPrecios({ pConf, pBord, pCuel }) {
     >
       <div
         style={{
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: 800,
           color: "#9B59B6",
           textTransform: "uppercase",
@@ -2043,7 +2043,7 @@ function FilaPrecio({ label, monto }) {
       style={{
         display: "flex",
         justifyContent: "space-between",
-        fontSize: 12,
+        fontSize: 13,
         marginBottom: 3,
       }}
     >
@@ -2075,14 +2075,14 @@ function DelCatalogo({ pedido, catalogo, onVerFoto }) {
     try { return decodeURIComponent(u.split("/").pop()); } catch { return u.split("/").pop(); }
   };
 
-  const lbl = { fontSize: 10.5, fontWeight: 800, color: "#8a7", textTransform: "uppercase", letterSpacing: ".04em" };
+  const lbl = { fontSize: 12, fontWeight: 800, color: "#8a7", textTransform: "uppercase", letterSpacing: ".04em" };
   return (
     <div style={{
       border: "1.5px solid #E4E2DB", borderRadius: 12, padding: 12,
       marginBottom: 12, background: "#FAFAF7",
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <span style={{ fontSize: 12, fontWeight: 800, color: "#2C1654" }}>
+        <span style={{ fontSize: 13, fontWeight: 800, color: "#2C1654" }}>
           {prod.icono || "📖"} {prod.nombre}
         </span>
         <span style={{ ...lbl, color: "#b9a", border: "1px solid #e6dff0", borderRadius: 6, padding: "1px 7px" }}>
@@ -2113,8 +2113,8 @@ function DelCatalogo({ pedido, catalogo, onVerFoto }) {
         ["Colores", (prod.colores || []).join(", ")],
         ["Precio base", prod.precioBase ? "$" + prod.precioBase : ""],
       ].filter(([, v]) => v).map(([k, v]) => (
-        <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "3px 0", fontSize: 12.5 }}>
-          <span style={{ color: "#aaa", fontWeight: 700 }}>{k}</span>
+        <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "3px 0", fontSize: 13 }}>
+          <span style={{ color: "#77727F", fontWeight: 700 }}>{k}</span>
           <span style={{ color: "#333", textAlign: "right" }}>{v}</span>
         </div>
       ))}
@@ -2139,19 +2139,19 @@ function DelCatalogo({ pedido, catalogo, onVerFoto }) {
                       }}
                       style={{ width: 56, height: 40, objectFit: "contain", background: "#fff", border: "1px solid #f0f0f0", borderRadius: 5, flex: "none", cursor: onVerFoto ? "zoom-in" : "default" }}
                     />
-                  : <div style={{ width: 56, height: 40, display: "grid", placeItems: "center", color: "#ccc", fontSize: 8, border: "1px solid #f0f0f0", borderRadius: 5, flex: "none" }}>sin<br />preview</div>}
+                  : <div style={{ width: 56, height: 40, display: "grid", placeItems: "center", color: "#8C8794", fontSize: 11, border: "1px solid #f0f0f0", borderRadius: 5, flex: "none" }}>sin<br />preview</div>}
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "#333" }}>{d.ubicacion || "—"}</div>
-                  <div style={{ fontSize: 10.5, color: "#999" }}>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: "#333" }}>{d.ubicacion || "—"}</div>
+                  <div style={{ fontSize: 12, color: "#6F6A78" }}>
                     {d.tecnica}{(d.ancho && d.alto) ? ` · ${d.ancho}×${d.alto} cm` : ""}
                   </div>
                   {d.disenoArchivo && (
-                    <div style={{ fontSize: 10.5, marginTop: 3, color: "#2C1654", fontWeight: 700, wordBreak: "break-all" }}>
+                    <div style={{ fontSize: 12, marginTop: 3, color: "#2C1654", fontWeight: 700, wordBreak: "break-all" }}>
                       {nombreArchivo(d.disenoArchivo)}
-                      {d.formato ? <span style={{ marginLeft: 5, background: "#F0ECF6", borderRadius: 4, padding: "0 5px", fontSize: 9 }}>{d.formato}</span> : null}
+                      {d.formato ? <span style={{ marginLeft: 5, background: "#F0ECF6", borderRadius: 4, padding: "0 5px", fontSize: 11 }}>{d.formato}</span> : null}
                     </div>
                   )}
-                  {d.notas && <div style={{ fontSize: 10.5, color: "#777", marginTop: 3 }}>{d.notas}</div>}
+                  {d.notas && <div style={{ fontSize: 12, color: "#777", marginTop: 3 }}>{d.notas}</div>}
                 </div>
               </div>
             ))}
@@ -2171,7 +2171,7 @@ function VistaCarrito({ pedido }) {
 
   const wrap = { border: "1px solid #eee", borderRadius: 12, overflow: "hidden", marginBottom: 12 };
   const cab = (bg, color) => ({
-    background: bg, color, fontSize: 11.5, fontWeight: 800, textTransform: "uppercase",
+    background: bg, color, fontSize: 12.5, fontWeight: 800, textTransform: "uppercase",
     letterSpacing: 0.4, padding: "8px 12px", display: "flex", justifyContent: "space-between", alignItems: "center",
   });
   const fila = {
@@ -2188,12 +2188,12 @@ function VistaCarrito({ pedido }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <span style={{ fontSize: 13.5, fontWeight: 700, color: "#2C1654" }}>{nombre}</span>
         {talla && (
-          <span style={{ marginLeft: 6, background: "#1A5276", color: "#fff", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 10 }}>
+          <span style={{ marginLeft: 6, background: "#1A5276", color: "#fff", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 12 }}>
             {/[úu]nica/i.test(String(talla)) ? "única" : talla}
           </span>
         )}
         {unit != null && !mudo && (
-          <span style={{ marginLeft: 6, fontSize: 10.5, color: "#999" }}>× {fmt$(unit)}</span>
+          <span style={{ marginLeft: 6, fontSize: 12, color: "#6F6A78" }}>× {fmt$(unit)}</span>
         )}
       </div>
       <span style={{ fontWeight: 800, fontSize: 13, color: mudo ? "#bbb" : "#1D6A3A", fontVariantNumeric: "tabular-nums" }}>
@@ -2215,7 +2215,7 @@ function VistaCarrito({ pedido }) {
             <Renglon key={i} q={l.qty} nombre={l.tipo} unit={l.precio}
               sub={l.subtotal} mudo={l.precio == null} />
           ))}
-          <div style={{ borderTop: "1px solid #e8e8e8", padding: "8px 12px", fontSize: 12, color: "#555" }}>
+          <div style={{ borderTop: "1px solid #e8e8e8", padding: "8px 12px", fontSize: 13, color: "#555" }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}><span>Gravado</span><span>{fmt$(factura.gravado)}</span></div>
             <div style={{ display: "flex", justifyContent: "space-between" }}><span>IVA 13%</span><span>{fmt$(factura.iva)}</span></div>
             <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, color: "#1D6A3A", marginTop: 2 }}>
@@ -2223,7 +2223,7 @@ function VistaCarrito({ pedido }) {
             </div>
           </div>
           {factura.descuadre && (
-            <div style={{ padding: "6px 12px", fontSize: 11, color: "#b8860b", background: "#fffaf0" }}>
+            <div style={{ padding: "6px 12px", fontSize: 12.5, color: "#b8860b", background: "#fffaf0" }}>
               ⚠ La suma de renglones ({fmt$(factura.sumaLineas)}) no coincide con el precio del pedido ({fmt$(factura.total)}).
             </div>
           )}
@@ -2254,14 +2254,14 @@ function VistaCarrito({ pedido }) {
           {sinPrecio.map((c, i) => (
             <Renglon key={i} q={c.qty} nombre={c.nombre} talla={c.talla} mudo />
           ))}
-          <div style={{ padding: "6px 12px", fontSize: 11, color: "#8a6d1a", background: "#fffdf7" }}>
-            Poné el precio de estos componentes en el pedido para que entren a la factura.
+          <div style={{ padding: "6px 12px", fontSize: 12.5, color: "#8a6d1a", background: "#fffdf7" }}>
+            Ponga el precio de estos componentes en el pedido para que entren a la factura.
           </div>
         </div>
       )}
 
       {!hayFactura && aparte.lineas.length === 0 && sinPrecio.length === 0 && (
-        <div style={{ padding: 20, textAlign: "center", color: "#999", fontSize: 13 }}>
+        <div style={{ padding: 20, textAlign: "center", color: "#6F6A78", fontSize: 13 }}>
           Este pedido todavía no tiene renglones con precio ni componentes.
         </div>
       )}
@@ -2374,7 +2374,7 @@ export default function DetallePedidoModal({
       if (okGuardar) {
         limpiarSnapshot(idGuardado);
         setEdRec(null);
-        pushToast("Edición deshecha. Recargá para ver los datos restaurados.", "success", 5000);
+        pushToast("Edición deshecha. Toque 🔄 Actualizar para ver los datos como estaban.", "success", 5000);
         onClose();
       } else {
         pushToast("No pude restaurar la edición", "error");
@@ -2554,7 +2554,7 @@ export default function DetallePedidoModal({
 }
 
 const labelStyle = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#888",
   textTransform: "uppercase",

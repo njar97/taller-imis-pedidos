@@ -55,15 +55,15 @@ export default function DetalleClienteModal({ cliente, pedidos, bordados, cuello
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             {cliente.telefono && (
               <a href={`https://wa.me/${cliente.telefono.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener"
-                style={{ fontSize: 12, color: "#25D366", fontWeight: 700, textDecoration: "none" }}>
+                style={{ fontSize: 13, color: "#25D366", fontWeight: 700, textDecoration: "none" }}>
                 💬 {cliente.telefono}
               </a>
             )}
-            {cliente.contacto && <span style={{ fontSize: 12, color: "#666" }}>👤 {cliente.contacto}</span>}
-            {cliente.nit && <span style={{ fontSize: 11, color: "#27AE60", fontWeight: 700, padding: "2px 8px", background: "#E8F5E9", borderRadius: 8 }}>📋 NIT {cliente.nit}</span>}
+            {cliente.contacto && <span style={{ fontSize: 13, color: "#666" }}>👤 {cliente.contacto}</span>}
+            {cliente.nit && <span style={{ fontSize: 12.5, color: "#27AE60", fontWeight: 700, padding: "2px 8px", background: "#E8F5E9", borderRadius: 8 }}>📋 NIT {cliente.nit}</span>}
           </div>
           {cliente.notas && (
-            <div style={{ fontSize: 11, color: "#888", marginTop: 6, fontStyle: "italic" }}>{cliente.notas}</div>
+            <div style={{ fontSize: 12.5, color: "#888", marginTop: 6, fontStyle: "italic" }}>{cliente.notas}</div>
           )}
         </div>
 
@@ -83,7 +83,7 @@ export default function DetalleClienteModal({ cliente, pedidos, bordados, cuello
               flex: 1, padding: "6px 8px", borderRadius: 6, border: "none",
               background: tab === t.id ? "#9B59B6" : "transparent",
               color: tab === t.id ? "#fff" : "#666",
-              fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit",
+              fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit",
             }}>
               {t.label}
             </button>
@@ -100,7 +100,7 @@ export default function DetalleClienteModal({ cliente, pedidos, bordados, cuello
             (tab === "cotizaciones" && datos.cots.length === 0) ||
             (tab === "bordados" && datos.bords.length === 0) ||
             (tab === "cuellos" && datos.cuels.length === 0)) && (
-            <div style={{ textAlign: "center", padding: 24, color: "#aaa", fontSize: 12 }}>
+            <div style={{ textAlign: "center", padding: 24, color: "#77727F", fontSize: 13 }}>
               Sin {tab} para este cliente
             </div>
           )}
@@ -114,7 +114,7 @@ function Metric({ label, value, color, small }) {
   return (
     <div style={{ textAlign: "center", padding: 8, background: "#f9f9f9", borderRadius: 6, border: "1px solid #eee" }}>
       <div style={{ fontSize: small ? 13 : 18, fontWeight: 900, color, lineHeight: 1.1 }}>{value}</div>
-      <div style={{ fontSize: 8, color: "#999", fontWeight: 700, textTransform: "uppercase", letterSpacing: .3, marginTop: 2 }}>{label}</div>
+      <div style={{ fontSize: 11, color: "#6F6A78", fontWeight: 700, textTransform: "uppercase", letterSpacing: .3, marginTop: 2 }}>{label}</div>
     </div>
   );
 }
@@ -135,10 +135,10 @@ function ItemPedido({ p, prefix, colorMap, prendaCampo = "tipoPrenda", onAbrir }
     >
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-          <strong style={{ color: "#9B59B6", fontSize: 11 }}>{prefix}{num}</strong>
+          <strong style={{ color: "#9B59B6", fontSize: 12.5 }}>{prefix}{num}</strong>
           <span style={{ fontSize: 13, color: "#2C1654", fontWeight: 700 }}>{p[prendaCampo] || "—"}</span>
         </div>
-        <div style={{ fontSize: 10, color: "#888", marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>
           {p.fecha || "—"}
           {p.fechaEntrega && ` · entrega ${p.fechaEntrega}`}
         </div>
@@ -147,7 +147,7 @@ function ItemPedido({ p, prefix, colorMap, prendaCampo = "tipoPrenda", onAbrir }
         {precio > 0 && (
           <div style={{ fontSize: 13, fontWeight: 800, color: "#27AE60" }}>{fmt$(precio)}</div>
         )}
-        <span style={{ fontSize: 9, fontWeight: 700, padding: "2px 8px", borderRadius: 12, background: ec.bg, color: ec.fg }}>
+        <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 12, background: ec.bg, color: ec.fg }}>
           {p.estatus || "—"}
         </span>
       </div>

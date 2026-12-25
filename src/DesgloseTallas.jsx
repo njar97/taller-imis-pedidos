@@ -15,19 +15,19 @@ import { TallasChips } from "./SelectorTallas.jsx";
 const fmt = n => "$" + (Math.round(n * 100) / 100).toFixed(2);
 
 const S = {
-  cab: { fontSize: 12, color: "#555", display: "flex", gap: 10, flexWrap: "wrap",
+  cab: { fontSize: 13, color: "#555", display: "flex", gap: 10, flexWrap: "wrap",
          alignItems: "baseline", marginBottom: 6 },
   tot: { fontWeight: 800, color: "#2C1654" },
   precio: { color: "#27AE60", fontWeight: 700 },
   chip: { display: "inline-flex", alignItems: "center", gap: 4, border: "1.5px solid #fde0b8",
-          borderRadius: 8, overflow: "hidden", background: "#fff", fontSize: 12 },
+          borderRadius: 8, overflow: "hidden", background: "#fff", fontSize: 13 },
   chipT: { background: "#E67E22", color: "#fff", padding: "3px 8px", fontWeight: 900 },
   chipQ: { padding: "3px 8px 3px 4px", fontWeight: 700, color: "#2C1654" },
-  th: { padding: "4px 8px", fontSize: 10, fontWeight: 800, color: "#8a5c22",
+  th: { padding: "4px 8px", fontSize: 12, fontWeight: 800, color: "#8a5c22",
         textTransform: "uppercase", textAlign: "right", whiteSpace: "nowrap" },
   td: { padding: "4px 8px", textAlign: "right", fontVariantNumeric: "tabular-nums" },
-  notas: { fontSize: 11, color: "#8a6d3b", fontStyle: "italic", marginTop: 6 },
-  alt: { fontSize: 10, color: "#999", cursor: "pointer", textDecoration: "underline",
+  notas: { fontSize: 12.5, color: "#8a6d3b", fontStyle: "italic", marginTop: 6 },
+  alt: { fontSize: 12, color: "#6F6A78", cursor: "pointer", textDecoration: "underline",
          background: "none", border: "none", padding: 0, marginTop: 6 },
 };
 
@@ -83,7 +83,7 @@ export function DesgloseTallas({ items }) {
   if (d.forma === "cuadro") {
     cuerpo = (
       <div style={{ overflowX: "auto" }}>
-        <table style={{ borderCollapse: "collapse", fontSize: 12 }}>
+        <table style={{ borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr style={{ background: "#FFF6EA" }}>
               <th style={{ ...S.th, textAlign: "left" }}>Talla</th>
@@ -121,7 +121,7 @@ export function DesgloseTallas({ items }) {
   if (d.forma === "tabla") {
     cuerpo = (
       <div style={{ overflowX: "auto" }}>
-        <table style={{ borderCollapse: "collapse", fontSize: 12, width: "100%" }}>
+        <table style={{ borderCollapse: "collapse", fontSize: 13, width: "100%" }}>
           <thead>
             <tr style={{ background: "#FFF6EA" }}>
               <th style={{ ...S.th, textAlign: "left" }}>Artículo</th>

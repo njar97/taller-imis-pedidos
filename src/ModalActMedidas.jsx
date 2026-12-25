@@ -49,7 +49,7 @@ export default function ModalActMedidas({ pedido, cliente, onActualizar, onCerra
             borderRadius: 10,
             padding: "10px 14px",
             marginBottom: 16,
-            fontSize: 12,
+            fontSize: 13,
           }}
         >
           <div

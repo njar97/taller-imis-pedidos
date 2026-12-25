@@ -73,7 +73,7 @@ export default function BuscadorConfRef({
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: "#aaa",
+              color: "#77727F",
               fontSize: 16,
             }}
           >
@@ -100,9 +100,9 @@ export default function BuscadorConfRef({
             style={{
               padding: "4px 8px",
               background: "#f9f9f9",
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: 700,
-              color: "#aaa",
+              color: "#77727F",
               textTransform: "uppercase",
               borderBottom: "1px solid #eee",
             }}
@@ -122,8 +122,8 @@ export default function BuscadorConfRef({
               background: "#fff",
               cursor: "pointer",
               textAlign: "left",
-              fontSize: 12,
-              color: "#aaa",
+              fontSize: 13,
+              color: "#77727F",
             }}
           >
             — Pedido directo (sin vincular)
@@ -152,12 +152,12 @@ export default function BuscadorConfRef({
                 <span style={{ fontWeight: 800, color, marginRight: 6 }}>
                   N°{String(p.id).padStart(4, "0")}
                 </span>
-                <span style={{ fontWeight: 600, color: "#222", fontSize: 12 }}>{p.cliente}</span>
+                <span style={{ fontWeight: 600, color: "#222", fontSize: 13 }}>{p.cliente}</span>
                 {p.tipoPrenda && (
-                  <span style={{ color: "#888", fontSize: 11 }}> · {p.tipoPrenda}</span>
+                  <span style={{ color: "#888", fontSize: 12.5 }}> · {p.tipoPrenda}</span>
                 )}
                 {p.cantTalla && (
-                  <span style={{ color: "#E67E22", fontSize: 11, fontWeight: 700 }}>
+                  <span style={{ color: "#E67E22", fontSize: 12.5, fontWeight: 700 }}>
                     {" "}
                     · {p.cantTalla}
                   </span>
@@ -165,7 +165,7 @@ export default function BuscadorConfRef({
               </div>
               <span
                 style={{
-                  fontSize: 10,
+                  fontSize: 12,
                   background: (EC[p.estatus] || {}).bg || "#eee",
                   color: (EC[p.estatus] || {}).fg || "#333",
                   padding: "2px 7px",
@@ -183,8 +183,8 @@ export default function BuscadorConfRef({
             <div
               style={{
                 padding: "10px 12px",
-                color: "#bbb",
-                fontSize: 12,
+                color: "#827D8A",
+                fontSize: 13,
                 textAlign: "center",
               }}
             >
@@ -202,7 +202,7 @@ export default function BuscadorConfRef({
             border: "1px solid " + colorBorder,
             borderRadius: 8,
             padding: "7px 10px",
-            fontSize: 11,
+            fontSize: 12.5,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -219,7 +219,7 @@ export default function BuscadorConfRef({
               background: "none",
               border: "none",
               cursor: "pointer",
-              color: "#aaa",
+              color: "#77727F",
               fontSize: 14,
               marginLeft: 8,
             }}

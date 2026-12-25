@@ -52,20 +52,20 @@ export default class ErrorBoundary extends Component {
             style={{
               color: "#2C1654",
               margin: "0 0 8px",
-              fontFamily: "Georgia, serif",
+              fontWeight: 800,
             }}
           >
             Algo se rompió
           </h2>
           <p style={{ color: "#666", fontSize: 13, margin: "0 0 16px" }}>
-            La app encontró un error inesperado. Probá recargar — tus datos están guardados.
+            La app encontró un error inesperado. Toque el botón de abajo para recargarla: sus datos están guardados.
           </p>
           <div
             style={{
               background: "#FFF3CD",
               padding: "10px 12px",
               borderRadius: 8,
-              fontSize: 11,
+              fontSize: 12.5,
               color: "#856404",
               marginBottom: 18,
               fontFamily: "monospace",

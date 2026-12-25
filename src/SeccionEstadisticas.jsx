@@ -148,7 +148,7 @@ const CARD = {
 };
 
 const SECTION_TITLE = {
-  fontSize: 12,
+  fontSize: 13,
   fontWeight: 800,
   color: "#2C1654",
   marginBottom: 12,
@@ -174,9 +174,9 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
     <div style={{ flex: 1, overflow: "auto", padding: 16, background: "#F7F4FA" }} className="main-area">
       {/* Header con filtros de período + botón Excel */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
-        <div style={{ flex: 1 }}>
-          <h1 style={{ margin: 0, fontSize: 17, color: "#2C1654", fontWeight: 800, fontFamily: "Georgia,serif" }}>📊 Estadísticas</h1>
-          <div style={{ fontSize: 11, color: "#aaa" }}>Resumen financiero y operativo · Taller IMIS</div>
+        <div className="ti-cab-titulo">
+          <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>📊 Estadísticas</h1>
+          <div style={{ fontSize: 12.5, color: "#77727F" }}>Resumen financiero y operativo · Taller IMIS</div>
         </div>
         <div style={{ display: "flex", gap: 6, background: "#fff", borderRadius: 10, padding: 4, border: "1.5px solid #e0e0e0" }}>
           {PERIODOS.map(([v, l]) => (
@@ -188,7 +188,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
                 borderRadius: 7,
                 border: "none",
                 cursor: "pointer",
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: 700,
                 background: periodo === v ? "#2C1654" : "transparent",
                 color: periodo === v ? "#fff" : "#888",
@@ -209,7 +209,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
             color: "#fff",
             cursor: "pointer",
             fontWeight: 700,
-            fontSize: 12,
+            fontSize: 13,
             display: "flex",
             alignItems: "center",
             gap: 6,
@@ -226,7 +226,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
           <div key={k.label} style={{ background: k.bg, borderRadius: 12, padding: "14px 16px", border: "1.5px solid " + k.color + "22" }}>
             <div style={{ fontSize: 20, marginBottom: 4 }}>{k.icon}</div>
             <div style={{ fontSize: 22, fontWeight: 900, color: k.color, lineHeight: 1 }}>{k.val}</div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: k.color, opacity: 0.7, textTransform: "uppercase", marginTop: 4 }}>{k.label}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: k.color, opacity: 0.7, textTransform: "uppercase", marginTop: 4 }}>{k.label}</div>
           </div>
         ))}
       </div>
@@ -240,7 +240,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
               const pct = maxMonto > 0 ? (m.monto / maxMonto) * 100 : 0;
               return (
                 <div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-                  <div style={{ fontSize: 9, color: "#2C1654", fontWeight: 700 }}>{m.monto > 0 ? fmtM(m.monto) : ""}</div>
+                  <div style={{ fontSize: 11, color: "#2C1654", fontWeight: 700 }}>{m.monto > 0 ? fmtM(m.monto) : ""}</div>
                   <div
                     style={{
                       width: "100%",
@@ -252,8 +252,8 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
                     }}
                     title={fmtM(m.monto)}
                   />
-                  <div style={{ fontSize: 10, color: "#aaa", fontWeight: 700 }}>{m.lbl}</div>
-                  <div style={{ fontSize: 9, color: "#ccc" }}>{m.n} ped.</div>
+                  <div style={{ fontSize: 12, color: "#77727F", fontWeight: 700 }}>{m.lbl}</div>
+                  <div style={{ fontSize: 11, color: "#8C8794" }}>{m.n} ped.</div>
                 </div>
               );
             })}
@@ -267,15 +267,15 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
             return (
               <div key={m.mod} style={{ marginBottom: 12 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: COLORS[m.mod] }}>{m.mod}</span>
-                  <span style={{ fontSize: 11, color: "#555" }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: COLORS[m.mod] }}>{m.mod}</span>
+                  <span style={{ fontSize: 12.5, color: "#555" }}>
                     {fmtM(m.monto)} · {m.n} pedido{m.n !== 1 ? "s" : ""}
                   </span>
                 </div>
                 <div style={{ background: "#f0f0f0", borderRadius: 6, height: 8, overflow: "hidden" }}>
                   <div style={{ width: pct + "%", background: COLORS[m.mod], height: "100%", borderRadius: 6, transition: "width .4s" }} />
                 </div>
-                <div style={{ fontSize: 10, color: "#aaa", marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: "#77727F", marginTop: 2 }}>
                   {m.activos > 0 ? `${m.activos} activo${m.activos !== 1 ? "s" : ""} · ` : ""}
                   Cobrado: <strong style={{ color: "#27AE60" }}>{fmtM(m.cobrado)}</strong>
                 </div>
@@ -289,13 +289,13 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }} className="g2">
         <div style={CARD}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: "#2C1654" }}>💸 Flujo proyectado</div>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "#2C1654" }}>💸 Flujo proyectado</div>
             {totalFlujoProy > 0 && (
               <div style={{ fontSize: 13, fontWeight: 900, color: "#E67E22" }}>{fmtM(totalFlujoProy)}</div>
             )}
           </div>
           {proxEntregas.length === 0 ? (
-            <div style={{ textAlign: "center", color: "#ccc", fontSize: 12, padding: 20 }}>Sin entregas próximas con saldo</div>
+            <div style={{ textAlign: "center", color: "#8C8794", fontSize: 13, padding: 20 }}>Sin entregas próximas con saldo</div>
           ) : (
             proxEntregas.map((p, i) => {
               const dc = p.dias < 0 ? "#F8D7DA" : p.dias <= 3 ? "#FFF3CD" : "#f8f8f8";
@@ -307,7 +307,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
                       background: dc,
                       borderRadius: 6,
                       padding: "2px 7px",
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: 700,
                       color: fc,
                       minWidth: 52,
@@ -318,12 +318,12 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
                     {p.dias < 0 ? `-${Math.abs(p.dias)}d` : p.dias === 0 ? "Hoy" : p.dias + "d"}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#2C1654", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.cliente}</div>
-                    <div style={{ fontSize: 10, color: "#aaa" }}>{p.modulo} · {p.fechaEntrega}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.cliente}</div>
+                    <div style={{ fontSize: 12, color: "#77727F" }}>{p.modulo} · {p.fechaEntrega}</div>
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 800, color: "#E63946" }}>{fmtM(p.saldo)}</div>
-                    <div style={{ fontSize: 9, color: "#aaa" }}>por cobrar</div>
+                    <div style={{ fontSize: 11, color: "#77727F" }}>por cobrar</div>
                   </div>
                 </div>
               );
@@ -334,7 +334,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
         <div style={CARD}>
           <div style={SECTION_TITLE}>🏆 Top clientes</div>
           {topClientes.length === 0 ? (
-            <div style={{ textAlign: "center", color: "#ccc", fontSize: 12, padding: 20 }}>Sin datos</div>
+            <div style={{ textAlign: "center", color: "#8C8794", fontSize: 13, padding: 20 }}>Sin datos</div>
           ) : (
             topClientes.map((cli, i) => {
               const saldo = cli.monto - cli.cobrado;
@@ -349,7 +349,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: 900,
                       color: i < 3 ? "#fff" : "#aaa",
                       flexShrink: 0,
@@ -358,12 +358,12 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
                     {i + 1}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#2C1654", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cli.nombre}</div>
-                    <div style={{ fontSize: 10, color: "#aaa" }}>{cli.n} pedido{cli.n !== 1 ? "s" : ""}</div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{cli.nombre}</div>
+                    <div style={{ fontSize: 12, color: "#77727F" }}>{cli.n} pedido{cli.n !== 1 ? "s" : ""}</div>
                   </div>
                   <div style={{ textAlign: "right", flexShrink: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 800, color: "#2C1654" }}>{fmtM(cli.monto)}</div>
-                    {saldo > 0 && <div style={{ fontSize: 10, color: "#E63946", fontWeight: 700 }}>Debe {fmtM(saldo)}</div>}
+                    {saldo > 0 && <div style={{ fontSize: 12, color: "#E63946", fontWeight: 700 }}>Debe {fmtM(saldo)}</div>}
                   </div>
                 </div>
               );
@@ -376,7 +376,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
       <div style={CARD}>
         <div style={SECTION_TITLE}>🔄 Pipeline actual (pedidos activos)</div>
         {Object.keys(porEstatus).length === 0 ? (
-          <div style={{ textAlign: "center", color: "#ccc", fontSize: 12, padding: 12 }}>Sin pedidos activos</div>
+          <div style={{ textAlign: "center", color: "#8C8794", fontSize: 13, padding: 12 }}>Sin pedidos activos</div>
         ) : (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {Object.entries(porEstatus).sort((a, b) => b[1] - a[1]).map(([est, n]) => {
@@ -384,7 +384,7 @@ export default function SeccionEstadisticas({ pedidos, bordados, cuellos, onExpo
               return (
                 <div key={est} style={{ background: col.bg, borderRadius: 20, padding: "6px 14px", display: "flex", alignItems: "center", gap: 6 }}>
                   <span style={{ fontSize: 18, fontWeight: 900, color: col.fg }}>{n}</span>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: col.fg }}>{est}</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: col.fg }}>{est}</span>
                 </div>
               );
             })}

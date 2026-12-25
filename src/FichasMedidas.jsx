@@ -24,7 +24,7 @@ const INP = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 800,
   color: "#7a6a9a",
   textTransform: "uppercase",
@@ -145,8 +145,8 @@ export default function FichasMedidas({ personas, onChange }) {
 
         {verMedidas && (
           <>
-            <div style={{ fontSize: 11, color: "#999", margin: "0 2px 10px", lineHeight: 1.4 }}>
-              Solo para quien no calza en talla estándar. Llená lo que necesites.
+            <div style={{ fontSize: 12.5, color: "#6F6A78", margin: "0 2px 10px", lineHeight: 1.4 }}>
+              Solo para quien no calza en talla estándar. Llene lo que necesite.
             </div>
             {SECCIONES.map(s => (
               <div key={s.id} style={{ background: "#fff", borderRadius: 12, padding: 14, marginBottom: 10, border: "1.5px solid #eee9f6" }}>
@@ -239,13 +239,13 @@ export default function FichasMedidas({ personas, onChange }) {
               width: 30, height: 30, borderRadius: "50%", flexShrink: 0,
               background: n > 0 ? "#27AE60" : "#eee", color: n > 0 ? "#fff" : "#999",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 12, fontWeight: 800,
+              fontSize: 13, fontWeight: 800,
             }}>{i + 1}</span>
             <span style={{ flex: 1, minWidth: 0 }}>
               <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: "#2C1654", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {p.nombre || <span style={{ color: "#bbb", fontWeight: 400 }}>Sin nombre…</span>}
+                {p.nombre || <span style={{ color: "#827D8A", fontWeight: 400 }}>Sin nombre…</span>}
               </span>
-              <span style={{ display: "block", fontSize: 11, color: "#999", marginTop: 2 }}>
+              <span style={{ display: "block", fontSize: 12.5, color: "#6F6A78", marginTop: 2 }}>
                 {[p.cargo, p.talla && `talla ${p.talla}`, n > 0 ? `${n} medidas` : "sin medidas"].filter(Boolean).join(" · ")}
               </span>
             </span>

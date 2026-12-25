@@ -48,6 +48,28 @@ export async function buscarUsuarioPorEmail(email) {
   }
 }
 
+// Igual que buscarUsuarioPorEmail, pero dice si la pregunta SE PUDO HACER:
+//   { ok: true, usuario }  el servidor contestó (usuario = null si no está)
+//   { ok: false }          no hubo forma de preguntar (sin señal, servidor caído)
+// Hace falta distinguirlo: "no está en la lista" cierra la sesión; "no pude
+// preguntar" no debe cerrarla (antes sí, y sin señal la app pedía otro código).
+export async function consultarUsuarioPorEmail(email) {
+  const e = normEmail(email);
+  if (!e) return { ok: true, usuario: null };
+  try {
+    const r = await fetch(
+      `${REST}/taller_usuarios?select=*&email=eq.${encodeURIComponent(e)}&limit=1`,
+      { headers: HEADERS }
+    );
+    if (!r.ok) return { ok: false };
+    const rows = await r.json();
+    return { ok: true, usuario: (Array.isArray(rows) && rows[0]) || null };
+  } catch (err) {
+    console.warn("consultarUsuarioPorEmail falló:", err?.message || err);
+    return { ok: false };
+  }
+}
+
 export async function guardarUsuario(u) {
   try {
     const body = {

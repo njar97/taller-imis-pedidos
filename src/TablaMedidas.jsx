@@ -43,7 +43,7 @@ export const SECCIONES = [
 
 const TH = {
   padding: "7px 8px",
-  fontSize: 9.5,
+  fontSize: 11.5,
   fontWeight: 800,
   color: "#fff",
   textTransform: "uppercase",
@@ -192,7 +192,7 @@ export default function TablaMedidas({ personas, onChange }) {
               color: sec.id === s.id ? "#fff" : "#666",
               borderRadius: 8,
               padding: "6px 12px",
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: 700,
               cursor: "pointer",
             }}
@@ -200,7 +200,7 @@ export default function TablaMedidas({ personas, onChange }) {
             {s.label}
           </button>
         ))}
-        <div style={{ marginLeft: "auto", fontSize: 11, color: "#999", alignSelf: "center" }}>
+        <div style={{ marginLeft: "auto", fontSize: 12.5, color: "#6F6A78", alignSelf: "center" }}>
           Enter ⏎ baja · Tab → avanza · pegá un rango desde Excel 📋
         </div>
       </div>
@@ -223,7 +223,7 @@ export default function TablaMedidas({ personas, onChange }) {
           <tbody>
             {lista.map((p, i) => (
               <tr key={i} style={{ background: i % 2 ? "#faf9fd" : "#fff" }}>
-                <td style={{ ...TD, textAlign: "center", fontSize: 11, color: "#aaa", padding: "8px 4px" }}>{i + 1}</td>
+                <td style={{ ...TD, textAlign: "center", fontSize: 12.5, color: "#77727F", padding: "8px 4px" }}>{i + 1}</td>
                 <td style={TD}>
                   {inputCelda(i, "nombre", p.nombre, v => upd(i, { nombre: v }), {
                     style: { textAlign: "left", fontWeight: 700, minWidth: 150 },
@@ -258,7 +258,7 @@ export default function TablaMedidas({ personas, onChange }) {
             ))}
             {!lista.length && (
               <tr>
-                <td colSpan={sec.cols.length + 6} style={{ padding: 16, textAlign: "center", color: "#999", fontSize: 13 }}>
+                <td colSpan={sec.cols.length + 6} style={{ padding: 16, textAlign: "center", color: "#6F6A78", fontSize: 13 }}>
                   Sin personas todavía — agregá la primera fila 👇
                 </td>
               </tr>

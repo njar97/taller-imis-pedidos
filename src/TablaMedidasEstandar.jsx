@@ -106,7 +106,7 @@ export default function TablaMedidasEstandar({ onClose }) {
                 border: act ? "1.5px solid #B85C00" : "1.5px solid #e0e0e0",
                 background: act ? "#B85C00" : "#fff",
                 color: act ? "#fff" : n ? "#777" : "#bbb",
-                fontWeight: act ? 700 : 500, fontSize: 11.5, fontFamily: "inherit",
+                fontWeight: act ? 700 : 500, fontSize: 12.5, fontFamily: "inherit",
               }}
             >
               {p.icon} {p.label} <span style={{ opacity: 0.7 }}>{n || "—"}</span>
@@ -129,7 +129,7 @@ export default function TablaMedidasEstandar({ onClose }) {
                   border: act ? "1.5px solid #1A5276" : "1.5px solid #e8e8e8",
                   background: act ? "#1A5276" : "#fff",
                   color: act ? "#fff" : "#666",
-                  fontWeight: 700, fontSize: 12, fontFamily: "inherit",
+                  fontWeight: 700, fontSize: 13, fontFamily: "inherit",
                 }}
               >
                 {t}
@@ -145,9 +145,9 @@ export default function TablaMedidasEstandar({ onClose }) {
             {[...Array(5)].map((_, i) => <div key={i} className="skeleton" style={{ height: 34, borderRadius: 8 }} />)}
           </div>
         ) : !tallas.length ? (
-          <div style={{ textAlign: "center", padding: 44, color: "#bbb" }}>
+          <div style={{ textAlign: "center", padding: 44, color: "#827D8A" }}>
             <div style={{ fontSize: 38, marginBottom: 8 }}>📐</div>
-            <div style={{ fontSize: 13.5, color: "#999", maxWidth: 260, margin: "0 auto", lineHeight: 1.5 }}>
+            <div style={{ fontSize: 13.5, color: "#6F6A78", maxWidth: 260, margin: "0 auto", lineHeight: 1.5 }}>
               Todavía no hay medidas de <b>{PRENDAS.find(p => p.id === prenda)?.label.toLowerCase()}</b>.
               Se llenan midiendo tres tallas y el resto se completa solo.
             </div>
@@ -210,7 +210,7 @@ function Bloque({ titulo, sufijo, children }) {
     <div style={{ marginBottom: 16 }}>
       <div style={{
         display: "flex", justifyContent: "space-between", alignItems: "baseline",
-        fontSize: 10.5, fontWeight: 800, color: "#999", letterSpacing: 0.5,
+        fontSize: 12, fontWeight: 800, color: "#6F6A78", letterSpacing: 0.5,
         textTransform: "uppercase", marginBottom: 6,
       }}>
         <span>{titulo}</span><span style={{ fontWeight: 600 }}>{sufijo}</span>
@@ -227,7 +227,7 @@ function Fila({ nombre, valor, estado, nota }) {
   return (
     <div style={{ padding: "9px 12px", borderBottom: "1px solid #f4f4f4" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-        <span style={{ fontSize: 12.5, color: "#444", textTransform: "capitalize" }}>{nombre}</span>
+        <span style={{ fontSize: 13, color: "#444", textTransform: "capitalize" }}>{nombre}</span>
         <span style={{
           fontSize: 13.5, fontWeight: 800, fontVariantNumeric: "tabular-nums",
           color: c ? c.fg : "#1A5276", whiteSpace: "nowrap",
@@ -238,7 +238,7 @@ function Fila({ nombre, valor, estado, nota }) {
       </div>
       {nota && (
         <div style={{
-          fontSize: 10.5, lineHeight: 1.45, marginTop: 4, padding: "4px 7px", borderRadius: 6,
+          fontSize: 12, lineHeight: 1.45, marginTop: 4, padding: "4px 7px", borderRadius: 6,
           background: c ? c.bg : "#f7f7f7", color: c ? c.fg : "#888",
         }}>
           {nota}
@@ -249,5 +249,5 @@ function Fila({ nombre, valor, estado, nota }) {
 }
 
 function Vacio({ texto }) {
-  return <div style={{ padding: "14px 12px", fontSize: 12, color: "#bbb", textAlign: "center" }}>{texto}</div>;
+  return <div style={{ padding: "14px 12px", fontSize: 13, color: "#827D8A", textAlign: "center" }}>{texto}</div>;
 }

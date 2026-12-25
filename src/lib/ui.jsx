@@ -12,7 +12,7 @@ import { useState, useEffect, useRef } from "react";
 
 // Estilo de header de sección — duplicado del SEC de main.js para no acoplar.
 const SEC = (c = "#9B59B6") => ({
-  fontSize: 11,
+  fontSize: 12.5,
   fontWeight: 800,
   color: c,
   textTransform: "uppercase",
@@ -185,8 +185,8 @@ export function UploaderImagenes({ imagenes, onChange }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontSize: 10,
-                    color: "#ccc",
+                    fontSize: 12,
+                    color: "#8C8794",
                   }}
                 >
                   Sin vista
@@ -205,7 +205,7 @@ export function UploaderImagenes({ imagenes, onChange }) {
                   background: "rgba(220,53,69,0.9)",
                   color: "#fff",
                   cursor: "pointer",
-                  fontSize: 12,
+                  fontSize: 13,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -224,7 +224,7 @@ export function UploaderImagenes({ imagenes, onChange }) {
                     right: 0,
                     background: "rgba(40,167,69,0.85)",
                     padding: "2px 4px",
-                    fontSize: 9,
+                    fontSize: 11,
                     color: "#fff",
                     textAlign: "center",
                     fontWeight: 700,
@@ -242,7 +242,7 @@ export function UploaderImagenes({ imagenes, onChange }) {
                     right: 0,
                     background: "rgba(0,0,0,0.5)",
                     padding: "2px 4px",
-                    fontSize: 9,
+                    fontSize: 11,
                     color: "#fff",
                     textAlign: "center",
                   }}
@@ -268,8 +268,8 @@ export function UploaderImagenes({ imagenes, onChange }) {
             alignItems: "center",
             justifyContent: "center",
             gap: 4,
-            color: "#bbb",
-            fontSize: 12,
+            color: "#827D8A",
+            fontSize: 13,
             fontWeight: 700,
             flexShrink: 0,
           }}
@@ -290,7 +290,7 @@ export function UploaderImagenes({ imagenes, onChange }) {
       {lista.length > 0 && (
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12.5,
             borderRadius: 8,
             padding: "6px 10px",
             background: "#f8f4ff",
@@ -309,13 +309,13 @@ export function UploaderImagenes({ imagenes, onChange }) {
               ⏳ {nPendientes} pendiente{nPendientes > 1 ? "s" : ""} de subir
             </span>
           )}
-          <span style={{ color: "#aaa" }}>Se suben al guardar el pedido</span>
+          <span style={{ color: "#77727F" }}>Se suben al guardar el pedido</span>
         </div>
       )}
       {nPendientes > 0 && (
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12.5,
             borderRadius: 8,
             padding: "8px 10px",
             background: "#FFF3CD",
@@ -418,7 +418,7 @@ export function Chips({ opciones, valor, onChange, color = "#9B59B6" }) {
               background: sel ? color : "#fff",
               color: sel ? "#fff" : "#666",
               cursor: "pointer",
-              fontSize: 12,
+              fontSize: 13,
               fontWeight: sel ? 700 : 400,
               transition: "all .15s",
             }}
@@ -460,7 +460,7 @@ export function FechasRapidas({ onChange }) {
             background: sel === i ? "#27AE60" : "#fff",
             color: sel === i ? "#fff" : "#666",
             cursor: "pointer",
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: sel === i ? 700 : 400,
           }}
         >
@@ -519,14 +519,14 @@ export function BannerMedidas({ meds, onCargar, origen }) {
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: "#1A5276" }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#1A5276" }}>
           {origen
             ? `📐 Medidas disponibles ${origen}`
             : "📐 Este cliente tiene medidas guardadas"}
         </div>
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12.5,
             color: "#555",
             marginTop: 1,
             overflow: "hidden",
@@ -547,7 +547,7 @@ export function BannerMedidas({ meds, onCargar, origen }) {
           color: "#fff",
           cursor: "pointer",
           fontWeight: 700,
-          fontSize: 12,
+          fontSize: 13,
           flexShrink: 0,
           marginLeft: 10,
         }}

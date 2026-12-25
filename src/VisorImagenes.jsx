@@ -71,7 +71,7 @@ export default function VisorImagenes({ imgs, idx, setIdx, onCerrar }) {
               background: "rgba(155,89,182,0.8)",
               color: "#fff",
               fontWeight: 700,
-              fontSize: 12,
+              fontSize: 13,
               textDecoration: "none",
             }}
           >
@@ -86,7 +86,7 @@ export default function VisorImagenes({ imgs, idx, setIdx, onCerrar }) {
               background: "rgba(255,255,255,0.15)",
               color: "#fff",
               fontWeight: 700,
-              fontSize: 12,
+              fontSize: 13,
               cursor: "pointer",
             }}
           >

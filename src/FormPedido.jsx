@@ -55,7 +55,7 @@ const INP = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#888",
   marginBottom: 2,
@@ -85,10 +85,10 @@ function EditorDisenos({ value = [], onChange }) {
   const add = () => onChange([...value, { ubicacion: "", tecnica: "Sublimación", ancho: "", alto: "", posicionCuello: "", notas: "" }]);
   const remove = i => onChange(value.filter((_, idx) => idx !== i));
   const upd = (i, k, v) => onChange(value.map((row, idx) => idx === i ? { ...row, [k]: v } : row));
-  const S = { ...INP, fontSize: 12, padding: "6px 8px" };
+  const S = { ...INP, fontSize: 13, padding: "6px 8px" };
   return (
     <div style={{ marginTop: 10 }}>
-      <div style={{ fontSize: 10, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
+      <div style={{ fontSize: 12, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
         🎨 Especificaciones de diseño
       </div>
       {value.map((row, i) => (
@@ -100,15 +100,15 @@ function EditorDisenos({ value = [], onChange }) {
               {TECNICAS_DISENO.map(t => <option key={t}>{t}</option>)}
             </select>
             <button onClick={() => remove(i)}
-              style={{ padding: "0 8px", border: "none", background: "transparent", color: "#ccc", cursor: "pointer", fontSize: 18 }}>×</button>
+              style={{ padding: "0 8px", border: "none", background: "transparent", color: "#8C8794", cursor: "pointer", fontSize: 18 }}>×</button>
           </div>
           <div style={{ display: "flex", gap: 4, alignItems: "center", flexWrap: "wrap" }}>
             <input style={{ ...S, width: 52, textAlign: "center" }} type="number" value={row.ancho} placeholder="W"
               onChange={e => upd(i, "ancho", e.target.value)} />
-            <span style={{ fontSize: 11, color: "#aaa" }}>×</span>
+            <span style={{ fontSize: 12.5, color: "#77727F" }}>×</span>
             <input style={{ ...S, width: 52, textAlign: "center" }} type="number" value={row.alto} placeholder="H"
               onChange={e => upd(i, "alto", e.target.value)} />
-            <span style={{ fontSize: 10, color: "#aaa" }}>cm</span>
+            <span style={{ fontSize: 12, color: "#77727F" }}>cm</span>
             <input style={{ ...S, width: 52, textAlign: "center" }} type="number" value={row.posicionCuello || ""} placeholder="↕cm"
               title="Distancia desde el cuello al borde superior del diseño (cm)"
               onChange={e => upd(i, "posicionCuello", e.target.value)} />
@@ -118,7 +118,7 @@ function EditorDisenos({ value = [], onChange }) {
         </div>
       ))}
       <button onClick={add}
-        style={{ fontSize: 12, padding: "5px 14px", borderRadius: 8, border: "1.5px dashed #9B59B6", background: "transparent", color: "#9B59B6", cursor: "pointer", fontWeight: 700, width: "100%", fontFamily: "inherit" }}>
+        style={{ fontSize: 13, padding: "5px 14px", borderRadius: 8, border: "1.5px dashed #9B59B6", background: "transparent", color: "#9B59B6", cursor: "pointer", fontWeight: 700, width: "100%", fontFamily: "inherit" }}>
         + Agregar diseño
       </button>
     </div>
@@ -253,11 +253,25 @@ export default function FormPedido({
   // Coercion defensiva: si el draft del localStorage o un pedido legacy
   // tienen cliente/tipoPrenda como null/undefined, .trim() reventaría al
   // renderizar. String(x || "") garantiza un string sin perder semántica.
+  //
+  // Al EDITAR no se exige lo que el pedido ya traía vacío. Los pedidos que
+  // entran por otra vía (asistente, carga directa) a veces llegan sin
+  // cantidades o sin fecha de entrega, y «Guardar cambios» los rechazaba
+  // pidiendo esos datos: no se les podía anotar ni un abono. En un pedido
+  // NUEVO las dos cosas siguen siendo obligatorias, y si al editar se borra
+  // una fecha o una cantidad que sí existía, también se pide.
+  const esEdicion = !!(initial && initial.id);
+  const inicialTeniaCantidad =
+    esEdicion &&
+    ((initial.tallasItems || []).some(it => Number(it.qty) > 0) ||
+      (initial.personas || []).length > 0 ||
+      Object.values(initial.tallasQty || {}).some(v => Number(v) > 0) ||
+      (initial.componentes || []).some(c => cantidadComponente(c) > 0));
   const validez = {
     cliente: !!String(f.cliente || "").trim(),
     tipoPrenda: !!String(f.tipoPrenda || "").trim(),
-    cantidad: tieneCantidad,
-    fechaEntrega: !!f.fechaEntrega,
+    cantidad: tieneCantidad || (esEdicion && !inicialTeniaCantidad),
+    fechaEntrega: !!f.fechaEntrega || (esEdicion && !initial.fechaEntrega),
   };
 
   // ¿Tiene contenido cada sección? Si sí, arranca abierta (al editar un
@@ -435,11 +449,11 @@ export default function FormPedido({
       return;
     }
     if (!validez.tipoPrenda) {
-      pushToast("Seleccioná el tipo de prenda", "error");
+      pushToast("Elija el tipo de prenda", "error");
       return;
     }
     if (!validez.cantidad) {
-      pushToast("Agregá al menos una talla con cantidad o una persona", "error");
+      pushToast("Agregue al menos una talla con cantidad o una persona", "error");
       return;
     }
     if (!validez.fechaEntrega) {
@@ -449,10 +463,10 @@ export default function FormPedido({
     // Sanidad de fechas — avisa pero no bloquea (puede haber casos legítimos
     // de fechas atrasadas, ej. registrar un pedido viejo).
     const hoyStr = hoy();
-    if (f.fechaEntrega < hoyStr) {
-      pushToast("⚠️ La fecha de entrega ya pasó — revisá si es correcto", "info");
+    if (f.fechaEntrega && f.fechaEntrega < hoyStr) {
+      pushToast("⚠️ La fecha de entrega ya pasó. Revise si está bien.", "info");
     }
-    if (f.fechaInicio && f.fechaInicio > f.fechaEntrega) {
+    if (f.fechaInicio && f.fechaEntrega && f.fechaInicio > f.fechaEntrega) {
       pushToast("⚠️ La fecha de inicio es posterior a la de entrega", "info");
     }
     // Confirmación al editar (no nuevo) si cambian campos críticos.
@@ -468,7 +482,7 @@ export default function FormPedido({
       if (cambiosCriticos.length > 0) {
         const ok = await pushConfirm({
           titulo: "Confirmar cambios",
-          msg: `Vas a modificar: ${cambiosCriticos.join(", ")}. Los valores anteriores quedan en el historial. ¿Guardar?`,
+          msg: `Va a modificar: ${cambiosCriticos.join(", ")}. Los valores anteriores quedan en el historial. ¿Guardar?`,
           okLabel: "Sí, guardar",
         });
         if (!ok) return;
@@ -526,7 +540,7 @@ export default function FormPedido({
     if (snapshotInicial.current !== null && snapshotInicial.current !== actual) {
       const ok = await pushConfirm({
         titulo: "Descartar cambios",
-        msg: "Tenés cambios sin guardar. ¿Salir igual?",
+        msg: "Hay cambios sin guardar. ¿Salir sin guardarlos?",
         okLabel: "Salir sin guardar",
         danger: true,
       });
@@ -639,15 +653,15 @@ export default function FormPedido({
                 <div style={{ fontWeight: 700, color: "#2C1654" }}>{sg.nombre}</div>
                 <div style={{ display: "flex", gap: 10, marginTop: 2, flexWrap: "wrap" }}>
                   {sg.telefono && (
-                    <span style={{ fontSize: 11, color: "#aaa" }}>📱 {sg.telefono}</span>
+                    <span style={{ fontSize: 12.5, color: "#77727F" }}>📱 {sg.telefono}</span>
                   )}
                   {sg.tipo && sg.tipo !== "persona" && (
-                    <span style={{ fontSize: 11, color: "#9B59B6", fontWeight: 700 }}>
+                    <span style={{ fontSize: 12.5, color: "#9B59B6", fontWeight: 700 }}>
                       {sg.tipo === "empresa" ? "🏢 Empresa" : "🏫 Escuela"}
                     </span>
                   )}
                   {sg.nit && (
-                    <span style={{ fontSize: 11, color: "#27AE60", fontWeight: 700 }}>
+                    <span style={{ fontSize: 12.5, color: "#27AE60", fontWeight: 700 }}>
                       📋 CF
                     </span>
                   )}
@@ -709,7 +723,7 @@ export default function FormPedido({
               padding: "7px 6px",
               borderRadius: 8,
               cursor: "pointer",
-              fontSize: 12,
+              fontSize: 13,
               textAlign: "center",
               ...chipActiveStyle(f.tipoCliente === val, "#9B59B6"),
             }}
@@ -751,7 +765,7 @@ export default function FormPedido({
           nuevas tallas/personas que se agreguen abajo. Si querés mezclar
           tipos en un mismo pedido, cambiá el chip y agregá otra talla:
           la anterior conserva su tipo, la nueva queda con el nuevo. */}
-      <div style={{ fontSize: 10, fontWeight: 700, color: "#aaa", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 4 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#77727F", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 4 }}>
         Tipo de prenda
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
@@ -775,7 +789,7 @@ export default function FormPedido({
                   background: sel ? "#9B59B6" : "#fff",
                   color: sel ? "#fff" : "#666",
                   cursor: "pointer",
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: sel ? 700 : 400,
                   display: "flex",
                   alignItems: "center",
@@ -787,7 +801,7 @@ export default function FormPedido({
                 {prod.requiereCuello && (
                   <span
                     style={{
-                      fontSize: 9,
+                      fontSize: 11,
                       background: sel ? "rgba(255,255,255,0.3)" : "#f3e5f5",
                       color: sel ? "#fff" : "#9B59B6",
                       borderRadius: 8,
@@ -805,7 +819,7 @@ export default function FormPedido({
           Solo mostramos los que NO están ya en el catálogo, para no duplicar. */}
       {recientes.filter(n => !catlist.some(p => p.nombre === n)).length > 0 && (
         <>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "#aaa", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 8, marginBottom: 4 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#77727F", textTransform: "uppercase", letterSpacing: 0.4, marginTop: 8, marginBottom: 4 }}>
             ⭐ Recientes
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
@@ -824,7 +838,7 @@ export default function FormPedido({
                       background: sel ? "#9B59B6" : "#fafafa",
                       color: sel ? "#fff" : "#666",
                       cursor: "pointer",
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: sel ? 700 : 400,
                       fontFamily: "inherit",
                     }}
@@ -839,7 +853,7 @@ export default function FormPedido({
       <input
         style={{ ...INP, marginBottom: 6 }}
         value={catlist.some(p => p.nombre === f.tipoPrenda) ? "" : f.tipoPrenda}
-        placeholder="O escribe un tipo libre (cortina, bandera, etc.)..."
+        placeholder="O escriba otro tipo (cortina, bandera…)"
         onChange={e => s("tipoPrenda", e.target.value)}
       />
       {prodSel && prodSel.requiereCuello && (
@@ -849,7 +863,7 @@ export default function FormPedido({
             border: "1px solid #CE93D8",
             borderRadius: 8,
             padding: "7px 12px",
-            fontSize: 12,
+            fontSize: 13,
             color: "#6B2D8B",
             marginBottom: 6,
           }}
@@ -863,7 +877,7 @@ export default function FormPedido({
           tiene técnicas definidas. Al elegir una, auto-rellena disenos. */}
       {prodSel && (prodSel.tecnicas || []).length > 0 && (
         <div style={{ background: "#faf6ff", border: "1px solid #e8d5f5", borderRadius: 8, padding: "10px 12px", marginBottom: 8 }}>
-          <div style={{ fontSize: 10, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
             🎨 Técnica de personalización
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -887,14 +901,14 @@ export default function FormPedido({
                   }));
                 }}
                 style={{
-                  padding: "6px 14px", borderRadius: 20, cursor: "pointer", fontSize: 12, fontFamily: "inherit",
+                  padding: "6px 14px", borderRadius: 20, cursor: "pointer", fontSize: 13, fontFamily: "inherit",
                   border: "1.5px solid " + (sel ? "#9B59B6" : "#e8d5f5"),
                   background: sel ? "#9B59B6" : "#fff",
                   color: sel ? "#fff" : "#6B2D8B",
                   fontWeight: sel ? 700 : 400,
                 }}>
                   {tec.tipo}
-                  {tec.precioBase ? <span style={{ marginLeft: 6, fontSize: 10, opacity: 0.8 }}>+${parseFloat(tec.precioBase).toFixed(2)}</span> : null}
+                  {tec.precioBase ? <span style={{ marginLeft: 6, fontSize: 12, opacity: 0.8 }}>+${parseFloat(tec.precioBase).toFixed(2)}</span> : null}
                 </button>
               );
             })}
@@ -904,7 +918,7 @@ export default function FormPedido({
 
       {/* Selector de tallas/lista. La talla agregada hereda el tipo de
           prenda actual y se preserva si después cambiás el chip. */}
-      <div style={{ fontSize: 10, fontWeight: 700, color: "#aaa", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 4, marginTop: 8 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#77727F", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 4, marginTop: 8 }}>
         Cantidades
       </div>
       <div
@@ -933,14 +947,14 @@ export default function FormPedido({
                 background: activo ? "#E67E22" : "transparent",
                 color: activo ? "#fff" : "#aaa",
                 fontWeight: activo ? 700 : 400,
-                fontSize: 12,
+                fontSize: 13,
                 lineHeight: 1.4,
                 transition: "all .15s",
                 textAlign: "center",
               }}
             >
               <div>{label}</div>
-              <div style={{ fontSize: 9, opacity: 0.8, marginTop: 1 }}>{desc}</div>
+              <div style={{ fontSize: 11, opacity: 0.8, marginTop: 1 }}>{desc}</div>
             </button>
           );
         })}
@@ -968,7 +982,7 @@ export default function FormPedido({
                   color: vistaPersonas === id ? "#fff" : "#666",
                   borderRadius: 8,
                   padding: "7px 14px",
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: 700,
                   cursor: "pointer",
                 }}
@@ -1003,10 +1017,10 @@ export default function FormPedido({
         color="#565656"
         defaultOpen={(f.componentes || []).length > 0}
       >
-        <div style={{ fontSize: 11.5, color: "#888", marginBottom: 10, lineHeight: 1.45 }}>
+        <div style={{ fontSize: 12.5, color: "#888", marginBottom: 10, lineHeight: 1.45 }}>
           Las que van con la principal. Si son de talla única (gabacha, gorro) basta
           la cantidad; si llevan tallas (pantalón junto a la camisa) se desglosan acá.
-          Podés apuntarlas a un producto del catálogo para que hereden su ficha.
+          Puede apuntarlas a un producto del catálogo para que hereden su ficha.
         </div>
         {(f.componentes || []).map((c, i) => {
           const updC = (campo, v) => s("componentes", (f.componentes || []).map((x, j) => j === i ? { ...x, [campo]: v } : x));
@@ -1048,7 +1062,7 @@ export default function FormPedido({
                 ))}
               </select>
               {prodC && (
-                <div style={{ fontSize: 10.5, color: "#6B2D8B", background: "#faf6ff", border: "1px solid #e8d5f5", borderRadius: 8, padding: "5px 9px", marginBottom: 8 }}>
+                <div style={{ fontSize: 12, color: "#6B2D8B", background: "#faf6ff", border: "1px solid #e8d5f5", borderRadius: 8, padding: "5px 9px", marginBottom: 8 }}>
                   Hereda la ficha de «{prodC.nombre}»: imagen, bordados y specs.
                 </div>
               )}
@@ -1089,26 +1103,26 @@ export default function FormPedido({
                 <button
                   type="button"
                   onClick={() => updC("tallasQty", {})}
-                  style={{ width: "100%", padding: "8px", borderRadius: 9, border: "1.5px dashed #ddd6ec", background: "#fcfbff", color: "#6B2D8B", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
+                  style={{ width: "100%", padding: "8px", borderRadius: 9, border: "1.5px dashed #ddd6ec", background: "#fcfbff", color: "#6B2D8B", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}
                 >
                   📏 Esta prenda lleva tallas
                 </button>
               ) : (
                 <div style={{ border: "1.5px solid #e8d5f5", borderRadius: 10, padding: 10, background: "#fcfbff" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                    <span style={{ fontSize: 10.5, fontWeight: 800, color: "#6B2D8B", textTransform: "uppercase", letterSpacing: 0.4 }}>
+                    <span style={{ fontSize: 12, fontWeight: 800, color: "#6B2D8B", textTransform: "uppercase", letterSpacing: 0.4 }}>
                       Cantidad por talla
                     </span>
                     <button
                       type="button"
                       onClick={() => updC("tallasQty", null)}
-                      style={{ border: "none", background: "none", color: "#aaa", fontSize: 11, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
+                      style={{ border: "none", background: "none", color: "#77727F", fontSize: 12.5, cursor: "pointer", fontFamily: "inherit", textDecoration: "underline" }}
                     >es talla única</button>
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(64px,1fr))", gap: 6 }}>
                     {TODAS_TALLAS_COMP.map(t => (
                       <div key={t}>
-                        <label style={{ fontSize: 9.5, fontWeight: 700, color: "#999", display: "block", textAlign: "center" }}>{t}</label>
+                        <label style={{ fontSize: 11.5, fontWeight: 700, color: "#6F6A78", display: "block", textAlign: "center" }}>{t}</label>
                         <input
                           inputMode="numeric"
                           value={tq[t] ?? ""}
@@ -1123,7 +1137,7 @@ export default function FormPedido({
                       </div>
                     ))}
                   </div>
-                  <div style={{ fontSize: 11.5, color: totalTallas ? "#2C1654" : "#bbb", fontWeight: 700, marginTop: 8, textAlign: "right" }}>
+                  <div style={{ fontSize: 12.5, color: totalTallas ? "#2C1654" : "#bbb", fontWeight: 700, marginTop: 8, textAlign: "right" }}>
                     Total: {totalTallas} {totalTallas === 1 ? "prenda" : "prendas"}
                   </div>
                 </div>
@@ -1148,15 +1162,15 @@ export default function FormPedido({
         color="#6E2B39"
         defaultOpen={(f.conjuntos || []).length > 0}
       >
-        <div style={{ fontSize: 11.5, color: "#777", marginBottom: 10, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12.5, color: "#777", marginBottom: 10, lineHeight: 1.5 }}>
           Agrupá las prendas de arriba en uniformes por puesto (chef, mesero, recepción…).
           En la cotización sale una tabla con lo que cuesta vestir a una persona de cada área.
           No cambia el total del pedido.
         </div>
 
         {(f.conjuntos || []).length > 0 && prendasDisponibles.length === 0 && (
-          <div style={{ fontSize: 12, color: "#B3392F", background: "#fdf2f1", border: "1px solid #f2d4d0", borderRadius: 10, padding: "8px 11px", marginBottom: 10 }}>
-            Todavía no hay prendas con precio en el pedido. Agregalas arriba para poder armar los uniformes.
+          <div style={{ fontSize: 13, color: "#B3392F", background: "#fdf2f1", border: "1px solid #f2d4d0", borderRadius: 10, padding: "8px 11px", marginBottom: 10 }}>
+            Todavía no hay prendas con precio en el pedido. Agréguelas arriba para poder armar los uniformes.
           </div>
         )}
 
@@ -1192,7 +1206,7 @@ export default function FormPedido({
                         ? (c.piezas || []).filter(pz => pz.nombre !== nombre)
                         : [...(c.piezas || []), { nombre, qty: 1 }])}
                       style={{
-                        padding: "7px 11px", borderRadius: 999, fontSize: 12.5, fontWeight: 700,
+                        padding: "7px 11px", borderRadius: 999, fontSize: 13, fontWeight: 700,
                         cursor: "pointer", fontFamily: "inherit",
                         border: puesta ? "1.5px solid #6E2B39" : "1.5px solid #ddd",
                         background: puesta ? "#6E2B39" : "#fff",
@@ -1206,7 +1220,7 @@ export default function FormPedido({
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", borderTop: "1px solid #eee", paddingTop: 7 }}>
-                <span style={{ fontSize: 11.5, color: "#888" }}>
+                <span style={{ fontSize: 12.5, color: "#888" }}>
                   {resuelto.piezas.length} {resuelto.piezas.length === 1 ? "prenda" : "prendas"}
                   {resuelto.faltantes.length > 0 && (
                     <span style={{ color: "#B3392F" }}> · sin precio: {resuelto.faltantes.join(", ")}</span>
@@ -1232,9 +1246,9 @@ export default function FormPedido({
       <div style={{ marginBottom: 6 }}>
         <div
           style={{
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 700,
-            color: "#aaa",
+            color: "#77727F",
             marginBottom: 4,
             textTransform: "uppercase",
           }}
@@ -1254,9 +1268,9 @@ export default function FormPedido({
       <div>
         <div
           style={{
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: 700,
-            color: "#aaa",
+            color: "#77727F",
             marginBottom: 4,
             textTransform: "uppercase",
           }}
@@ -1294,7 +1308,7 @@ export default function FormPedido({
         {f.fechaEntrega && (
           <span
             style={{
-              fontSize: 12,
+              fontSize: 13,
               color: "#27AE60",
               fontWeight: 700,
               whiteSpace: "nowrap",
@@ -1325,13 +1339,13 @@ export default function FormPedido({
                 padding: "6px 12px",
                 borderRadius: 20,
                 cursor: "pointer",
-                fontSize: 12,
+                fontSize: 13,
                 ...chipActiveStyle(activo, "#007BFF"),
                 // "(Sin asignar)" se distingue visualmente de las costureras
                 // reales cuando no está seleccionado — estilo dashed gris.
                 ...(esSinAsignar && !activo && {
                   borderStyle: "dashed",
-                  color: "#aaa",
+                  color: "#77727F",
                   background: "#fafafa",
                 }),
               }}
@@ -1409,7 +1423,7 @@ export default function FormPedido({
         color="#9B59B6"
         defaultOpen={!!f.origenRef}
       >
-        <div style={{ fontSize: 11, color: "#888", marginBottom: 6 }}>
+        <div style={{ fontSize: 12.5, color: "#888", marginBottom: 6 }}>
           Enlazalo cuando este trabajo continúa uno anterior — por ejemplo la cotización donde
           se tomaron las medidas. Así los dos registros se ven como un mismo trabajo.
         </div>
@@ -1471,7 +1485,7 @@ export default function FormPedido({
               <div>
                 <div
                   style={{
-                    fontSize: 10,
+                    fontSize: 12,
                     color: "#888",
                     fontWeight: 700,
                     textTransform: "uppercase",
@@ -1482,13 +1496,13 @@ export default function FormPedido({
                 <div style={{ fontSize: 22, fontWeight: 900, color: "#155724" }}>
                   ${totalTallasAuto.toFixed(2)}
                 </div>
-                <div style={{ fontSize: 11, color: "#27AE60" }}>
+                <div style={{ fontSize: 12.5, color: "#27AE60" }}>
                   {totalPzasAuto} pieza{totalPzasAuto !== 1 ? "s" : ""}
                 </div>
               </div>
               <div
                 style={{
-                  fontSize: 11,
+                  fontSize: 12.5,
                   color: "#27AE60",
                   fontWeight: 700,
                   textAlign: "right",
@@ -1539,7 +1553,7 @@ export default function FormPedido({
                   value={f.recargoTalla}
                   onChange={e => s("recargoTalla", e.target.value)}
                 />
-                <span style={{ fontSize: 11, color: "#888" }}>por unidad — sale como condición en la cotización</span>
+                <span style={{ fontSize: 12.5, color: "#888" }}>por unidad — sale como condición en la cotización</span>
               </div>
             )}
           </div>
@@ -1554,7 +1568,7 @@ export default function FormPedido({
               background: "#faf7ff",
             }}
           >
-            <div style={{ fontSize: 10, fontWeight: 800, color: "#8E44AD", textTransform: "uppercase", marginBottom: 8 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: "#8E44AD", textTransform: "uppercase", marginBottom: 8 }}>
               🤝 Intermediario (interno — no sale en documentos)
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -1583,7 +1597,7 @@ export default function FormPedido({
               const pzs = totalPzasAuto > 0 ? totalPzasAuto : (f.personas || []).length || 0;
               const com = parseFloat(f.comisionUnit) * pzs;
               return (
-                <div style={{ marginTop: 8, fontSize: 12, fontWeight: 700, color: "#6C3483" }}>
+                <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700, color: "#6C3483" }}>
                   Comisión: {pzs} pzas × ${parseFloat(f.comisionUnit).toFixed(2)} = ${com.toFixed(2)} ·
                   {" "}Neto nuestro: <strong>${(parseFloat(f.precio) - com).toFixed(2)}</strong>
                 </div>
@@ -1614,7 +1628,7 @@ export default function FormPedido({
               <div>
                 <div
                   style={{
-                    fontSize: 10,
+                    fontSize: 12,
                     color: "#888",
                     fontWeight: 700,
                     textTransform: "uppercase",
@@ -1636,7 +1650,7 @@ export default function FormPedido({
                 <div style={{ textAlign: "right" }}>
                   <div
                     style={{
-                      fontSize: 10,
+                      fontSize: 12,
                       color: "#888",
                       fontWeight: 700,
                       textTransform: "uppercase",
@@ -1783,7 +1797,7 @@ export default function FormPedido({
             formaPago: f.formaPago,
           }}
         />
-        <div style={{ fontSize: 11, color: "#888", marginBottom: 8 }}>
+        <div style={{ fontSize: 12.5, color: "#888", marginBottom: 8 }}>
           Estos campos solo aparecen en el PDF cuando se imprime como <strong>cotización formal</strong>.
           Útil para licitaciones / gobierno donde se exige plazo, lugar, forma de pago, etc.
         </div>
@@ -1816,7 +1830,7 @@ export default function FormPedido({
           onChange={e => s("formaPago", e.target.value)}
         />
 
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, padding: 10, background: "#FFFBF6", border: "1px solid #fcd3a0", borderRadius: 8, cursor: "pointer", fontSize: 12 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 12, padding: 10, background: "#FFFBF6", border: "1px solid #fcd3a0", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>
           <input
             type="checkbox"
             checked={!!f.incluirAnexoCapacidad}
@@ -1826,13 +1840,13 @@ export default function FormPedido({
           <span style={{ color: "#E67E22", fontWeight: 700 }}>🛠️ Incluir anexo de capacidad instalada</span>
         </label>
         {f.incluirAnexoCapacidad && (
-          <div style={{ fontSize: 11, color: "#856404", marginTop: 4, paddingLeft: 26 }}>
+          <div style={{ fontSize: 12.5, color: "#856404", marginTop: 4, paddingLeft: 26 }}>
             El PDF tendrá una página anexa con la declaración del equipo del taller (propio + subcontratado).
-            Editá los equipos desde <strong>⚙️ Configuración → Capacidad instalada</strong>.
+            Los equipos se cambian en <strong>⚙️ Configuración → Capacidad instalada</strong>.
           </div>
         )}
 
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: 10, background: "#EBF5FB", border: "1px solid #9EC7E8", borderRadius: 8, cursor: "pointer", fontSize: 12 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: 10, background: "#EBF5FB", border: "1px solid #9EC7E8", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>
           <input
             type="checkbox"
             checked={!!f.cotizacionAbierta}
@@ -1842,7 +1856,7 @@ export default function FormPedido({
           <span style={{ color: "#1A5276", fontWeight: 700 }}>📊 Cantidad abierta — mostrar precio por unidad</span>
         </label>
         {f.cotizacionAbierta && (
-          <div style={{ fontSize: 11, color: "#1A5276", marginTop: 4, paddingLeft: 26 }}>
+          <div style={{ fontSize: 12.5, color: "#1A5276", marginTop: 4, paddingLeft: 26 }}>
             Para uniformes grupales donde la cantidad exacta se define después (ej. COED, escuelas).
             El WA y el PDF mostrarán el precio por unidad en vez del total estimado.
           </div>
@@ -1850,7 +1864,7 @@ export default function FormPedido({
 
         {/* Si el precio lleva IVA o no lo decide cada cotización: antes el PDF
             asumía siempre que ya venía incluido y de ahí sacaba el subtotal. */}
-        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: 10, background: "#EBF5FB", border: "1px solid #9EC7E8", borderRadius: 8, cursor: "pointer", fontSize: 12 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, padding: 10, background: "#EBF5FB", border: "1px solid #9EC7E8", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>
           <input
             type="checkbox"
             checked={f.ivaIncluido !== false}
@@ -1859,9 +1873,9 @@ export default function FormPedido({
           />
           <span style={{ color: "#1A5276", fontWeight: 700 }}>🧾 El precio ya incluye IVA</span>
         </label>
-        <div style={{ fontSize: 11, color: "#1A5276", marginTop: 4, paddingLeft: 26 }}>
+        <div style={{ fontSize: 12.5, color: "#1A5276", marginTop: 4, paddingLeft: 26 }}>
           {f.ivaIncluido !== false
-            ? "El PDF desglosa el 13% dentro del precio: subtotal + IVA = el total que ves."
+            ? "El PDF desglosa el 13% dentro del precio: subtotal + IVA = el total que se ve."
             : "El PDF suma el 13% encima: al total escrito se le agrega el IVA."}
         </div>
       </SeccionOpcional>
@@ -1960,14 +1974,14 @@ function PlantillasCotizacionPicker({ aplicar, datosActuales }) {
 
   return (
     <div style={{ marginBottom: 12, padding: 10, background: "#F3E5F5", borderRadius: 8, border: "1px solid #d4b3df" }}>
-      <div style={{ fontSize: 10, fontWeight: 800, color: "#6B2D8B", textTransform: "uppercase", letterSpacing: .4, marginBottom: 6 }}>
+      <div style={{ fontSize: 12, fontWeight: 800, color: "#6B2D8B", textTransform: "uppercase", letterSpacing: .4, marginBottom: 6 }}>
         📋 Plantillas
       </div>
       {cargando ? (
-        <div style={{ fontSize: 11, color: "#888" }}>⏳ Cargando...</div>
+        <div style={{ fontSize: 12.5, color: "#888" }}>⏳ Cargando...</div>
       ) : plantillas.length === 0 ? (
-        <div style={{ fontSize: 11, color: "#888", marginBottom: 6 }}>
-          No tenés plantillas guardadas. Llena los campos de abajo y guardá tu primera.
+        <div style={{ fontSize: 12.5, color: "#888", marginBottom: 6 }}>
+          No hay plantillas guardadas. Llene los campos de abajo y guarde la primera.
         </div>
       ) : (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 6 }}>
@@ -1979,7 +1993,7 @@ function PlantillasCotizacionPicker({ aplicar, datosActuales }) {
               style={{
                 padding: "4px 10px", borderRadius: 14, border: "1.5px solid #9B59B6",
                 background: "#fff", color: "#9B59B6", cursor: "pointer",
-                fontSize: 11, fontWeight: 700, fontFamily: "inherit",
+                fontSize: 12.5, fontWeight: 700, fontFamily: "inherit",
               }}
             >
               📋 {pl.nombre}
@@ -1993,7 +2007,7 @@ function PlantillasCotizacionPicker({ aplicar, datosActuales }) {
           style={{
             padding: "4px 10px", borderRadius: 14, border: "1.5px dashed #9B59B6",
             background: "transparent", color: "#9B59B6", cursor: "pointer",
-            fontSize: 10, fontWeight: 700, fontFamily: "inherit",
+            fontSize: 12, fontWeight: 700, fontFamily: "inherit",
           }}
         >
           💾 Guardar estos campos como plantilla
@@ -2002,7 +2016,7 @@ function PlantillasCotizacionPicker({ aplicar, datosActuales }) {
       {mostrandoGuardar && (
         <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
           <input
-            style={{ ...INP, flex: 1, padding: "5px 8px", fontSize: 12 }}
+            style={{ ...INP, flex: 1, padding: "5px 8px", fontSize: 13 }}
             value={guardandoNombre}
             onChange={e => setGuardandoNombre(e.target.value)}
             placeholder="Nombre (ej: Ministerio Cultura)"
@@ -2011,13 +2025,13 @@ function PlantillasCotizacionPicker({ aplicar, datosActuales }) {
           />
           <button
             onClick={guardar}
-            style={{ padding: "5px 10px", borderRadius: 6, border: "none", background: "#27AE60", color: "#fff", fontWeight: 800, fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}
+            style={{ padding: "5px 10px", borderRadius: 6, border: "none", background: "#27AE60", color: "#fff", fontWeight: 800, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
           >
             Guardar
           </button>
           <button
             onClick={() => { setMostrandoGuardar(false); setGuardandoNombre(""); }}
-            style={{ padding: "5px 8px", borderRadius: 6, border: "1px solid #ccc", background: "#fff", color: "#888", fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}
+            style={{ padding: "5px 8px", borderRadius: 6, border: "1px solid #ccc", background: "#fff", color: "#888", fontSize: 12.5, cursor: "pointer", fontFamily: "inherit" }}
           >
             ✕
           </button>

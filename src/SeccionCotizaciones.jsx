@@ -66,10 +66,10 @@ export default function SeccionCotizaciones({
     <div style={{ padding: "12px 14px", maxWidth: 920, margin: "0 auto" }}>
       <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
         <div style={{ flex: 1, minWidth: 200 }}>
-          <h1 style={{ margin: 0, fontSize: 18, color: "#9B59B6", fontWeight: 800, fontFamily: "Georgia,serif" }}>
+          <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>
             🧮 Cotizaciones
           </h1>
-          <div style={{ fontSize: 11, color: "#888", marginTop: 2 }}>
+          <div style={{ fontSize: 12.5, color: "#888", marginTop: 2 }}>
             {cotizaciones.length} borrador{cotizaciones.length === 1 ? "" : "es"} · {fmt$(totalCotizado)} en propuestas
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function SeccionCotizaciones({
           <button
             onClick={() => { setVerArchivadas(v => !v); setSel(new Set()); }}
             style={{
-              padding: "8px 12px", borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: "pointer",
+              padding: "8px 12px", borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: "pointer",
               border: "1.5px solid " + (verArchivadas ? "#9B59B6" : "#e0e0e0"),
               background: verArchivadas ? "#9B59B6" : "#fff",
               color: verArchivadas ? "#fff" : "#666", fontFamily: "inherit",
@@ -108,7 +108,7 @@ export default function SeccionCotizaciones({
         }}>
           <span style={{ fontWeight: 800, fontSize: 13, flex: 1, minWidth: 140 }}>
             {sel.size} seleccionada{sel.size === 1 ? "" : "s"}
-            {sel.size < 2 && <span style={{ fontWeight: 400, opacity: .8 }}> · elegí al menos 2</span>}
+            {sel.size < 2 && <span style={{ fontWeight: 400, opacity: .8 }}> · elija al menos 2</span>}
           </span>
           <button
             disabled={sel.size < 2}
@@ -121,7 +121,7 @@ export default function SeccionCotizaciones({
             disabled={sel.size < 2}
             onClick={async () => {
               const r = await compartirComparativo(seleccionadas);
-              if (r === "copiado") pushToast("Texto copiado — adjuntá las imágenes aparte", "success");
+              if (r === "copiado") pushToast("Texto copiado. Adjunte las imágenes aparte.", "success");
             }}
             style={barBtn("#25D366", sel.size < 2)}
           >
@@ -140,8 +140,8 @@ export default function SeccionCotizaciones({
         }}>
           <div style={{ fontSize: 36, marginBottom: 6 }}>🧮</div>
           <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 4 }}>Sin cotizaciones aún</div>
-          <div style={{ fontSize: 12, opacity: .85 }}>
-            Abrí el 💰 Estimador de precio, armá un estimado y guardalo como cotización para que aparezca acá.
+          <div style={{ fontSize: 13, opacity: .85 }}>
+            Abra el 💰 Estimador de precio, arme un estimado y guárdelo como cotización para que aparezca aquí.
           </div>
         </div>
       ) : (
@@ -225,18 +225,18 @@ function CardCotizacion({ c, seleccionado, onToggleSel, onConvertir, onEliminar,
         )}
         <div style={{ flex: 1 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 6, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 11, color: "#9B59B6", fontWeight: 700 }}>
+            <span style={{ fontSize: 12.5, color: "#9B59B6", fontWeight: 700 }}>
               COT-{String(c.id).padStart(4, "0")}
             </span>
             <strong style={{ fontSize: 14, color: "#2C1654" }}>{c.cliente || "(sin cliente)"}</strong>
             {telWA && (
               <a href={telWA} target="_blank" rel="noopener" title="WhatsApp"
-                style={{ fontSize: 11, color: "#25D366", textDecoration: "none", fontWeight: 700 }}>
+                style={{ fontSize: 12.5, color: "#25D366", textDecoration: "none", fontWeight: 700 }}>
                 💬 {c.telefono}
               </a>
             )}
           </div>
-          <div style={{ fontSize: 11, color: "#888", marginTop: 2 }}>
+          <div style={{ fontSize: 12.5, color: "#888", marginTop: 2 }}>
             📅 Creada {fmtFecha(c.fecha)}
             {" · "}
             {c.archivada
@@ -251,12 +251,12 @@ function CardCotizacion({ c, seleccionado, onToggleSel, onConvertir, onEliminar,
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
           <div style={{ fontSize: 18, fontWeight: 900, color: "#27AE60" }}>{fmt$(c.precio)}</div>
-          <div style={{ fontSize: 9, color: "#aaa", textTransform: "uppercase", letterSpacing: .5 }}>cotizado</div>
+          <div style={{ fontSize: 11, color: "#77727F", textTransform: "uppercase", letterSpacing: .5 }}>cotizado</div>
         </div>
       </div>
 
       {(c.tipoPrenda || c.tela) && (
-        <div style={{ fontSize: 12, fontWeight: 700, color: "#333", marginBottom: 5 }}>
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#333", marginBottom: 5 }}>
           {[c.tipoPrenda, c.tela, c.color].filter(Boolean).join(" · ")}
         </div>
       )}
@@ -287,7 +287,7 @@ function CardCotizacion({ c, seleccionado, onToggleSel, onConvertir, onEliminar,
           {paraArchivar && (
             <button onClick={onArchivar} className="btn-action" style={{
               width: "100%", padding: "8px", borderRadius: 8, border: "1.5px solid #E67E22",
-              background: "#fff", color: "#E67E22", fontWeight: 700, fontSize: 12,
+              background: "#fff", color: "#E67E22", fontWeight: 700, fontSize: 13,
               cursor: "pointer", fontFamily: "inherit", marginBottom: 6,
             }}>
               📦 Archivar — no se volvió pedido
@@ -300,7 +300,7 @@ function CardCotizacion({ c, seleccionado, onToggleSel, onConvertir, onEliminar,
       <div style={{ display: "flex", gap: 6, position: "relative" }}>
         <button className="btn-action" onClick={async () => {
           const r = await compartirCotizacion(c);
-          if (r === "copiado") pushToast("Texto copiado — adjuntá la imagen aparte", "success");
+          if (r === "copiado") pushToast("Texto copiado. Adjunte la imagen aparte.", "success");
         }} style={BTN("#25D366")} title="Compartir por WhatsApp">
           💬 WhatsApp
         </button>
@@ -366,7 +366,7 @@ const BTN = (color, ghost = false) => ({
   background: ghost ? "transparent" : color,
   color: ghost ? color : "#fff",
   fontWeight: 700,
-  fontSize: 11,
+  fontSize: 12.5,
   cursor: "pointer",
   fontFamily: "inherit",
 });
@@ -379,7 +379,7 @@ const barBtn = (bg, disabled = false) => ({
   background: bg === "ghost" ? "transparent" : bg,
   color: bg === "#C9A227" ? "#1c1c1c" : "#fff",
   fontWeight: 800,
-  fontSize: 12,
+  fontSize: 13,
   cursor: disabled ? "not-allowed" : "pointer",
   opacity: disabled ? 0.55 : 1,
   fontFamily: "inherit",

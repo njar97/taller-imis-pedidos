@@ -1,11 +1,12 @@
-// Modal de "pedido vencido — ¿fue entregado?".
-// Aparece cuando un pedido pasa la fecha de entrega sin estar archivado.
-// Tres acciones:
-//   - Sí, fue entregado → archivarlo con la fecha indicada
-//   - Todavía no → cambiar estatus a "Listo" para que salga del flujo de vencidos
-//   - Recordar después → cerrar sin cambios
+// Ventana «¿ya se entregó este pedido?».
+// Sale al tocar «✅ Ya se entregó» en un pedido con la fecha de entrega vencida.
+// Tres salidas (las mismas de siempre):
+//   - Sí, ya se entregó → queda Entregado con la fecha indicada
+//   - Todavía no        → pasa a «Listo» para que deje de salir como vencido
+//   - Recordar después  → se cierra sin cambiar nada
 
 import { hoy } from "./lib/dominio.js";
+import { fechaCorta } from "./lib/fechas.js";
 
 const FECHA_INPUT_ID = "fecha-entrega-real";
 
@@ -17,14 +18,14 @@ export default function ModalArchivar({
 }) {
   const confirmar = () => {
     const input = document.getElementById(FECHA_INPUT_ID);
-    onConfirmarArchivar(input ? input.value : hoy());
+    onConfirmarArchivar(input && input.value ? input.value : hoy());
   };
   return (
     <div
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(0,0,0,0.65)",
+        background: "rgba(20, 12, 40, .6)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -33,123 +34,65 @@ export default function ModalArchivar({
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="¿Ya se entregó este pedido?"
         style={{
-          background: "#fff",
-          borderRadius: 16,
-          padding: 28,
+          background: "var(--superficie)",
+          borderRadius: 20,
+          padding: "22px 20px 18px",
           maxWidth: 420,
           width: "100%",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.3)",
+          maxHeight: "92vh",
+          overflowY: "auto",
+          boxShadow: "var(--sombra-alta)",
         }}
       >
-        <div style={{ textAlign: "center", marginBottom: 16 }}>
-          <div style={{ fontSize: 40, marginBottom: 8 }}>📦</div>
-          <h3
-            style={{
-              margin: "0 0 6px",
-              color: "#2C1654",
-              fontSize: 17,
-            }}
-          >
-            Pedido vencido — ¿fue entregado?
+        <div style={{ textAlign: "center", marginBottom: 14 }}>
+          <div style={{ fontSize: 38, marginBottom: 6 }} aria-hidden="true">📦</div>
+          <h3 style={{ margin: "0 0 6px", color: "var(--marca)", fontSize: 19, fontWeight: 800 }}>
+            ¿Ya se entregó este pedido?
           </h3>
-          <p style={{ color: "#888", fontSize: 13, margin: "0 0 4px" }}>
-            El pedido de <strong>{pedido.cliente}</strong> ya venció su fecha de entrega.
-          </p>
-          <p style={{ color: "#888", fontSize: 12 }}>
-            Si fue entregado, se archivará automáticamente.
+          <p style={{ color: "var(--texto-2)", fontSize: 14.5, margin: 0, lineHeight: 1.4 }}>
+            La fecha de entrega ya pasó. Si ya se entregó, se guarda como «Entregado».
           </p>
         </div>
 
         <div
           style={{
-            background: "#f8f4ff",
-            borderRadius: 10,
-            padding: 12,
-            marginBottom: 16,
-            fontSize: 12,
+            background: "var(--superficie-2)",
+            border: "1px solid var(--borde)",
+            borderRadius: 13,
+            padding: "11px 13px",
+            marginBottom: 14,
           }}
         >
-          <div style={{ fontWeight: 700, color: "#2C1654" }}>
-            N°{String(pedido.id).padStart(4, "0")} — {pedido.cliente}
+          <div style={{ fontWeight: 800, color: "var(--marca)", fontSize: 15.5, overflowWrap: "anywhere" }}>
+            N.º {String(pedido.id).padStart(4, "0")} · {pedido.cliente}
           </div>
-          <div style={{ color: "#666", marginTop: 2 }}>{pedido.tipoPrenda}</div>
-          <div style={{ color: "#C0392B", fontWeight: 700, marginTop: 2 }}>
-            Fecha pactada: {pedido.fechaEntrega}
+          {pedido.tipoPrenda && (
+            <div style={{ color: "var(--texto-2)", fontSize: 14, marginTop: 2, overflowWrap: "anywhere" }}>{pedido.tipoPrenda}</div>
+          )}
+          <div style={{ color: "var(--peligro)", fontWeight: 700, fontSize: 14, marginTop: 3 }}>
+            Debía entregarse el {fechaCorta(pedido.fechaEntrega) || pedido.fechaEntrega}
           </div>
         </div>
 
-        <div style={{ marginBottom: 16 }}>
-          <label
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: "#888",
-              textTransform: "uppercase",
-              marginBottom: 4,
-              display: "block",
-            }}
-          >
-            ¿Cuándo fue entregado?
-          </label>
-          <input
-            type="date"
-            id={FECHA_INPUT_ID}
-            defaultValue={hoy()}
-            style={{
-              width: "100%",
-              padding: "9px 12px",
-              borderRadius: 8,
-              border: "1.5px solid #e0e0e0",
-              fontSize: 14,
-              outline: "none",
-            }}
-          />
-        </div>
+        <label className="ti-campo" htmlFor={FECHA_INPUT_ID} style={{ display: "block", marginBottom: 14 }}>
+          <span style={{ display: "block", fontSize: 13.5, fontWeight: 700, color: "var(--texto-2)", marginBottom: 5 }}>
+            ¿Qué día se entregó?
+          </span>
+          <input type="date" id={FECHA_INPUT_ID} defaultValue={hoy()} max={hoy()} className="ti-entrada" style={{ width: "100%" }} />
+        </label>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <button
-            onClick={confirmar}
-            style={{
-              padding: "11px",
-              borderRadius: 8,
-              border: "none",
-              background: "#28A745",
-              color: "#fff",
-              cursor: "pointer",
-              fontWeight: 800,
-              fontSize: 14,
-            }}
-          >
-            ✅ Sí, fue entregado — archivar
+          <button type="button" className="ti-btn verde bloque" onClick={confirmar}>
+            ✅ Sí, ya se entregó
           </button>
-          <button
-            onClick={onCambiarAListo}
-            style={{
-              padding: "11px",
-              borderRadius: 8,
-              border: "1.5px solid #E67E22",
-              background: "#fff",
-              color: "#E67E22",
-              cursor: "pointer",
-              fontWeight: 700,
-              fontSize: 13,
-            }}
-          >
-            🕐 Todavía no — cambiar a "Listo"
+          <button type="button" className="ti-btn suave bloque" onClick={onCambiarAListo}>
+            🕐 Todavía no: pasarlo a «Listo»
           </button>
-          <button
-            onClick={onCerrar}
-            style={{
-              padding: "9px",
-              borderRadius: 8,
-              border: "1.5px solid #e0e0e0",
-              background: "#fff",
-              color: "#aaa",
-              cursor: "pointer",
-              fontSize: 12,
-            }}
-          >
+          <button type="button" className="ti-btn fantasma bloque" onClick={onCerrar}>
             Recordar después
           </button>
         </div>

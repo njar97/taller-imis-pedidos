@@ -48,7 +48,7 @@ export default function PushSwitch({ compact = false }) {
     setTrabajando(true);
     try {
       if (estado === "denied") {
-        pushToast("Habilitalo desde Ajustes del navegador → Notificaciones", "info", 5000);
+        pushToast("Los avisos están bloqueados. Actívelos en Ajustes del navegador → Notificaciones.", "info", 5000);
       } else if (estado === "on") {
         const ok = await desactivarPush();
         if (ok) { setEstado("off"); pushToast("Notificaciones desactivadas", "success"); }
@@ -59,7 +59,7 @@ export default function PushSwitch({ compact = false }) {
           const p = estadoPermiso();
           if (p === "denied") {
             setEstado("denied");
-            pushToast("Permiso denegado. Cambialo desde Ajustes → Notificaciones", "error", 5000);
+            pushToast("El permiso quedó bloqueado. Cámbielo en Ajustes → Notificaciones.", "error", 5000);
           } else {
             pushToast("No se pudo activar", "error");
           }

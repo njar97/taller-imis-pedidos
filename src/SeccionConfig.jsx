@@ -24,7 +24,7 @@ const INP = {
 };
 
 const LBL = {
-  fontSize: 10, fontWeight: 700, color: "#888",
+  fontSize: 12, fontWeight: 700, color: "#888",
   marginBottom: 3, display: "block",
   textTransform: "uppercase", letterSpacing: 0.4,
 };
@@ -66,16 +66,16 @@ export default function SeccionConfig({ onConfigCambia, onVerComoOperario }) {
   };
 
   if (!config) {
-    return <div style={{ padding: 40, textAlign: "center", color: "#aaa" }}>⏳ Cargando configuración...</div>;
+    return <div style={{ padding: 40, textAlign: "center", color: "#77727F" }}>⏳ Cargando configuración...</div>;
   }
 
   return (
     <div style={{ height: "100%", overflowY: "auto", overflowX: "hidden", WebkitOverflowScrolling: "touch" }}>
     <div style={{ padding: "14px 16px 80px", maxWidth: 720, margin: "0 auto" }}>
-      <h1 style={{ margin: 0, fontSize: 18, color: "#2C1654", fontWeight: 800, fontFamily: "Georgia,serif" }}>
+      <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>
         ⚙️ Configuración del taller
       </h1>
-      <div style={{ fontSize: 11, color: "#888", marginTop: 4, marginBottom: 18 }}>
+      <div style={{ fontSize: 12.5, color: "#888", marginTop: 4, marginBottom: 18 }}>
         Datos que aparecen en cotizaciones y recibos. Solo admin.
       </div>
 
@@ -125,7 +125,7 @@ export default function SeccionConfig({ onConfigCambia, onVerComoOperario }) {
           onSubir={file => subir("firma", file)}
           onEliminar={() => eliminar("firma")}
           placeholder="Aún no subiste la firma"
-          ayuda="Subí una imagen PNG con fondo transparente (ideal) o JPG. Tamaño recomendado: 400×120 px."
+          ayuda="Suba una imagen PNG con fondo transparente (lo ideal) o JPG. Tamaño recomendado: 400×120 px."
         />
       </Seccion>
 
@@ -137,7 +137,7 @@ export default function SeccionConfig({ onConfigCambia, onVerComoOperario }) {
           onSubir={file => subir("sello", file)}
           onEliminar={() => eliminar("sello")}
           placeholder="Aún no subiste el sello"
-          ayuda="Subí PNG con fondo transparente. Tamaño recomendado: 200×200 px."
+          ayuda="Suba un PNG con fondo transparente. Tamaño recomendado: 200×200 px."
         />
       </Seccion>
 
@@ -150,7 +150,7 @@ export default function SeccionConfig({ onConfigCambia, onVerComoOperario }) {
       {/* Vista previa de operario */}
       {onVerComoOperario && (
         <Seccion titulo="👁️ Vista operario" color="#E67E22">
-          <p style={{ fontSize: 12, color: "#666", marginBottom: 12, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 13, color: "#666", marginBottom: 12, lineHeight: 1.5 }}>
             Simulá cómo ve la app un operario según su módulo. Un banner naranja aparecerá para que puedas salir.
           </p>
           <div style={{ display: "flex", gap: 8 }}>
@@ -178,8 +178,8 @@ export default function SeccionConfig({ onConfigCambia, onVerComoOperario }) {
 
 
 
-      <div style={{ marginTop: 14, padding: 10, background: "#EBF5FB", borderRadius: 8, border: "1px solid #BBDEFB", fontSize: 11, color: "#1A5276" }}>
-        💡 Después de subir, abrí cualquier cotización (ej. COT-0017) y tocá <strong>📄 Imprimir</strong>.
+      <div style={{ marginTop: 14, padding: 10, background: "#EBF5FB", borderRadius: 8, border: "1px solid #BBDEFB", fontSize: 12.5, color: "#1A5276" }}>
+        💡 Después de subir, abra cualquier cotización (ej. COT-0017) y toque <strong>📄 Imprimir</strong>.
         La firma aparece sobre la línea del Representante Legal y el sello al costado.
       </div>
     </div>
@@ -284,7 +284,7 @@ function TemaEditor() {
           <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654" }}>
             {dark ? "🌙 Modo nocturno" : "☀️ Modo claro"}
           </div>
-          <div style={{ fontSize: 11, color: "#888", marginTop: 3, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 12.5, color: "#888", marginTop: 3, lineHeight: 1.5 }}>
             Tema oscuro para descansar la vista. Se guarda en este dispositivo.
           </div>
         </div>
@@ -307,7 +307,7 @@ function TemaEditor() {
             boxShadow: "0 1px 3px rgba(0,0,0,.3)",
             transition: "left .2s ease",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 12,
+            fontSize: 13,
           }}>
             {dark ? "🌙" : "☀️"}
           </span>
@@ -320,7 +320,7 @@ function TemaEditor() {
 function Seccion({ titulo, color, children }) {
   return (
     <div style={{ marginBottom: 18, background: "#fff", border: "1px solid " + color + "22", borderRadius: 10, padding: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>
+      <div style={{ fontSize: 13, fontWeight: 800, color, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>
         {titulo}
       </div>
       {children}
@@ -396,7 +396,7 @@ function ImagenConfig({ imagen, subiendo, onSubir, onEliminar, placeholder, ayud
             <label style={{
               padding: "7px 12px", borderRadius: 6, border: "1.5px solid #9B59B6",
               background: "#fff", color: "#9B59B6", cursor: "pointer", fontWeight: 700,
-              fontSize: 12, fontFamily: "inherit", textAlign: "center",
+              fontSize: 13, fontFamily: "inherit", textAlign: "center",
             }}>
               🔄 Reemplazar
               <input type="file" accept="image/*" hidden
@@ -407,7 +407,7 @@ function ImagenConfig({ imagen, subiendo, onSubir, onEliminar, placeholder, ayud
               style={{
                 padding: "7px 12px", borderRadius: 6, border: "1.5px solid #fdd",
                 background: "#fff8f8", color: "#DC3545", cursor: "pointer",
-                fontSize: 12, fontWeight: 700, fontFamily: "inherit",
+                fontSize: 13, fontWeight: 700, fontFamily: "inherit",
               }}
             >
               🗑️ Eliminar
@@ -426,7 +426,7 @@ function ImagenConfig({ imagen, subiendo, onSubir, onEliminar, placeholder, ayud
             <input type="file" accept="image/*" hidden disabled={subiendo}
               onChange={e => onSubir(e.target.files[0])} />
           </label>
-          <div style={{ fontSize: 11, color: "#999", marginTop: 6, fontStyle: "italic" }}>
+          <div style={{ fontSize: 12.5, color: "#6F6A78", marginTop: 6, fontStyle: "italic" }}>
             {placeholder}. {ayuda}
           </div>
         </div>
@@ -443,7 +443,7 @@ const btnRot = {
   background: "#fff",
   color: "#E67E22",
   cursor: "pointer",
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   fontFamily: "inherit",
   whiteSpace: "nowrap",
@@ -488,7 +488,7 @@ function DatosFiscalesEditor({ actual, onGuardar }) {
   if (!editando) {
     return (
       <Seccion titulo="📋 Datos fiscales" color="#9B59B6">
-        <div style={{ fontSize: 12, color: "#666", lineHeight: 1.7 }}>
+        <div style={{ fontSize: 13, color: "#666", lineHeight: 1.7 }}>
           <div><strong>Razón social:</strong> {actual.razonSocial}</div>
           <div><strong>NIT:</strong> {actual.nit}</div>
           <div><strong>NRC:</strong> {actual.nrc}</div>
@@ -507,7 +507,7 @@ function DatosFiscalesEditor({ actual, onGuardar }) {
             marginTop: 12, padding: "8px 16px", borderRadius: 8,
             border: "1.5px solid #9B59B6", background: "#fff",
             color: "#9B59B6", cursor: "pointer", fontWeight: 700,
-            fontSize: 12, fontFamily: "inherit",
+            fontSize: 13, fontFamily: "inherit",
           }}
         >
           ✏️ Editar datos fiscales
@@ -530,7 +530,7 @@ function DatosFiscalesEditor({ actual, onGuardar }) {
         <Campo lbl="Email" val={d.email} onCh={v => setD({ ...d, email: v })} type="email" />
 
         <div style={{ marginTop: 6, paddingTop: 8, borderTop: "1px dashed #ddd" }}>
-          <div style={{ fontSize: 11, fontWeight: 800, color: "#9B59B6", marginBottom: 8, textTransform: "uppercase", letterSpacing: .5 }}>
+          <div style={{ fontSize: 12.5, fontWeight: 800, color: "#9B59B6", marginBottom: 8, textTransform: "uppercase", letterSpacing: .5 }}>
             👤 Representante Legal
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -589,7 +589,7 @@ function CapacidadEditor() {
 
   if (equipos === null) {
     return <Seccion titulo="🛠️ Capacidad instalada" color="#E67E22">
-      <div style={{ padding: 16, color: "#aaa" }}>⏳ Cargando...</div>
+      <div style={{ padding: 16, color: "#77727F" }}>⏳ Cargando...</div>
     </Seccion>;
   }
 
@@ -610,7 +610,7 @@ function CapacidadEditor() {
 
   return (
     <Seccion titulo="🛠️ Capacidad instalada" color="#E67E22">
-      <div style={{ fontSize: 11, color: "#888", marginBottom: 10 }}>
+      <div style={{ fontSize: 12.5, color: "#888", marginBottom: 10 }}>
         Equipo del taller para declaraciones formales en licitaciones de gobierno (COMPRASAL).
         Se puede incluir como anexo del PDF de cotización marcando un toggle al editar la cotización.
       </div>
@@ -644,11 +644,11 @@ function CapacidadEditor() {
 function SubBloque({ titulo, color, equipos, onEditar, onEliminar }) {
   return (
     <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: 11, fontWeight: 800, color, marginBottom: 6 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 800, color, marginBottom: 6 }}>
         {titulo}
       </div>
       {equipos.length === 0 ? (
-        <div style={{ fontSize: 11, color: "#aaa", fontStyle: "italic", padding: 8 }}>
+        <div style={{ fontSize: 12.5, color: "#77727F", fontStyle: "italic", padding: 8 }}>
           (Aún no agregaste equipo de este tipo)
         </div>
       ) : (
@@ -656,17 +656,17 @@ function SubBloque({ titulo, color, equipos, onEditar, onEliminar }) {
           {equipos.map(e => (
             <div key={e.id} style={{ background: "#fff", border: "1px solid #eee", borderRadius: 8, padding: "8px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#2C1654" }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654" }}>
                   {e.nombre} <span style={{ color: "#888", fontWeight: 400 }}>· {e.cantidad} u.</span>
                 </div>
-                {e.especificacion && <div style={{ fontSize: 10, color: "#666", marginTop: 2 }}>📐 {e.especificacion}</div>}
-                {e.proposito && <div style={{ fontSize: 10, color: "#888", marginTop: 2 }}>💡 {e.proposito}</div>}
+                {e.especificacion && <div style={{ fontSize: 12, color: "#666", marginTop: 2 }}>📐 {e.especificacion}</div>}
+                {e.proposito && <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>💡 {e.proposito}</div>}
               </div>
               <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-                <button onClick={() => onEditar(e)} style={{ padding: "4px 8px", border: "1px solid #ccc", background: "#fff", borderRadius: 5, cursor: "pointer", fontSize: 11, fontFamily: "inherit" }}>
+                <button onClick={() => onEditar(e)} style={{ padding: "4px 8px", border: "1px solid #ccc", background: "#fff", borderRadius: 5, cursor: "pointer", fontSize: 12.5, fontFamily: "inherit" }}>
                   ✏️
                 </button>
-                <button onClick={() => onEliminar(e)} style={{ padding: "4px 8px", border: "1px solid #fdd", background: "#fff8f8", borderRadius: 5, cursor: "pointer", fontSize: 11, color: "#DC3545", fontFamily: "inherit" }}>
+                <button onClick={() => onEliminar(e)} style={{ padding: "4px 8px", border: "1px solid #fdd", background: "#fff8f8", borderRadius: 5, cursor: "pointer", fontSize: 12.5, color: "#DC3545", fontFamily: "inherit" }}>
                   🗑️
                 </button>
               </div>
@@ -698,10 +698,10 @@ function EditorEquipo({ inicial, onClose, onGuardado }) {
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 16 }}>
       <div style={{ background: "#fff", borderRadius: 14, padding: 18, width: "100%", maxWidth: 460 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 15, color: "#E67E22", fontFamily: "Georgia,serif" }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#E67E22", fontWeight: 800 }}>
             🛠️ {inicial ? "Editar equipo" : "Agregar equipo"}
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}>✕</button>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}>✕</button>
         </div>
 
         <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
@@ -716,7 +716,7 @@ function EditorEquipo({ inicial, onClose, onGuardado }) {
                 border: "1.5px solid " + (sel ? "#E67E22" : "#e0e0e0"),
                 background: sel ? "#E67E22" : "#fff",
                 color: sel ? "#fff" : "#666",
-                fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+                fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
               }}>{t.label}</button>
             );
           })}
@@ -767,14 +767,14 @@ function UsuariosEditor() {
 
   if (usuarios === null) {
     return <Seccion titulo="👥 Usuarios autorizados" color="#2C1654">
-      <div style={{ padding: 16, color: "#aaa" }}>⏳ Cargando...</div>
+      <div style={{ padding: 16, color: "#77727F" }}>⏳ Cargando...</div>
     </Seccion>;
   }
 
   const desactivar = async (u) => {
     const ok = await pushConfirm({
       titulo: "Quitar acceso",
-      msg: `¿Quitar acceso a ${u.email}? No podrá entrar a la app hasta que lo reactivés.`,
+      msg: `¿Quitar acceso a ${u.email}? No podrá entrar a la app hasta que se le vuelva a dar acceso.`,
       okLabel: "Quitar acceso", danger: true,
     });
     if (!ok) return;
@@ -785,7 +785,7 @@ function UsuariosEditor() {
 
   return (
     <Seccion titulo="👥 Usuarios autorizados" color="#2C1654">
-      <div style={{ fontSize: 11, color: "#888", marginBottom: 10 }}>
+      <div style={{ fontSize: 12.5, color: "#888", marginBottom: 10 }}>
         Solo los emails listados acá pueden entrar a la app. Admin ve todo; operario solo los módulos que le permitís.
       </div>
 
@@ -801,33 +801,33 @@ function UsuariosEditor() {
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                 <span style={{
-                  fontSize: 9, fontWeight: 800, padding: "2px 6px", borderRadius: 4,
+                  fontSize: 11, fontWeight: 800, padding: "2px 6px", borderRadius: 4,
                   background: u.rol === "admin" ? "#9B59B6" : "#1A5F5A", color: "#fff",
                   textTransform: "uppercase", letterSpacing: 0.5,
                 }}>{u.rol}</span>
                 <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {u.nombre || u.email.split("@")[0]}
                 </div>
-                {!u.activo && <span style={{ fontSize: 9, color: "#888", fontStyle: "italic" }}>(inactivo)</span>}
+                {!u.activo && <span style={{ fontSize: 11, color: "#888", fontStyle: "italic" }}>(inactivo)</span>}
               </div>
-              <div style={{ fontSize: 11, color: "#666", marginTop: 2 }}>✉️ {u.email}</div>
+              <div style={{ fontSize: 12.5, color: "#666", marginTop: 2 }}>✉️ {u.email}</div>
               {u.rol === "operario" && u.modulos && u.modulos.length > 0 && (
-                <div style={{ fontSize: 10, color: "#888", marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>
                   Módulos: {u.modulos.join(" · ")}
                 </div>
               )}
               {u.ultimo_login && (
-                <div style={{ fontSize: 9, color: "#aaa", marginTop: 2 }}>
+                <div style={{ fontSize: 11, color: "#77727F", marginTop: 2 }}>
                   Último ingreso: {new Date(u.ultimo_login).toLocaleString("es-SV", { dateStyle: "short", timeStyle: "short" })}
                 </div>
               )}
             </div>
             <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-              <button onClick={() => setEditando(u)} style={{ padding: "5px 8px", border: "1px solid #ccc", background: "#fff", borderRadius: 5, cursor: "pointer", fontSize: 11, fontFamily: "inherit" }}>
+              <button onClick={() => setEditando(u)} style={{ padding: "5px 8px", border: "1px solid #ccc", background: "#fff", borderRadius: 5, cursor: "pointer", fontSize: 12.5, fontFamily: "inherit" }}>
                 ✏️
               </button>
               {u.activo && (
-                <button onClick={() => desactivar(u)} style={{ padding: "5px 8px", border: "1px solid #fdd", background: "#fff8f8", borderRadius: 5, cursor: "pointer", fontSize: 11, color: "#DC3545", fontFamily: "inherit" }}>
+                <button onClick={() => desactivar(u)} style={{ padding: "5px 8px", border: "1px solid #fdd", background: "#fff8f8", borderRadius: 5, cursor: "pointer", fontSize: 12.5, color: "#DC3545", fontFamily: "inherit" }}>
                   🚫
                 </button>
               )}
@@ -843,7 +843,7 @@ function UsuariosEditor() {
             flex: 1, padding: "10px", borderRadius: 8,
             border: "2px dashed #2C1654", background: "#f8f4ff",
             color: "#2C1654", cursor: "pointer", fontWeight: 800,
-            fontSize: 12, fontFamily: "inherit",
+            fontSize: 13, fontFamily: "inherit",
           }}
         >
           + Agregar manual
@@ -854,7 +854,7 @@ function UsuariosEditor() {
             flex: 1, padding: "10px", borderRadius: 8,
             border: "2px solid #27AE60", background: "#27AE60",
             color: "#fff", cursor: "pointer", fontWeight: 800,
-            fontSize: 12, fontFamily: "inherit",
+            fontSize: 13, fontFamily: "inherit",
           }}
         >
           ✉️ Invitar por link
@@ -904,7 +904,7 @@ function InvitacionesBloque({ invitaciones, onRevocar }) {
 
   return (
     <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px dashed #ddd" }}>
-      <div style={{ fontSize: 11, fontWeight: 800, color: "#888", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>
+      <div style={{ fontSize: 12.5, fontWeight: 800, color: "#888", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>
         ✉️ Invitaciones
       </div>
       {[...activas, ...otras].map(inv => {
@@ -921,28 +921,28 @@ function InvitacionesBloque({ invitaciones, onRevocar }) {
           }}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", gap: 6, alignItems: "center", marginBottom: 3 }}>
-                <span style={{ fontSize: 9, fontWeight: 800, color, textTransform: "uppercase" }}>
+                <span style={{ fontSize: 11, fontWeight: 800, color, textTransform: "uppercase" }}>
                   {labelEstado}
                 </span>
                 <span style={{
-                  fontSize: 9, fontWeight: 700, padding: "1px 5px", borderRadius: 3,
+                  fontSize: 11, fontWeight: 700, padding: "1px 5px", borderRadius: 3,
                   background: inv.rol === "admin" ? "#9B59B6" : "#1A5F5A", color: "#fff",
                   textTransform: "uppercase", letterSpacing: 0.4,
                 }}>{inv.rol}</span>
                 {inv.nombre_sugerido && (
-                  <span style={{ fontSize: 11, color: "#666", fontWeight: 600 }}>{inv.nombre_sugerido}</span>
+                  <span style={{ fontSize: 12.5, color: "#666", fontWeight: 600 }}>{inv.nombre_sugerido}</span>
                 )}
               </div>
               {inv.modulos && inv.modulos.length > 0 && (
-                <div style={{ fontSize: 10, color: "#888" }}>📦 {inv.modulos.join(" · ")}</div>
+                <div style={{ fontSize: 12, color: "#888" }}>📦 {inv.modulos.join(" · ")}</div>
               )}
               {estado === "usada" && (
-                <div style={{ fontSize: 10, color: "#666", marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: "#666", marginTop: 2 }}>
                   ✉️ {inv.usado_por_email} — {new Date(inv.usado_en).toLocaleDateString("es-SV", { day: "2-digit", month: "short" })}
                 </div>
               )}
               {estado === "activa" && (
-                <div style={{ fontSize: 10, color: "#666", marginTop: 2 }}>
+                <div style={{ fontSize: 12, color: "#666", marginTop: 2 }}>
                   Vence {new Date(inv.vence_en).toLocaleDateString("es-SV", { day: "2-digit", month: "short" })}
                 </div>
               )}
@@ -977,7 +977,7 @@ function InvitacionesBloque({ invitaciones, onRevocar }) {
 
 const btnMini = {
   padding: "4px 7px", border: "1px solid #ccc", background: "#fff",
-  borderRadius: 5, cursor: "pointer", fontSize: 11, fontFamily: "inherit",
+  borderRadius: 5, cursor: "pointer", fontSize: 12.5, fontFamily: "inherit",
 };
 
 function copiarTexto(texto, msgOk) {
@@ -1004,7 +1004,7 @@ function copiarTexto(texto, msgOk) {
 function compartirWhatsApp(link, inv) {
   const saludo = inv.nombre_sugerido ? `Hola ${inv.nombre_sugerido}!` : "Hola!";
   const rolTxt = inv.rol === "admin" ? "Administrador" : "Operario";
-  const msg = `${saludo} Te estoy invitando a usar Taller IMIS — Sistema de pedidos.\n\nTu rol: ${rolTxt}\n\nAbrí este link para entrar con tu email:\n${link}\n\nLink valido por 7 dias.`;
+  const msg = `${saludo} Le invito a usar Taller IMIS — Sistema de pedidos.\n\nSu rol: ${rolTxt}\n\nAbra este enlace para entrar con su correo:\n${link}\n\nEl enlace sirve por 7 días.`;
   const url = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   if (navigator.share) {
     navigator.share({ title: "Invitación Taller IMIS", text: msg, url: link }).catch(() => {
@@ -1030,7 +1030,7 @@ function ModalInvitar({ onClose, onGenerado }) {
 
   const generar = async () => {
     if (rol === "operario" && modulos.length === 0) {
-      pushToast("Asigná al menos un módulo", "error");
+      pushToast("Asigne al menos un módulo", "error");
       return;
     }
     setGenerando(true);
@@ -1048,17 +1048,17 @@ function ModalInvitar({ onClose, onGenerado }) {
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 16 }}>
       <div style={{ background: "#fff", borderRadius: 14, padding: 18, width: "100%", maxWidth: 460 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 15, color: "#27AE60", fontFamily: "Georgia,serif" }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#27AE60", fontWeight: 800 }}>
             ✉️ {resultado ? "Link de invitación listo" : "Nueva invitación"}
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}>✕</button>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}>✕</button>
         </div>
 
         {resultado ? (
           <div>
             <div style={{ background: "#f0fff5", border: "1.5px solid #c8efd0", borderRadius: 8, padding: 12, marginBottom: 12 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#27AE60", marginBottom: 4 }}>LINK GENERADO</div>
-              <div style={{ fontSize: 11, color: "#333", wordBreak: "break-all", fontFamily: "monospace", lineHeight: 1.4 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#27AE60", marginBottom: 4 }}>LINK GENERADO</div>
+              <div style={{ fontSize: 12.5, color: "#333", wordBreak: "break-all", fontFamily: "monospace", lineHeight: 1.4 }}>
                 {resultado.link}
               </div>
             </div>
@@ -1076,7 +1076,7 @@ function ModalInvitar({ onClose, onGenerado }) {
                 📱 Compartir por WhatsApp
               </button>
             </div>
-            <div style={{ marginTop: 12, fontSize: 11, color: "#888", textAlign: "center", lineHeight: 1.5 }}>
+            <div style={{ marginTop: 12, fontSize: 12.5, color: "#888", textAlign: "center", lineHeight: 1.5 }}>
               Vence en 7 días · un solo uso. La persona entra con su email.
             </div>
             <button
@@ -1103,7 +1103,7 @@ function ModalInvitar({ onClose, onGenerado }) {
                       flex: 1, padding: "10px", borderRadius: 8,
                       border: "1.5px solid " + (sel ? "#27AE60" : "#e0e0e0"),
                       background: sel ? "#27AE60" : "#fff",
-                      color: sel ? "#fff" : "#666", fontWeight: 700, fontSize: 12,
+                      color: sel ? "#fff" : "#666", fontWeight: 700, fontSize: 13,
                       cursor: "pointer", fontFamily: "inherit",
                     }}>{r.label}</button>
                   );
@@ -1123,7 +1123,7 @@ function ModalInvitar({ onClose, onGenerado }) {
                         border: "1.5px solid " + (sel ? m.color : "#e0e0e0"),
                         background: sel ? m.color : "#fff",
                         color: sel ? "#fff" : "#666",
-                        fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+                        fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
                       }}>{m.label}</button>
                     );
                   })}
@@ -1164,7 +1164,7 @@ function EditorUsuario({ inicial, onClose, onGuardado }) {
       return;
     }
     if (u.rol === "operario" && (!u.modulos || u.modulos.length === 0)) {
-      pushToast("Asigná al menos un módulo al operario", "error");
+      pushToast("Asigne al menos un módulo al operario", "error");
       return;
     }
     const res = await guardarUsuario({ ...u, email: e });
@@ -1180,10 +1180,10 @@ function EditorUsuario({ inicial, onClose, onGuardado }) {
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 16 }}>
       <div style={{ background: "#fff", borderRadius: 14, padding: 18, width: "100%", maxWidth: 460 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 15, color: "#2C1654", fontFamily: "Georgia,serif" }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#2C1654", fontWeight: 800 }}>
             👤 {inicial ? "Editar usuario" : "Agregar usuario"}
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}>✕</button>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}>✕</button>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -1204,11 +1204,11 @@ function EditorUsuario({ inicial, onClose, onGuardado }) {
                     border: "1.5px solid " + (sel ? "#2C1654" : "#e0e0e0"),
                     background: sel ? "#2C1654" : "#fff",
                     color: sel ? "#fff" : "#666",
-                    fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+                    fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
                     textAlign: "left", lineHeight: 1.3,
                   }}>
                     <div>{r.label}</div>
-                    <div style={{ fontSize: 9, fontWeight: 500, marginTop: 2, opacity: 0.8 }}>{r.desc}</div>
+                    <div style={{ fontSize: 11, fontWeight: 500, marginTop: 2, opacity: 0.8 }}>{r.desc}</div>
                   </button>
                 );
               })}
@@ -1227,7 +1227,7 @@ function EditorUsuario({ inicial, onClose, onGuardado }) {
                       border: "1.5px solid " + (sel ? m.color : "#e0e0e0"),
                       background: sel ? m.color : "#fff",
                       color: sel ? "#fff" : "#666",
-                      fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+                      fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
                     }}>{m.label}</button>
                   );
                 })}
@@ -1236,7 +1236,7 @@ function EditorUsuario({ inicial, onClose, onGuardado }) {
           )}
 
           {inicial && (
-            <label style={{ display: "flex", alignItems: "center", gap: 8, padding: 8, background: "#f8f8f8", borderRadius: 8, cursor: "pointer", fontSize: 12 }}>
+            <label style={{ display: "flex", alignItems: "center", gap: 8, padding: 8, background: "#f8f8f8", borderRadius: 8, cursor: "pointer", fontSize: 13 }}>
               <input type="checkbox" checked={u.activo !== false} onChange={e => setU({ ...u, activo: e.target.checked })} style={{ width: 16, height: 16, cursor: "pointer" }} />
               <span>Acceso activo</span>
             </label>

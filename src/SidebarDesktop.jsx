@@ -1,8 +1,12 @@
 // Columna de la izquierda (computadora). En teléfono se oculta por CSS (.ti-lado).
 // Tres bloques:
-//   1) Header con nombre del taller + badge de rol + estado de sync.
-//   2) Lista de navegación (recibe NAV ya filtrado por rol).
-//   3) Panel inferior con métricas + refrescar + cerrar sesión.
+//   1) Cabecera con el nombre del taller y si ya se guardó todo.
+//   2) Lista que baja con la rueda: las secciones (recibe NAV ya filtrado por
+//      rol) y, debajo, las herramientas, quién entró y «Cerrar sesión».
+//   3) Pie fijo y corto: cuántos trabajos hay, cuánto falta cobrar y
+//      «Actualizar datos».
+// Antes el pie llevaba todos los botones y ocupaba media pantalla: en una
+// computadora de pantalla baja solo se veían 7 de las 12 secciones.
 //
 // Las métricas (activos, porCobrar, alertaCF, matAgotados) las calcula App
 // y se pasan como props.
@@ -123,27 +127,12 @@ export default function SidebarDesktop({
             />
           );
         })}
-      </div>
 
-      <div className="ti-lado-pie">
-        <div className="ti-mas-titulo" style={{ margin: "0 2px 6px" }}>Todo el taller</div>
-        <div className="ti-lado-kpis">
-          <div className="ti-kpi" style={{ cursor: "default" }}>
-            <div className="n">{activos}</div>
-            <div className="t">Activos</div>
-          </div>
-          {esAdmin && (
-            <div className="ti-kpi ok" style={{ cursor: "default" }}>
-              <div className="n" style={{ fontSize: 16 }}>{dinero(porCobrar)}</div>
-              <div className="t">Por cobrar</div>
-            </div>
-          )}
-        </div>
-        {esAdmin && alertaCF > 0 && (
-          <div className="ti-aviso alerta" style={{ padding: "8px 10px", fontSize: 13 }}>
-            <span className="ico" aria-hidden="true">⚠️</span>
-            <div>{alertaCF} pedido{alertaCF === 1 ? "" : "s"} con crédito fiscal sin datos del cliente</div>
-          </div>
+        <div className="ti-mas-titulo" style={{ margin: "16px 4px 8px" }}>Herramientas</div>
+        {onAbrirEstimador && !modoProduccion && (
+          <button type="button" className="ti-lado-btn" onClick={onAbrirEstimador}>
+            <span aria-hidden="true">💰</span>Estimador de precio
+          </button>
         )}
         {esAdmin && (
           <button
@@ -155,19 +144,10 @@ export default function SidebarDesktop({
             {modoProduccion ? "Volver a vista de administración" : "Ver como el taller"}
           </button>
         )}
-        {onAbrirEstimador && !modoProduccion && (
-          <button type="button" className="ti-lado-btn" onClick={onAbrirEstimador}>
-            <span aria-hidden="true">💰</span>Estimador de precio
-          </button>
-        )}
         <PushSwitch />
-        <button type="button" className="ti-lado-btn" onClick={refrescar} disabled={refrescando}>
-          <span aria-hidden="true">{refrescando ? "⏳" : "🔄"}</span>
-          {refrescando ? "Actualizando…" : "Actualizar datos"}
-        </button>
         <BotonHuella sesionEmail={sesionEmail} />
         {sesionEmail && (
-          <div style={{ margin: "8px 2px 6px", fontSize: 12.5, color: "var(--texto-3)", lineHeight: 1.35 }}>
+          <div style={{ margin: "10px 4px 6px", fontSize: 12.5, color: "var(--texto-3)", lineHeight: 1.35 }}>
             {sesionUser?.nombre && (
               <div style={{ color: "var(--texto)", fontWeight: 700, fontSize: 13.5 }}>{sesionUser.nombre}</div>
             )}
@@ -188,6 +168,32 @@ export default function SidebarDesktop({
           }}
         >
           <span aria-hidden="true">🚪</span>Cerrar sesión
+        </button>
+      </div>
+
+      <div className="ti-lado-pie">
+        <div className="ti-mas-titulo" style={{ margin: "0 2px 6px" }}>Todo el taller</div>
+        <div className="ti-lado-kpis">
+          <div className="ti-kpi" style={{ cursor: "default" }}>
+            <div className="n">{activos}</div>
+            <div className="t">Activos</div>
+          </div>
+          {esAdmin && (
+            <div className="ti-kpi ok" style={{ cursor: "default" }}>
+              <div className="n">{dinero(porCobrar)}</div>
+              <div className="t">Por cobrar</div>
+            </div>
+          )}
+        </div>
+        {esAdmin && alertaCF > 0 && (
+          <div className="ti-aviso alerta" style={{ padding: "8px 10px", fontSize: 13 }}>
+            <span className="ico" aria-hidden="true">⚠️</span>
+            <div>{alertaCF} pedido{alertaCF === 1 ? "" : "s"} con crédito fiscal sin datos del cliente</div>
+          </div>
+        )}
+        <button type="button" className="ti-lado-btn" style={{ marginBottom: 0 }} onClick={refrescar} disabled={refrescando}>
+          <span aria-hidden="true">{refrescando ? "⏳" : "🔄"}</span>
+          {refrescando ? "Actualizando…" : "Actualizar datos"}
         </button>
       </div>
     </aside>

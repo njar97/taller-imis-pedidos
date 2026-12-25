@@ -35,12 +35,12 @@ export default function DesgloseEstimador({ desglose }) {
       borderRadius: 10, padding: "10px 14px",
     }}>
       <summary style={{
-        cursor: "pointer", fontSize: 11, fontWeight: 800,
+        cursor: "pointer", fontSize: 12.5, fontWeight: 800,
         color: "#E67E22", textTransform: "uppercase", letterSpacing: .5,
       }}>
         🔍 Desglose del estimador (cómo se calculó el precio)
       </summary>
-      <div style={{ marginTop: 10, fontSize: 11, color: "#555" }}>
+      <div style={{ marginTop: 10, fontSize: 12.5, color: "#555" }}>
         <div style={{ marginBottom: 6 }}>
           <strong>Modo:</strong> {desglose.modo} · <strong>Margen aplicado:</strong> {desglose.margen}%
         </div>
@@ -57,7 +57,7 @@ export default function DesgloseEstimador({ desglose }) {
                     {i + 1}. {it.tipoPrenda || "(sin tipo)"} × {it.qty}
                     {it.descripcion && <span style={{ fontWeight: 400, color: "#888", marginLeft: 6 }}>— {it.descripcion}</span>}
                   </div>
-                  <div style={{ fontSize: 10, color: "#666", lineHeight: 1.6 }}>
+                  <div style={{ fontSize: 12, color: "#666", lineHeight: 1.6 }}>
                     {numb(it.telaCostoYd) > 0 && (
                       <div>🧵 Tela <strong>{it.telaNombre || "—"}</strong>: ${numb(it.telaCostoYd)}/yd × {it.yardasPorPrenda} yd × {it.qty} = <strong>{fmt(c.tela)}</strong></div>
                     )}
@@ -73,7 +73,7 @@ export default function DesgloseEstimador({ desglose }) {
                     <div style={{
                       marginTop: 6, paddingTop: 6,
                       borderTop: "1px dashed #fde0b8",
-                      display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 11,
+                      display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12.5,
                     }}>
                       <div style={{ color: "#E67E22" }}>Costo unit: <strong>{fmt(c.total / qty)}</strong></div>
                       <div style={{ color: "#E67E22", textAlign: "right" }}>Costo total: <strong>{fmt(c.total)}</strong></div>
@@ -88,7 +88,7 @@ export default function DesgloseEstimador({ desglose }) {
         )}
 
         {(desglose.modo === "bordado" || desglose.modo === "cuello") && desglose.datos && (
-          <pre style={{ background: "#fff", padding: 8, borderRadius: 6, fontSize: 10, overflow: "auto", color: "#444" }}>
+          <pre style={{ background: "#fff", padding: 8, borderRadius: 6, fontSize: 12, overflow: "auto", color: "#444" }}>
 {JSON.stringify(desglose.datos, null, 2)}
           </pre>
         )}

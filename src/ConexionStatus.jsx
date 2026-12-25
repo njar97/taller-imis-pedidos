@@ -62,7 +62,7 @@ function OfflineBanner() {
         background: "#856404",
         color: "#FFF8E1",
         padding: "6px 14px",
-        fontSize: 12,
+        fontSize: 13,
         fontWeight: 700,
         textAlign: "center",
         boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
@@ -102,7 +102,7 @@ function UpdatePrompt({ onUpdate, onDismiss }) {
         <div style={{ fontWeight: 800, marginBottom: 2 }}>
           🚀 Nueva versión disponible
         </div>
-        <div style={{ fontSize: 11, opacity: 0.85 }}>
+        <div style={{ fontSize: 12.5, opacity: 0.85 }}>
           Recargá para aplicar los cambios
         </div>
       </div>
@@ -115,7 +115,7 @@ function UpdatePrompt({ onUpdate, onDismiss }) {
           padding: "6px 10px",
           borderRadius: 8,
           cursor: "pointer",
-          fontSize: 12,
+          fontSize: 13,
           fontWeight: 600,
           flexShrink: 0,
         }}

@@ -59,13 +59,13 @@ export default function ModalErrorFotos({ errores, onCerrar }) {
           {errores.map((e, i) => (
             <div
               key={i}
-              style={{ fontSize: 12, color: "#856404", marginBottom: 2 }}
+              style={{ fontSize: 13, color: "#856404", marginBottom: 2 }}
             >
               <strong>{e.nombre}</strong>: {e.err}
             </div>
           ))}
         </div>
-        <p style={{ color: "#888", fontSize: 12, marginBottom: 16 }}>
+        <p style={{ color: "#888", fontSize: 13, marginBottom: 16 }}>
           Para subirlas, edita el pedido y vuelve a guardar.
         </p>
         <button

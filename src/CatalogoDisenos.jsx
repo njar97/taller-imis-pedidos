@@ -181,7 +181,7 @@ export default function CatalogoDisenos({ onPick, onClose, esAdmin }) {
                   border: act ? "1.5px solid #1A5F5A" : "1.5px solid #e0e0e0",
                   background: act ? "#1A5F5A" : "#fff",
                   color: act ? "#fff" : "#777",
-                  fontWeight: act ? 700 : 500, fontSize: 11, fontFamily: "inherit",
+                  fontWeight: act ? 700 : 500, fontSize: 12.5, fontFamily: "inherit",
                 }}
               >
                 {c} <span style={{ opacity: 0.7 }}>{cnt}</span>
@@ -196,7 +196,7 @@ export default function CatalogoDisenos({ onPick, onClose, esAdmin }) {
                 border: verBorradores ? "1.5px solid #B8860B" : "1.5px dashed #ccc",
                 background: verBorradores ? "#B8860B" : "#fff",
                 color: verBorradores ? "#fff" : "#999",
-                fontWeight: verBorradores ? 700 : 500, fontSize: 11, fontFamily: "inherit",
+                fontWeight: verBorradores ? 700 : 500, fontSize: 12.5, fontFamily: "inherit",
               }}
             >
               📝 Borradores <span style={{ opacity: 0.7 }}>{nBorradores}</span>
@@ -210,7 +210,7 @@ export default function CatalogoDisenos({ onPick, onClose, esAdmin }) {
                 border: verDuplicados ? "1.5px solid #C0392B" : "1.5px dashed #C0392B88",
                 background: verDuplicados ? "#C0392B" : "#fff",
                 color: verDuplicados ? "#fff" : "#C0392B",
-                fontWeight: 700, fontSize: 11, fontFamily: "inherit",
+                fontWeight: 700, fontSize: 12.5, fontFamily: "inherit",
               }}
             >
               ⚖️ Duplicados <span style={{ opacity: 0.7 }}>{gruposDup.length}</span>
@@ -235,9 +235,9 @@ export default function CatalogoDisenos({ onPick, onClose, esAdmin }) {
             ))}
           </div>
         ) : lista.length === 0 ? (
-          <div style={{ textAlign: "center", padding: 50, color: "#ccc" }}>
+          <div style={{ textAlign: "center", padding: 50, color: "#8C8794" }}>
             <div style={{ fontSize: 40, marginBottom: 8 }}>🧵</div>
-            <div style={{ fontSize: 14, color: "#aaa" }}>
+            <div style={{ fontSize: 14, color: "#77727F" }}>
               {disenos.length === 0 ? "El catálogo está vacío" : "Sin resultados para esa búsqueda"}
             </div>
           </div>
@@ -274,9 +274,9 @@ export default function CatalogoDisenos({ onPick, onClose, esAdmin }) {
           <div style={{ background: "#fff", borderRadius: 12, padding: "12px 18px", marginTop: 12, maxWidth: 420, textAlign: "center" }}>
             <div style={{ fontWeight: 800, color: "#1A5F5A", fontSize: 14 }}>
               {limpiarNombreDiseno(zoom.nombre)}
-              {zoom.esBorrador && <span style={{ marginLeft: 6, fontSize: 9, fontWeight: 800, color: "#B8860B", background: "#FFF8E1", borderRadius: 5, padding: "2px 6px", verticalAlign: "middle" }}>BORRADOR</span>}
+              {zoom.esBorrador && <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 800, color: "#B8860B", background: "#FFF8E1", borderRadius: 5, padding: "2px 6px", verticalAlign: "middle" }}>BORRADOR</span>}
             </div>
-            <div style={{ fontSize: 12, color: "#666", marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: "#666", marginTop: 4 }}>
               {zoom.puntadas ? zoom.puntadas.toLocaleString() + " puntadas" : "Sin datos de puntadas"}
               {zoom.anchoMm ? ` · ${zoom.anchoMm}×${zoom.altoMm} mm` : ""}
               {zoom.colores ? ` · ${zoom.colores} color(es)` : ""}
@@ -288,7 +288,7 @@ export default function CatalogoDisenos({ onPick, onClose, esAdmin }) {
               {esPicker && (
                 <button
                   onClick={() => { onPick(zoom); setZoom(null); }}
-                  style={{ padding: "6px 14px", borderRadius: 7, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}
+                  style={{ padding: "6px 14px", borderRadius: 7, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit" }}
                 >
                   Usar este →
                 </button>
@@ -300,20 +300,20 @@ export default function CatalogoDisenos({ onPick, onClose, esAdmin }) {
                 {zoom.previewUrl && (
                   <button
                     onClick={() => actualizarDiseno(zoom, { rotacion: ((zoom.rotacion || 0) + 90) % 360 })}
-                    style={{ padding: "6px 12px", borderRadius: 7, border: "1.5px solid #e0e0e0", background: "#fff", color: "#555", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}
+                    style={{ padding: "6px 12px", borderRadius: 7, border: "1.5px solid #e0e0e0", background: "#fff", color: "#555", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit" }}
                   >
                     ↻ Girar 90°
                   </button>
                 )}
                 <button
                   onClick={() => actualizarDiseno(zoom, { esBorrador: !zoom.esBorrador })}
-                  style={{ padding: "6px 12px", borderRadius: 7, border: "1.5px solid " + (zoom.esBorrador ? "#28A745" : "#B8860B66"), background: zoom.esBorrador ? "#F1FFF4" : "#FFF8E1", color: zoom.esBorrador ? "#155724" : "#B8860B", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}
+                  style={{ padding: "6px 12px", borderRadius: 7, border: "1.5px solid " + (zoom.esBorrador ? "#28A745" : "#B8860B66"), background: zoom.esBorrador ? "#F1FFF4" : "#FFF8E1", color: zoom.esBorrador ? "#155724" : "#B8860B", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit" }}
                 >
                   {zoom.esBorrador ? "✓ Marcar oficial" : "📝 Marcar borrador"}
                 </button>
                 <button
                   onClick={() => quitarDiseno(zoom)}
-                  style={{ padding: "6px 12px", borderRadius: 7, border: "1.5px solid #fdd", background: "#fff", color: "#E63946", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}
+                  style={{ padding: "6px 12px", borderRadius: 7, border: "1.5px solid #fdd", background: "#fff", color: "#E63946", cursor: "pointer", fontWeight: 700, fontSize: 13, fontFamily: "inherit" }}
                 >
                   🗑 Quitar
                 </button>
@@ -344,36 +344,36 @@ function CardDiseno({ d, esPicker, onPick, onZoom }) {
         style={{ height: 120, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-in", borderBottom: "1px solid #f2f2f2", position: "relative" }}
       >
         {d.esBorrador && (
-          <span style={{ position: "absolute", top: 5, left: 5, fontSize: 8, fontWeight: 800, color: "#B8860B", background: "#FFF8E1", border: "1px solid #B8860B44", borderRadius: 5, padding: "2px 5px", zIndex: 1 }}>
+          <span style={{ position: "absolute", top: 5, left: 5, fontSize: 11, fontWeight: 800, color: "#B8860B", background: "#FFF8E1", border: "1px solid #B8860B44", borderRadius: 5, padding: "2px 5px", zIndex: 1 }}>
             BORRADOR
           </span>
         )}
         {d.previewUrl ? (
           <img src={d.previewUrl} alt={d.nombre} loading="lazy" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", transform: d.rotacion ? `rotate(${d.rotacion}deg)` : "none" }} />
         ) : (
-          <div style={{ textAlign: "center", color: "#ccc" }}>
+          <div style={{ textAlign: "center", color: "#8C8794" }}>
             <div style={{ fontSize: 30 }}>🧵</div>
-            <div style={{ fontSize: 9, fontWeight: 700 }}>{d.formato} sin vista previa</div>
+            <div style={{ fontSize: 11, fontWeight: 700 }}>{d.formato} sin vista previa</div>
           </div>
         )}
       </div>
       <div style={{ padding: "8px 10px", flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: "#333", lineHeight: 1.25 }}>
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: "#333", lineHeight: 1.25 }}>
           {limpiarNombreDiseno(d.nombre)}
         </div>
-        <div style={{ fontSize: 10, color: "#999" }}>
+        <div style={{ fontSize: 12, color: "#6F6A78" }}>
           {d.puntadas ? d.puntadas.toLocaleString() + " pt" : "—"}
           {d.anchoMm ? ` · ${d.anchoMm}×${d.altoMm}mm` : ""}
         </div>
         <div style={{ display: "flex", gap: 4, marginTop: "auto", flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: 9, fontWeight: 700, color: "#1A5F5A", background: "#F0FFF8", borderRadius: 5, padding: "2px 6px" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "#1A5F5A", background: "#F0FFF8", borderRadius: 5, padding: "2px 6px" }}>
             {d.categoria}
           </span>
-          {d.archivoEmbUrl && <span style={{ fontSize: 9, color: "#888" }}>.emb ✓</span>}
+          {d.archivoEmbUrl && <span style={{ fontSize: 11, color: "#888" }}>.emb ✓</span>}
           {esPicker && (
             <button
               onClick={() => onPick(d)}
-              style={{ marginLeft: "auto", padding: "4px 9px", borderRadius: 6, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 10, fontFamily: "inherit" }}
+              style={{ marginLeft: "auto", padding: "4px 9px", borderRadius: 6, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}
             >
               Usar →
             </button>
@@ -390,10 +390,10 @@ function CardDiseno({ d, esPicker, onPick, onZoom }) {
 function VistaDuplicados({ grupos, onElegir, onDescartar, onZoom }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ fontSize: 11.5, color: "#856404", background: "#FFF8E1", border: "1px solid #B8860B33", borderRadius: 10, padding: "8px 12px", lineHeight: 1.45 }}>
+      <div style={{ fontSize: 12.5, color: "#856404", background: "#FFF8E1", border: "1px solid #B8860B33", borderRadius: 10, padding: "8px 12px", lineHeight: 1.45 }}>
         Estos diseños <b>se ven iguales y miden lo mismo</b> — casi seguro es el mismo diseño
-        digitalizado o subido más de una vez. <b>Compará las vistas previas</b> (tocá para ampliar)
-        y quedate con el mejor: los archivos y datos del resto (.emb, .dgt, puntadas) que le falten
+        digitalizado o subido más de una vez. <b>Compare las vistas previas</b> (toque para ampliar)
+        y quédese con el mejor: los archivos y datos del resto (.emb, .dgt, puntadas) que le falten
         al elegido <b>se le pasan automáticamente</b> antes de mandar los otros a la papelera.
         El mismo logo en tamaños distintos no se marca — esos se guardan a propósito.
       </div>
@@ -407,7 +407,7 @@ function VistaDuplicados({ grupos, onElegir, onDescartar, onZoom }) {
           <div style={{ textAlign: "right", marginTop: 6 }}>
             <button
               onClick={() => onDescartar(grupo)}
-              style={{ padding: "5px 12px", borderRadius: 7, border: "1.5px solid #e0e0e0", background: "#fff", color: "#777", cursor: "pointer", fontWeight: 700, fontSize: 11, fontFamily: "inherit" }}
+              style={{ padding: "5px 12px", borderRadius: 7, border: "1.5px solid #e0e0e0", background: "#fff", color: "#777", cursor: "pointer", fontWeight: 700, fontSize: 12.5, fontFamily: "inherit" }}
             >
               ↔️ No son duplicados
             </button>
@@ -431,29 +431,29 @@ function CardCandidato({ d, onElegir, onZoom }) {
         style={{ height: 140, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-in", borderBottom: "1px solid #f2f2f2", position: "relative" }}
       >
         {d.esBorrador && (
-          <span style={{ position: "absolute", top: 5, left: 5, fontSize: 8, fontWeight: 800, color: "#B8860B", background: "#FFF8E1", border: "1px solid #B8860B44", borderRadius: 5, padding: "2px 5px", zIndex: 1 }}>
+          <span style={{ position: "absolute", top: 5, left: 5, fontSize: 11, fontWeight: 800, color: "#B8860B", background: "#FFF8E1", border: "1px solid #B8860B44", borderRadius: 5, padding: "2px 5px", zIndex: 1 }}>
             BORRADOR
           </span>
         )}
         {d.previewUrl ? (
           <img src={d.previewUrl} alt={d.nombre} loading="lazy" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", transform: d.rotacion ? `rotate(${d.rotacion}deg)` : "none" }} />
         ) : (
-          <div style={{ textAlign: "center", color: "#ccc" }}>
+          <div style={{ textAlign: "center", color: "#8C8794" }}>
             <div style={{ fontSize: 30 }}>🧵</div>
-            <div style={{ fontSize: 9, fontWeight: 700 }}>sin vista previa</div>
+            <div style={{ fontSize: 11, fontWeight: 700 }}>sin vista previa</div>
           </div>
         )}
       </div>
       <div style={{ padding: "7px 9px", display: "flex", flexDirection: "column", gap: 3, flex: 1 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "#333", lineHeight: 1.2 }}>{limpiarNombreDiseno(d.nombre)}</div>
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: "#333", lineHeight: 1.2 }}>{limpiarNombreDiseno(d.nombre)}</div>
         {/* nombre crudo: acá sí sirve — distingue "_v2", "RECOVERED", "COPY-OF" */}
-        <div style={{ fontSize: 8.5, color: "#bbb", wordBreak: "break-all", lineHeight: 1.2 }}>{d.nombre}</div>
-        <div style={{ fontSize: 10, color: "#777" }}>
+        <div style={{ fontSize: 11, color: "#827D8A", wordBreak: "break-all", lineHeight: 1.2 }}>{d.nombre}</div>
+        <div style={{ fontSize: 12, color: "#777" }}>
           {d.puntadas ? d.puntadas.toLocaleString() + " pt" : "—"}
           {d.anchoMm ? ` · ${d.anchoMm}×${d.altoMm}mm` : ""}
           {d.colores ? ` · ${d.colores} col` : ""}
         </div>
-        <div style={{ fontSize: 9.5, display: "flex", gap: 6 }}>
+        <div style={{ fontSize: 11.5, display: "flex", gap: 6 }}>
           {archivos.map(([ext, tiene]) => (
             <span key={ext} style={{ color: tiene ? "#1A5F5A" : "#ccc", fontWeight: tiene ? 700 : 400 }}>
               {ext} {tiene ? "✓" : "—"}
@@ -462,7 +462,7 @@ function CardCandidato({ d, onElegir, onZoom }) {
         </div>
         <button
           onClick={onElegir}
-          style={{ marginTop: "auto", padding: "6px 8px", borderRadius: 7, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 11, fontFamily: "inherit" }}
+          style={{ marginTop: "auto", padding: "6px 8px", borderRadius: 7, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12.5, fontFamily: "inherit" }}
         >
           ✓ Quedarme con este
         </button>
@@ -478,7 +478,7 @@ function BotonDescarga({ url, label }) {
       download
       target="_blank"
       rel="noreferrer"
-      style={{ fontSize: 11, color: "#1A5F5A", background: "#F0FFF8", border: "1.5px solid #1A5F5A44", padding: "5px 10px", borderRadius: 7, textDecoration: "none", fontWeight: 700 }}
+      style={{ fontSize: 12.5, color: "#1A5F5A", background: "#F0FFF8", border: "1.5px solid #1A5F5A44", padding: "5px 10px", borderRadius: 7, textDecoration: "none", fontWeight: 700 }}
     >
       {label}
     </a>

@@ -38,7 +38,7 @@ const INP = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#888",
   marginBottom: 3,
@@ -74,7 +74,7 @@ function BarraStock({ total, usado }) {
       <div style={{ background: "#f0f0f0", borderRadius: 10, height: 7, overflow: "hidden" }}>
         <div style={{ width: pct + "%", background: c, height: "100%", borderRadius: 10, transition: "width .3s" }} />
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 2, fontSize: 10, color: "#888" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 2, fontSize: 12, color: "#888" }}>
         <span style={{ color: c, fontWeight: 700 }}>Usado: {usado.toFixed(2)}</span>
         <span>
           Disp:{" "}
@@ -129,7 +129,7 @@ function ModalSeleccion({ items, onConfirmar, onCancelar }) {
       <div style={{ background: "#fff", borderRadius: 16, width: "100%", maxWidth: 760, maxHeight: "92vh", display: "flex", flexDirection: "column", boxShadow: "0 24px 60px rgba(0,0,0,0.3)" }}>
         <div style={{ padding: "18px 20px 12px", borderBottom: "1px solid #eee" }}>
           <div style={{ fontSize: 17, fontWeight: 800, color: "#2C1654" }}>📂 Importar ítems del DTE</div>
-          <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>Selecciona y clasifica cada ítem</div>
+          <div style={{ fontSize: 13, color: "#888", marginTop: 2 }}>Elija y clasifique cada ítem</div>
           <input
             value={busq}
             onChange={e => setBusq(e.target.value)}
@@ -159,7 +159,7 @@ function ModalSeleccion({ items, onConfirmar, onCancelar }) {
                     ref={el => { if (el) el.indeterminate = algSel && !allSel; }}
                   />
                   <span style={{ fontWeight: 700, color: "#2C1654", fontSize: 13, flex: 1 }}>{g.proveedor}</span>
-                  <span style={{ fontSize: 11, color: "#aaa" }}>
+                  <span style={{ fontSize: 12.5, color: "#77727F" }}>
                     {g.fecha} · {its.filter(it => sel[it.id].checked).length}/{its.length}
                   </span>
                 </div>
@@ -176,8 +176,8 @@ function ModalSeleccion({ items, onConfirmar, onCancelar }) {
                         style={{ width: 15, height: 15, accentColor: "#9B59B6", flexShrink: 0 }}
                       />
                       <span style={{ flex: 1, fontSize: 13, fontWeight: 600, color: "#333" }}>{it.descripcion}</span>
-                      <span style={{ fontSize: 11, color: "#888", whiteSpace: "nowrap" }}>{it.cantidad} {it.unidad}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: "#2C1654", minWidth: 55, textAlign: "right" }}>{fmt$(it.total)}</span>
+                      <span style={{ fontSize: 12.5, color: "#888", whiteSpace: "nowrap" }}>{it.cantidad} {it.unidad}</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: "#2C1654", minWidth: 55, textAlign: "right" }}>{fmt$(it.total)}</span>
                     </div>
                     {sel[it.id].checked && (
                       <div style={{ display: "flex", gap: 6, marginTop: 8, marginLeft: 24, flexWrap: "wrap" }}>
@@ -193,7 +193,7 @@ function ModalSeleccion({ items, onConfirmar, onCancelar }) {
                               background: sel[it.id].cat === cat.id ? cat.color + "22" : "#fff",
                               color: sel[it.id].cat === cat.id ? cat.color : "#bbb",
                               cursor: "pointer",
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: 700,
                             }}
                           >
@@ -245,7 +245,7 @@ function ModalAsignar({ material, disponible, pedidos, onGuardar, onCancelar }) 
         <div style={{ fontSize: 16, fontWeight: 800, color: "#2C1654", marginBottom: 12 }}>Asignar material a pedido</div>
         <div style={{ background: "#f8f4ff", borderRadius: 8, padding: "10px 12px", marginBottom: 12 }}>
           <div style={{ fontWeight: 700 }}>{material.descripcion}</div>
-          <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>
+          <div style={{ fontSize: 13, color: "#888", marginTop: 2 }}>
             {fmt$(material.precio_unitario)}/{material.unidad || "u"} · Disponible:{" "}
             <strong style={{ color: "#28A745" }}>{disponible.toFixed(2)}</strong>
           </div>
@@ -273,7 +273,7 @@ function ModalAsignar({ material, disponible, pedidos, onGuardar, onCancelar }) 
             style={{ ...INP, borderColor: cantN > disponible ? "#DC3545" : "#e0e0e0" }}
           />
           {cantN > 0 && cantN <= disponible && (
-            <div style={{ fontSize: 11, color: "#555", marginTop: 3 }}>
+            <div style={{ fontSize: 12.5, color: "#555", marginTop: 3 }}>
               Costo: <strong>{fmt$(cantN * material.precio_unitario)}</strong>
             </div>
           )}
@@ -502,7 +502,7 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
         <div style={{ flex: 1 }}>
           <h2 style={{ margin: 0, fontSize: 17, color: "#2C1654", fontWeight: 800 }}>📦 Inventario</h2>
-          <div style={{ fontSize: 11, color: "#aaa" }}>{inventario.length} ítem(s)</div>
+          <div style={{ fontSize: 12.5, color: "#77727F" }}>{inventario.length} ítem(s)</div>
         </div>
         {inventario.length > 0 && (
           <input
@@ -546,8 +546,8 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
             <div style={{ fontSize: 14, fontWeight: 800, color: "#856404" }}>
               {pendientes.length} {pendientes.length === 1 ? "ítem nuevo" : "ítems nuevos"} desde Facturas DTE
             </div>
-            <div style={{ fontSize: 11, color: "#856404", marginTop: 2 }}>
-              Tu sistema DTE registró facturas nuevas. Revisalas y agregalas al inventario.
+            <div style={{ fontSize: 12.5, color: "#856404", marginTop: 2 }}>
+              El sistema de facturas registró compras nuevas. Revíselas y agréguelas al inventario.
             </div>
           </div>
           <button
@@ -568,7 +568,7 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
         <div style={{ background: "#fff", borderRadius: 14, padding: 48, textAlign: "center", border: "2px dashed #e0e0e0" }}>
           <div style={{ fontSize: 44, marginBottom: 10 }}>📦</div>
           <div style={{ fontSize: 16, fontWeight: 700, color: "#2C1654", marginBottom: 6 }}>Inventario vacío</div>
-          <div style={{ fontSize: 13, color: "#aaa", marginBottom: 18 }}>
+          <div style={{ fontSize: 13, color: "#77727F", marginBottom: 18 }}>
             Abre tu archivo <strong>facturas_dte.db</strong>
           </div>
           <button onClick={() => fileRef.current.click()} style={BTN("#2C1654")}>
@@ -588,7 +588,7 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
                   background: catFiltro === "todos" ? "#2C1654" : "#fff",
                   color: catFiltro === "todos" ? "#fff" : "#888",
                   cursor: "pointer",
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: 700,
                 }}
               >
@@ -608,7 +608,7 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
                       background: act ? cat.color + "22" : "#fff",
                       color: act ? cat.color : "#888",
                       cursor: "pointer",
-                      fontSize: 12,
+                      fontSize: 13,
                       fontWeight: 700,
                     }}
                   >
@@ -637,46 +637,46 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
                         {m.foto_url ? (
                           <img src={m.foto_url} alt="" style={{ width: 64, height: 64, objectFit: "cover", borderRadius: 8, border: "1px solid #eee", flexShrink: 0 }} />
                         ) : (
-                          <div style={{ width: 64, height: 64, background: "#f0f0f0", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: "#bbb", flexShrink: 0 }}>
+                          <div style={{ width: 64, height: 64, background: "#f0f0f0", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, color: "#827D8A", flexShrink: 0 }}>
                             {cat.icon}
                           </div>
                         )}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3, flexWrap: "wrap" }}>
                             {agot && (
-                              <span style={{ fontSize: 10, background: "#F8D7DA", color: "#721C24", padding: "1px 6px", borderRadius: 10, fontWeight: 700 }}>AGOTADO</span>
+                              <span style={{ fontSize: 12, background: "#F8D7DA", color: "#721C24", padding: "1px 6px", borderRadius: 10, fontWeight: 700 }}>AGOTADO</span>
                             )}
-                            <span style={{ fontSize: 10, background: cat.color + "22", color: cat.color, padding: "1px 8px", borderRadius: 10, fontWeight: 700 }}>
+                            <span style={{ fontSize: 12, background: cat.color + "22", color: cat.color, padding: "1px 8px", borderRadius: 10, fontWeight: 700 }}>
                               {cat.icon} {m.categoria.charAt(0).toUpperCase() + m.categoria.slice(1)}
                             </span>
                             {m.estado && m.estado !== "funcionando" && ESTADO_INFO[m.estado] && (
-                              <span style={{ fontSize: 10, background: ESTADO_INFO[m.estado].color + "22", color: ESTADO_INFO[m.estado].color, padding: "1px 8px", borderRadius: 10, fontWeight: 700 }}>
+                              <span style={{ fontSize: 12, background: ESTADO_INFO[m.estado].color + "22", color: ESTADO_INFO[m.estado].color, padding: "1px 8px", borderRadius: 10, fontWeight: 700 }}>
                                 {ESTADO_INFO[m.estado].icon} {ESTADO_INFO[m.estado].label}
                               </span>
                             )}
                             {m.fuente === "manual" && (
-                              <span style={{ fontSize: 9, color: "#888", fontStyle: "italic" }}>· manual</span>
+                              <span style={{ fontSize: 11, color: "#888", fontStyle: "italic" }}>· manual</span>
                             )}
                           </div>
                           <div style={{ fontSize: 14, fontWeight: 700, color: "#2C1654" }}>{m.descripcion}</div>
-                          <div style={{ fontSize: 11, color: "#888" }}>
+                          <div style={{ fontSize: 12.5, color: "#888" }}>
                             {m.proveedor}
                             {esAdmin && m.precio_unitario > 0 ? ` · ${fmt$(m.precio_unitario)}/${m.unidad || "u"}` : ""}
                           </div>
                           {m.especificacion && (
-                            <div style={{ fontSize: 11, color: "#666", marginTop: 4, fontStyle: "italic" }}>
+                            <div style={{ fontSize: 12.5, color: "#666", marginTop: 4, fontStyle: "italic" }}>
                               📐 {m.especificacion}
                             </div>
                           )}
                           {m.notas_mantenimiento && (
-                            <div style={{ fontSize: 11, color: "#856404", marginTop: 2, background: "#FFF8E1", padding: "3px 6px", borderRadius: 4, display: "inline-block" }}>
+                            <div style={{ fontSize: 12.5, color: "#856404", marginTop: 2, background: "#FFF8E1", padding: "3px 6px", borderRadius: 4, display: "inline-block" }}>
                               🔧 {m.notas_mantenimiento}
                             </div>
                           )}
                           {esMat ? (
                             <BarraStock total={m.cantidad} usado={usado} />
                           ) : (
-                            <div style={{ fontSize: 11, color: "#888", marginTop: 4 }}>
+                            <div style={{ fontSize: 12.5, color: "#888", marginTop: 4 }}>
                               Cantidad: <strong>{m.cantidad} {m.unidad}</strong>
                             </div>
                           )}
@@ -684,20 +684,20 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
                         <div style={{ display: "flex", gap: 5, flexShrink: 0, flexDirection: "column", alignItems: "flex-end" }}>
                           <button
                             onClick={() => setEditando(m)}
-                            style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 12 }}
+                            style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 13 }}
                             title="Editar ítem"
                           >
                             ✏️
                           </button>
                           {esMat && !agot && (
-                            <button onClick={() => setMAsig(m)} style={{ ...BTN("#9B59B6"), padding: "6px 12px", fontSize: 12 }}>
+                            <button onClick={() => setMAsig(m)} style={{ ...BTN("#9B59B6"), padding: "6px 12px", fontSize: 13 }}>
                               + Asignar
                             </button>
                           )}
                           {misAsig.length > 0 && (
                             <button
                               onClick={() => setVerDet(mostrar ? null : m.id)}
-                              style={{ padding: "5px 10px", borderRadius: 8, border: "1.5px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 12, color: "#666" }}
+                              style={{ padding: "5px 10px", borderRadius: 8, border: "1.5px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 13, color: "#666" }}
                             >
                               {mostrar ? "▲" : "▼"} {misAsig.length}
                             </button>
@@ -715,18 +715,18 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
                               style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 14px", borderBottom: "1px solid #f0f0f0", flexWrap: "wrap" }}
                             >
                               <div style={{ flex: 1 }}>
-                                <span style={{ fontSize: 12, fontWeight: 700, color: "#2C1654" }}>
+                                <span style={{ fontSize: 13, fontWeight: 700, color: "#2C1654" }}>
                                   #{a.pedidoId}{ped ? ` — ${ped.cliente}` : ""}
                                 </span>
-                                {a.nota && <span style={{ fontSize: 11, color: "#888", marginLeft: 6 }}>· {a.nota}</span>}
+                                {a.nota && <span style={{ fontSize: 12.5, color: "#888", marginLeft: 6 }}>· {a.nota}</span>}
                               </div>
-                              <span style={{ fontSize: 12, color: "#555", fontWeight: 600 }}>{a.cantidad} {m.unidad}</span>
+                              <span style={{ fontSize: 13, color: "#555", fontWeight: 600 }}>{a.cantidad} {m.unidad}</span>
                               {esAdmin && (
-                                <span style={{ fontSize: 12, color: "#E63946", fontWeight: 700 }}>−{fmt$(a.costo)}</span>
+                                <span style={{ fontSize: 13, color: "#E63946", fontWeight: 700 }}>−{fmt$(a.costo)}</span>
                               )}
                               <button
                                 onClick={() => elimAsig(a.id)}
-                                style={{ padding: "3px 7px", borderRadius: 6, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 12, color: "#DC3545" }}
+                                style={{ padding: "3px 7px", borderRadius: 6, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 13, color: "#DC3545" }}
                               >
                                 ✕
                               </button>
@@ -743,11 +743,11 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
 
           {esAdmin && (
             <div style={{ background: "#fff", borderRadius: 12, padding: 16, alignSelf: "start" }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", marginBottom: 10 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", marginBottom: 10 }}>
                 💰 Costo por pedido
               </div>
               {costoPorPedido.length === 0 ? (
-                <div style={{ color: "#aaa", fontSize: 12, textAlign: "center", padding: "14px 0" }}>Sin asignaciones</div>
+                <div style={{ color: "#77727F", fontSize: 13, textAlign: "center", padding: "14px 0" }}>Sin asignaciones</div>
               ) : (
                 costoPorPedido.map(p => {
                   const v = parseFloat(p.precio || 0);
@@ -760,22 +760,22 @@ export default function SeccionInventario({ pedidos, inventario, setInventario, 
                     <div key={p.id} style={{ marginBottom: 10, background: "#f8f4ff", borderRadius: 8, padding: 10 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
                         <span style={{ fontWeight: 700, color: "#2C1654", fontSize: 13 }}>#{p.id} {p.cliente}</span>
-                        <span style={{ fontSize: 10, color: "#aaa" }}>{p.nA} mat.</span>
+                        <span style={{ fontSize: 12, color: "#77727F" }}>{p.nA} mat.</span>
                       </div>
-                      <div style={{ fontSize: 11, color: "#888", marginBottom: 6 }}>{p.tipoPrenda}</div>
+                      <div style={{ fontSize: 12.5, color: "#888", marginBottom: 6 }}>{p.tipoPrenda}</div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5, marginBottom: mc ? 5 : 0 }}>
                         <div style={{ background: "#fff", borderRadius: 6, padding: "5px 8px", textAlign: "center" }}>
                           <div style={{ fontSize: 13, fontWeight: 800, color: "#E63946" }}>{fmt$(p.costo)}</div>
-                          <div style={{ fontSize: 9, color: "#aaa", textTransform: "uppercase", fontWeight: 700 }}>Materiales</div>
+                          <div style={{ fontSize: 11, color: "#77727F", textTransform: "uppercase", fontWeight: 700 }}>Materiales</div>
                         </div>
                         <div style={{ background: "#fff", borderRadius: 6, padding: "5px 8px", textAlign: "center" }}>
                           <div style={{ fontSize: 13, fontWeight: 800, color: "#2C1654" }}>{fmt$(v)}</div>
-                          <div style={{ fontSize: 9, color: "#aaa", textTransform: "uppercase", fontWeight: 700 }}>Venta</div>
+                          <div style={{ fontSize: 11, color: "#77727F", textTransform: "uppercase", fontWeight: 700 }}>Venta</div>
                         </div>
                       </div>
                       {mc && (
                         <div style={{ background: mc.bg, borderRadius: 6, padding: "4px 8px", textAlign: "center" }}>
-                          <span style={{ fontSize: 11, fontWeight: 800, color: mc.fg }}>
+                          <span style={{ fontSize: 12.5, fontWeight: 800, color: mc.fg }}>
                             {mc.ic} Margen: {mg.toFixed(1)}%
                           </span>
                         </div>
@@ -874,10 +874,10 @@ function EditorItem({ inicial, onClose, onGuardar, onEliminar }) {
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 12 }}>
       <div style={{ background: "#fff", borderRadius: 14, padding: 18, width: "100%", maxWidth: 500, maxHeight: "92vh", overflow: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 16, color: "#2C1654", fontFamily: "Georgia,serif" }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#2C1654", fontWeight: 800 }}>
             📦 {esEditar ? "Editar ítem" : "Agregar ítem manual"}
           </h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}>✕</button>
+          <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}>✕</button>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -893,7 +893,7 @@ function EditorItem({ inicial, onClose, onGuardar, onEliminar }) {
                     border: "1.5px solid " + (sel ? c.color : "#e0e0e0"),
                     background: sel ? c.color : "#fff",
                     color: sel ? "#fff" : "#666",
-                    fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+                    fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
                   }}>{c.icon} {c.label}</button>
                 );
               })}
@@ -907,12 +907,12 @@ function EditorItem({ inicial, onClose, onGuardar, onEliminar }) {
               {it.foto_url ? (
                 <img src={it.foto_url} alt="" style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 8, border: "1.5px solid #ddd" }} />
               ) : (
-                <div style={{ width: 90, height: 90, borderRadius: 8, background: "#f5f5f5", border: "2px dashed #ccc", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, color: "#bbb" }}>📷</div>
+                <div style={{ width: 90, height: 90, borderRadius: 8, background: "#f5f5f5", border: "2px dashed #ccc", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 28, color: "#827D8A" }}>📷</div>
               )}
               <div style={{ display: "flex", flexDirection: "column", gap: 5, flex: 1 }}>
                 <label style={{
                   padding: "7px 12px", borderRadius: 7, background: "#2C1654", color: "#fff",
-                  fontWeight: 700, fontSize: 11, cursor: subiendo ? "wait" : "pointer",
+                  fontWeight: 700, fontSize: 12.5, cursor: subiendo ? "wait" : "pointer",
                   textAlign: "center", opacity: subiendo ? 0.6 : 1,
                 }}>
                   {subiendo ? "⏳ Subiendo..." : (it.foto_url ? "🔄 Cambiar foto" : "📤 Subir foto")}
@@ -922,7 +922,7 @@ function EditorItem({ inicial, onClose, onGuardar, onEliminar }) {
                 {it.foto_url && (
                   <button onClick={() => setIt({ ...it, foto_url: "" })} style={{
                     padding: "5px 10px", borderRadius: 7, background: "#fff", color: "#DC3545",
-                    border: "1px solid #fdd", fontWeight: 600, fontSize: 10, cursor: "pointer", fontFamily: "inherit",
+                    border: "1px solid #fdd", fontWeight: 600, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
                   }}>🗑️ Quitar foto</button>
                 )}
               </div>
@@ -999,7 +999,7 @@ function EditorItem({ inicial, onClose, onGuardar, onEliminar }) {
                     border: "1.5px solid " + (sel ? info.color : "#e0e0e0"),
                     background: sel ? info.color + "22" : "#fff",
                     color: sel ? info.color : "#888",
-                    fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit",
+                    fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit",
                   }}>{info.icon} {info.label}</button>
                 );
               })}
@@ -1021,7 +1021,7 @@ function EditorItem({ inicial, onClose, onGuardar, onEliminar }) {
         <div style={{ display: "flex", gap: 8, justifyContent: "space-between", marginTop: 16 }}>
           <div>
             {esEditar && onEliminar && (
-              <button onClick={onEliminar} style={{ padding: "9px 14px", borderRadius: 8, border: "1.5px solid #fdd", background: "#fff8f8", color: "#DC3545", cursor: "pointer", fontWeight: 700, fontFamily: "inherit", fontSize: 12 }}>
+              <button onClick={onEliminar} style={{ padding: "9px 14px", borderRadius: 8, border: "1.5px solid #fdd", background: "#fff8f8", color: "#DC3545", cursor: "pointer", fontWeight: 700, fontFamily: "inherit", fontSize: 13 }}>
                 🗑️ Eliminar
               </button>
             )}

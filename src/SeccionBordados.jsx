@@ -41,7 +41,7 @@ const INPS = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#666",
   marginBottom: 3,
@@ -51,7 +51,7 @@ const LBL = {
 };
 
 const SEC = (c = "#1A5F5A") => ({
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 800,
   color: c,
   textTransform: "uppercase",
@@ -297,7 +297,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
 
   const handleGuardar = () => {
     if (!f.cliente) { pushToast("Falta el nombre del cliente", "error"); return; }
-    if (!f.soporte) { pushToast("Seleccioná el soporte (camisa, gorra, etc)", "error"); return; }
+    if (!f.soporte) { pushToast("Elija el soporte (camisa, gorra, etc.)", "error"); return; }
     if (!f.diseño)  { pushToast("Falta el nombre del diseño", "error"); return; }
     onSave(f);
   };
@@ -320,10 +320,10 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 150, padding: 0 }}>
       <div style={{ background: "#fff", borderRadius: "16px 16px 0 0", padding: 16, width: "100%", maxWidth: 600, maxHeight: "92vh", overflowY: "auto", boxShadow: "0 -8px 40px rgba(0,0,0,0.25)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 15, color: "#1A5F5A", fontFamily: "Georgia,serif", fontWeight: 800 }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#1A5F5A", fontWeight: 800 }}>
             {initial ? "✏️ Editar bordado" : "🪡 Nuevo bordado"}
           </h2>
-          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#aaa" }}>✕</button>
+          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 20, cursor: "pointer", color: "#77727F" }}>✕</button>
         </div>
 
         {/* ── Cliente ── */}
@@ -347,8 +347,8 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                 <div key={i} onClick={() => elegirSugerencia(sg)} style={{ padding: "9px 12px", cursor: "pointer", borderBottom: "1px solid #f5f5f5", fontSize: 13 }}>
                   <div style={{ fontWeight: 700, color: "#1A5F5A" }}>{sg.nombre}</div>
                   <div style={{ display: "flex", gap: 10, marginTop: 2 }}>
-                    {sg.telefono && <span style={{ fontSize: 11, color: "#aaa" }}>📱 {sg.telefono}</span>}
-                    {sg.nit && <span style={{ fontSize: 11, color: "#27AE60", fontWeight: 700 }}>📋 CF</span>}
+                    {sg.telefono && <span style={{ fontSize: 12.5, color: "#77727F" }}>📱 {sg.telefono}</span>}
+                    {sg.nit && <span style={{ fontSize: 12.5, color: "#27AE60", fontWeight: 700 }}>📋 CF</span>}
                   </div>
                 </div>
               ))}
@@ -392,7 +392,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
             borderRadius: 10, padding: 12, marginBottom: 8,
           }}>
             {String(f.tipoDocumento).includes("pendiente") && (
-              <div style={{ fontSize: 11, color: "#856404", fontWeight: 700, marginBottom: 8 }}>
+              <div style={{ fontSize: 12.5, color: "#856404", fontWeight: 700, marginBottom: 8 }}>
                 ⚠️ Pendiente recibir datos fiscales del cliente
               </div>
             )}
@@ -467,7 +467,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
             />
             <button
               onClick={() => setShowCatalogo(true)}
-              style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid #1A5F5A44", background: "#F0FFF8", color: "#1A5F5A", cursor: "pointer", fontWeight: 700, fontSize: 12, whiteSpace: "nowrap", fontFamily: "inherit", flexShrink: 0 }}
+              style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid #1A5F5A44", background: "#F0FFF8", color: "#1A5F5A", cursor: "pointer", fontWeight: 700, fontSize: 13, whiteSpace: "nowrap", fontFamily: "inherit", flexShrink: 0 }}
             >
               📚 Catálogo
             </button>
@@ -480,10 +480,10 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                   style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", background: "#f0fff8", border: "1.5px solid #1A5F5A44", borderRadius: 8 }}
                 >
                   <div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#1A5F5A" }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#1A5F5A" }}>
                       BORD-{String(b.id).padStart(3, "0")} · {b.cliente}
                     </div>
-                    <div style={{ fontSize: 11, color: "#555" }}>
+                    <div style={{ fontSize: 12.5, color: "#555" }}>
                       {b.diseño || "—"}
                       {b.linkDrive ? " · ✅ .emb" : ""}
                       {b.linkDstUrl ? " · ✅ .dst" : ""}
@@ -491,7 +491,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                   </div>
                   <button
                     onClick={() => usarDisenoExistente(b)}
-                    style={{ padding: "6px 12px", borderRadius: 7, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 11 }}
+                    style={{ padding: "6px 12px", borderRadius: 7, border: "none", background: "#1A5F5A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12.5 }}
                   >
                     Usar este →
                   </button>
@@ -511,13 +511,13 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                 <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: "#F1FFF4", border: "1.5px solid #28A745", borderRadius: 8 }}>
                   <span style={{ fontSize: 18 }}>✅</span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, color: "#155724", fontSize: 12 }}>Archivo en Google Drive</div>
+                    <div style={{ fontWeight: 700, color: "#155724", fontSize: 13 }}>Archivo en Google Drive</div>
                     {esAdmin && (
                       <a
                         href={f.linkEmbFolderId ? "https://drive.google.com/drive/folders/" + f.linkEmbFolderId : driveViewUrl(f.linkEmbDriveId || extractDriveId(f.linkDrive))}
                         target="_blank"
                         rel="noreferrer"
-                        style={{ fontSize: 11, color: "#1A5F5A" }}
+                        style={{ fontSize: 12.5, color: "#1A5F5A" }}
                       >
                         📁 Abrir en Drive →
                       </a>
@@ -528,7 +528,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                         download
                         target="_blank"
                         rel="noreferrer"
-                        style={{ fontSize: 11, color: "#fff", background: "#1A5F5A", padding: "4px 10px", borderRadius: 6, textDecoration: "none", fontWeight: 700 }}
+                        style={{ fontSize: 12.5, color: "#fff", background: "#1A5F5A", padding: "4px 10px", borderRadius: 6, textDecoration: "none", fontWeight: 700 }}
                       >
                         ⬇️ .emb
                       </a>
@@ -540,7 +540,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                       set("linkEmbDriveUrl", "");
                       set("linkEmbDriveId", "");
                     }}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#aaa", fontSize: 16 }}
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "#77727F", fontSize: 16 }}
                   >✕</button>
                 </div>
               ) : (
@@ -553,7 +553,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                 </button>
               )}
               {(f.cliente || f.diseño) && !f.linkDrive && (
-                <div style={{ marginTop: 5, padding: "5px 10px", background: "#EFF4FF", borderRadius: 7, fontSize: 11, color: "#3A3A8A" }}>
+                <div style={{ marginTop: 5, padding: "5px 10px", background: "#EFF4FF", borderRadius: 7, fontSize: 12.5, color: "#3A3A8A" }}>
                   📁 Nombre sugerido: <code style={{ fontFamily: "monospace" }}>{nfSugerido()}</code>
                 </div>
               )}
@@ -567,12 +567,12 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                 <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: "#F1FFF4", border: "1.5px solid #28A745", borderRadius: 8 }}>
                   <span>✅</span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 700, color: "#155724", fontSize: 12 }}>.dst en Drive</div>
+                    <div style={{ fontWeight: 700, color: "#155724", fontSize: 13 }}>.dst en Drive</div>
                     <a
                       href={esAdmin ? (f.linkDstFolderId ? "https://drive.google.com/drive/folders/" + f.linkDstFolderId : driveViewUrl(f.linkDstId || extractDriveId(f.linkDstUrl))) : f.linkDstUrl}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ fontSize: 11, color: "#1A5F5A" }}
+                      style={{ fontSize: 12.5, color: "#1A5F5A" }}
                     >
                       {esAdmin ? "📁 Abrir en Drive →" : "Ver"}
                     </a>
@@ -582,7 +582,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                         download
                         target="_blank"
                         rel="noreferrer"
-                        style={{ fontSize: 11, color: "#fff", background: "#1A5F5A", padding: "4px 10px", borderRadius: 6, textDecoration: "none", fontWeight: 700 }}
+                        style={{ fontSize: 12.5, color: "#fff", background: "#1A5F5A", padding: "4px 10px", borderRadius: 6, textDecoration: "none", fontWeight: 700 }}
                       >
                         ⬇️ Descargar .dst
                       </a>
@@ -590,7 +590,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                   </div>
                   <button
                     onClick={() => { set("linkDstUrl", ""); set("linkDstId", ""); }}
-                    style={{ background: "none", border: "none", cursor: "pointer", color: "#aaa", fontSize: 16 }}
+                    style={{ background: "none", border: "none", cursor: "pointer", color: "#77727F", fontSize: 16 }}
                   >✕</button>
                 </div>
               ) : (
@@ -614,10 +614,10 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
             <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
               <img src={f.imagenRefUrl} alt="ref" style={{ width: 80, height: 80, objectFit: "cover", borderRadius: 8, border: "1.5px solid #e0e0e0", flexShrink: 0 }} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 11, color: "#28A745", fontWeight: 700, marginBottom: 4 }}>✅ Imagen de referencia</div>
+                <div style={{ fontSize: 12.5, color: "#28A745", fontWeight: 700, marginBottom: 4 }}>✅ Imagen de referencia</div>
                 <button
                   onClick={() => { set("imagenRefUrl", ""); set("imagenRefId", ""); }}
-                  style={{ fontSize: 11, color: "#E63946", background: "none", border: "1px solid #fdd", borderRadius: 6, padding: "3px 8px", cursor: "pointer" }}
+                  style={{ fontSize: 12.5, color: "#E63946", background: "none", border: "1px solid #fdd", borderRadius: 6, padding: "3px 8px", cursor: "pointer" }}
                 >
                   Quitar imagen
                 </button>
@@ -635,7 +635,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
         </div>
 
         {errSubida && (
-          <div style={{ marginBottom: 8, padding: "6px 10px", background: "#FFF3CD", borderRadius: 7, fontSize: 11, color: "#856404" }}>
+          <div style={{ marginBottom: 8, padding: "6px 10px", background: "#FFF3CD", borderRadius: 7, fontSize: 12.5, color: "#856404" }}>
             ⚠️ {errSubida}
           </div>
         )}
@@ -678,22 +678,22 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
         {/* ── Calculadora de precio ── */}
         {calc && (
           <div style={{ marginBottom: 12, background: "#F0FFF8", border: "1.5px solid #A8D8A8", borderRadius: 10, padding: "12px 14px" }}>
-            <div style={{ fontSize: 10, fontWeight: 800, color: "#1A5F5A", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: "#1A5F5A", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8 }}>
               🧮 Calculadora de precio sugerido
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 10, fontSize: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 10, fontSize: 13 }}>
               <div style={{ background: "#fff", borderRadius: 7, padding: "7px 10px" }}>
-                <div style={{ color: "#aaa", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>⏱ Tiempo estimado</div>
+                <div style={{ color: "#77727F", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>⏱ Tiempo estimado</div>
                 <div style={{ fontWeight: 800, color: "#2C1654", fontSize: 15, marginTop: 2 }}>{calc.minutos} min</div>
-                <div style={{ color: "#aaa", fontSize: 10 }}>por pieza a 600 ptas/min</div>
+                <div style={{ color: "#77727F", fontSize: 12 }}>por pieza a 600 ptas/min</div>
               </div>
               <div style={{ background: "#fff", borderRadius: 7, padding: "7px 10px" }}>
-                <div style={{ color: "#aaa", fontSize: 10, fontWeight: 700, textTransform: "uppercase" }}>⚙️ Costo máquina</div>
+                <div style={{ color: "#77727F", fontSize: 12, fontWeight: 700, textTransform: "uppercase" }}>⚙️ Costo máquina</div>
                 <div style={{ fontWeight: 800, color: "#E67E22", fontSize: 15, marginTop: 2 }}>${calc.costoProd}/pieza</div>
-                <div style={{ color: "#aaa", fontSize: 10 }}>$3.00/hora (amortización $0.91 + hilo $1.50 + energía + margen)</div>
+                <div style={{ color: "#77727F", fontSize: 12 }}>$3.00/hora (amortización $0.91 + hilo $1.50 + energía + margen)</div>
               </div>
             </div>
-            <div style={{ fontSize: 11, fontWeight: 700, color: "#1A5F5A", marginBottom: 6 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 700, color: "#1A5F5A", marginBottom: 6 }}>
               Precio de venta sugerido por pieza:
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 8 }}>
@@ -716,11 +716,11 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                     }}
                   >
                     {sel && (
-                      <div style={{ fontSize: 9, color: card.col, fontWeight: 900, marginBottom: 2, letterSpacing: 1 }}>
+                      <div style={{ fontSize: 11, color: card.col, fontWeight: 900, marginBottom: 2, letterSpacing: 1 }}>
                         ✓ SELECCIONADO
                       </div>
                     )}
-                    <div style={{ fontSize: 9, color: "#888", marginBottom: 4, fontWeight: 700 }}>{card.lbl}</div>
+                    <div style={{ fontSize: 11, color: "#888", marginBottom: 4, fontWeight: 700 }}>{card.lbl}</div>
                     <div style={{ fontWeight: 900, color: card.col, fontSize: 22, marginBottom: 6 }}>
                       ${precio.toFixed(2)}
                     </div>
@@ -742,7 +742,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                           calcTotal(precio, f.cantidad);
                           set("calcSelected", card.key);
                         }}
-                        style={{ flex: 2, height: 28, borderRadius: 6, border: "1px solid " + card.col + "66", background: sel ? card.col : card.col + "11", cursor: "pointer", fontSize: 11, fontWeight: 700, color: sel ? "#fff" : card.col, padding: 0 }}
+                        style={{ flex: 2, height: 28, borderRadius: 6, border: "1px solid " + card.col + "66", background: sel ? card.col : card.col + "11", cursor: "pointer", fontSize: 12.5, fontWeight: 700, color: sel ? "#fff" : card.col, padding: 0 }}
                       >
                         {sel ? "✓ Aplicado" : "Aplicar"}
                       </button>
@@ -762,7 +762,7 @@ function BordadoModal({ initial, esAdmin, onSave, onCancel, pedidosConf, cliente
                 );
               })}
             </div>
-            <div style={{ fontSize: 10, color: "#aaa", textAlign: "center", marginTop: 6 }}>
+            <div style={{ fontSize: 12, color: "#77727F", textAlign: "center", marginTop: 6 }}>
               − / + ajusta los 3 precios a la vez · Aplicar selecciona
             </div>
           </div>
@@ -960,11 +960,11 @@ export default function SeccionBordados({
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       {/* ── Header ── (responsive: en mobile se apila, en desktop una fila) */}
       <div style={{ padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eee", display: "flex", alignItems: "center", gap: 10, flexShrink: 0, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 140px", minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: 16, color: "#1A5F5A", fontWeight: 800, fontFamily: "Georgia,serif" }}>
+        <div className="ti-cab-titulo">
+          <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>
             🪡 Bordados
           </h1>
-          <div style={{ fontSize: 11, color: "#aaa" }}>
+          <div style={{ fontSize: 12.5, color: "#77727F" }}>
             {bordados.length} pedido(s) · {activos} activos
             {esAdmin && ` · ${fmt$B(porCobrar)} por cobrar`}
             {esAdmin && sinDrive > 0 && <span style={{ color: "#856404", fontWeight: 700 }}> · ⚠️ {sinDrive} sin Drive</span>}
@@ -992,7 +992,7 @@ export default function SeccionBordados({
 
       {/* ── Catálogo de diseños (vista alterna) ── */}
       {verCatalogo && (
-        <Suspense fallback={<div style={{ padding: 40, textAlign: "center", color: "#ccc" }}>Cargando catálogo…</div>}>
+        <Suspense fallback={<div style={{ padding: 40, textAlign: "center", color: "#8C8794" }}>Cargando catálogo…</div>}>
           <CatalogoDisenos esAdmin={esAdmin} />
         </Suspense>
       )}
@@ -1016,7 +1016,7 @@ export default function SeccionBordados({
                 color: act ? "#1A5F5A" : "#999",
                 fontWeight: act ? 700 : 400,
                 cursor: "pointer",
-                fontSize: 10,
+                fontSize: 12,
                 display: "flex",
                 alignItems: "center",
                 gap: 3,
@@ -1024,7 +1024,7 @@ export default function SeccionBordados({
               }}
             >
               {s}
-              <span style={{ background: act ? "#1A5F5A" : "#eee", color: act ? "#fff" : "#aaa", borderRadius: 20, padding: "1px 5px", fontSize: 10, fontWeight: 700 }}>
+              <span style={{ background: act ? "#1A5F5A" : "#eee", color: act ? "#fff" : "#aaa", borderRadius: 20, padding: "1px 5px", fontSize: 12, fontWeight: 700 }}>
                 {cnt}
               </span>
             </button>
@@ -1035,10 +1035,10 @@ export default function SeccionBordados({
       {/* ── Lista / Tabla ── */}
       <div style={{ flex: 1, overflow: "auto", padding: 12 }}>
         {lista.length === 0 ? (
-          <div style={{ textAlign: "center", padding: 60, color: "#ccc" }}>
+          <div style={{ textAlign: "center", padding: 60, color: "#8C8794" }}>
             <div style={{ fontSize: 44, marginBottom: 10 }}>🪡</div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: "#aaa" }}>No hay pedidos de bordado</div>
-            <div style={{ fontSize: 13, color: "#bbb", marginTop: 4 }}>Presiona "🪡 Nuevo" para registrar el primero</div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: "#77727F" }}>No hay pedidos de bordado</div>
+            <div style={{ fontSize: 13, color: "#827D8A", marginTop: 4 }}>Presiona "🪡 Nuevo" para registrar el primero</div>
           </div>
         ) : (
           <>
@@ -1136,7 +1136,7 @@ export default function SeccionBordados({
 function LinksDrive({ b, esAdmin }) {
   if (!b.linkDrive && !b.linkDstUrl) {
     return (
-      <span style={{ background: "#FFF3CD", color: "#856404", fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 20 }}>
+      <span style={{ background: "#FFF3CD", color: "#856404", fontSize: 12, fontWeight: 700, padding: "2px 7px", borderRadius: 20 }}>
         ⚠️ Sin respaldo
       </span>
     );
@@ -1150,7 +1150,7 @@ function LinksDrive({ b, esAdmin }) {
             : driveDownloadUrl(b.linkEmbDriveId || extractDriveId(b.linkDrive))}
           target="_blank"
           rel="noreferrer"
-          style={{ display: "block", fontSize: 10, color: "#155724", fontWeight: 700, marginBottom: 2 }}
+          style={{ display: "block", fontSize: 12, color: "#155724", fontWeight: 700, marginBottom: 2 }}
         >
           {esAdmin ? "📁 .emb" : "⬇️ .emb"}
         </a>
@@ -1162,7 +1162,7 @@ function LinksDrive({ b, esAdmin }) {
             : driveDownloadUrl(b.linkDstId || extractDriveId(b.linkDstUrl))}
           target="_blank"
           rel="noreferrer"
-          style={{ display: "block", fontSize: 10, color: "#1A5F5A", fontWeight: 700 }}
+          style={{ display: "block", fontSize: 12, color: "#1A5F5A", fontWeight: 700 }}
         >
           {esAdmin ? "🎯 .dst" : "⬇️ .dst"}
         </a>
@@ -1177,7 +1177,7 @@ function TablaBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
       <thead>
         <tr>
           {["ID", "Cliente", "Diseño / Soporte", "Drive", "Piezas", esAdmin ? "Pago" : "", "Entrega", "Estatus", ""].map((h, i) => (
-            <th key={i} style={{ padding: "3px 9px", fontSize: 9, fontWeight: 700, color: "#bbb", textAlign: "left", textTransform: "uppercase" }}>
+            <th key={i} style={{ padding: "3px 9px", fontSize: 11, fontWeight: 700, color: "#827D8A", textAlign: "left", textTransform: "uppercase" }}>
               {h}
             </th>
           ))}
@@ -1191,18 +1191,18 @@ function TablaBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
           const col = BORD_EC[b.estatus] || BORD_EC["Diseño"];
           return (
             <tr key={b.id} onClick={() => setDetalle(b)} style={{ background: "#fff", cursor: "pointer" }}>
-              <td style={{ padding: "9px 9px", borderRadius: "9px 0 0 9px", fontWeight: 800, fontFamily: "monospace", fontSize: 10, color: "#1A5F5A" }}>
+              <td style={{ padding: "9px 9px", borderRadius: "9px 0 0 9px", fontWeight: 800, fontFamily: "monospace", fontSize: 12, color: "#1A5F5A" }}>
                 BORD-{String(b.id).padStart(3, "0")}
               </td>
               <td style={{ padding: "9px 9px" }}>
                 <div style={{ fontWeight: 700, color: "#222", fontSize: 13 }}>{b.cliente}</div>
-                {b.telefono && <div style={{ fontSize: 10, color: "#aaa" }}>📱 {b.telefono}</div>}
-                {b.confRef && <div style={{ fontSize: 10, color: "#9B59B6", fontWeight: 700 }}>🔗 Conf. #{b.confRef}</div>}
+                {b.telefono && <div style={{ fontSize: 12, color: "#77727F" }}>📱 {b.telefono}</div>}
+                {b.confRef && <div style={{ fontSize: 12, color: "#9B59B6", fontWeight: 700 }}>🔗 Conf. #{b.confRef}</div>}
               </td>
               <td style={{ padding: "9px 9px" }}>
-                <div style={{ fontWeight: 600, color: "#333", fontSize: 12 }}>{b.diseño}</div>
-                <div style={{ fontSize: 10, color: "#aaa" }}>{b.soporte} · {b.posicion}</div>
-                {b.hilos && <div style={{ fontSize: 10, color: "#aaa" }}>🧵 {b.hilos}</div>}
+                <div style={{ fontWeight: 600, color: "#333", fontSize: 13 }}>{b.diseño}</div>
+                <div style={{ fontSize: 12, color: "#77727F" }}>{b.soporte} · {b.posicion}</div>
+                {b.hilos && <div style={{ fontSize: 12, color: "#77727F" }}>🧵 {b.hilos}</div>}
                 {b.imagenRefUrl && (
                   <img src={b.imagenRefUrl} alt="ref" style={{ width: 34, height: 34, objectFit: "cover", borderRadius: 5, border: "1px solid #e0e0e0", marginTop: 3, display: "block" }} />
                 )}
@@ -1212,14 +1212,14 @@ function TablaBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
               </td>
               <td style={{ padding: "9px 9px", textAlign: "center" }}>
                 <div style={{ fontWeight: 700, fontSize: 14, color: "#222" }}>{b.cantidad || "—"}</div>
-                {b.precioU && <div style={{ fontSize: 10, color: "#aaa" }}>${b.precioU}/u</div>}
+                {b.precioU && <div style={{ fontSize: 12, color: "#77727F" }}>${b.precioU}/u</div>}
               </td>
               {esAdmin && (
                 <td style={{ padding: "9px 9px" }}>
                   {b.precioT ? (
                     <>
                       <div style={{ fontWeight: 700, color: "#2C1654", fontSize: 13 }}>{fmt$B(b.precioT)}</div>
-                      <div style={{ fontSize: 10, color: saldo > 0 ? "#E63946" : "#28A745" }}>
+                      <div style={{ fontSize: 12, color: saldo > 0 ? "#E63946" : "#28A745" }}>
                         {saldo > 0 ? "Resta " + fmt$B(saldo) : "✅ Pagado"}
                       </div>
                     </>
@@ -1231,17 +1231,17 @@ function TablaBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
               <td style={{ padding: "9px 9px" }}>
                 {b.fechaEntrega ? (
                   <>
-                    <div style={{ fontSize: 11, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
+                    <div style={{ fontSize: 12.5, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
                       {urg ? "⚠️ " : ""}{b.fechaEntrega}
                     </div>
                     {dias !== null && !["Entregado", "Cancelado"].includes(b.estatus) && (
-                      <div style={{ fontSize: 10, color: dias < 0 ? "#E63946" : dias <= 2 ? "#FD7E14" : "#aaa" }}>
+                      <div style={{ fontSize: 12, color: dias < 0 ? "#E63946" : dias <= 2 ? "#FD7E14" : "#aaa" }}>
                         {dias < 0 ? "Venció " + Math.abs(dias) + "d" : dias === 0 ? "¡Hoy!" : dias + "d"}
                       </div>
                     )}
                   </>
                 ) : (
-                  <span style={{ color: "#ddd", fontSize: 11 }}>—</span>
+                  <span style={{ color: "#ddd", fontSize: 12.5 }}>—</span>
                 )}
               </td>
               <td style={{ padding: "9px 9px" }}>
@@ -1249,7 +1249,7 @@ function TablaBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
                   value={b.estatus}
                   onChange={e => cambiarEstatus(b.id, e.target.value)}
                   onClick={e => e.stopPropagation()}
-                  style={{ border: "none", background: col.bg, color: col.fg, padding: "3px 8px", borderRadius: 20, fontWeight: 700, fontSize: 10, cursor: "pointer" }}
+                  style={{ border: "none", background: col.bg, color: col.fg, padding: "3px 8px", borderRadius: 20, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
                 >
                   {BORD_E.map(s => <option key={s}>{s}</option>)}
                 </select>
@@ -1258,12 +1258,12 @@ function TablaBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
                 <div style={{ display: "flex", gap: 3 }} onClick={e => e.stopPropagation()}>
                   <button
                     onClick={() => setModal(b)}
-                    style={{ padding: "4px 8px", borderRadius: 6, border: "1.5px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 11 }}
+                    style={{ padding: "4px 8px", borderRadius: 6, border: "1.5px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 12.5 }}
                   >✏️</button>
                   {esAdmin && (
                     <button
                       onClick={() => setConfirm(b.id)}
-                      style={{ padding: "4px 7px", borderRadius: 6, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 11 }}
+                      style={{ padding: "4px 7px", borderRadius: 6, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 12.5 }}
                     >🗑️</button>
                   )}
                 </div>
@@ -1301,35 +1301,35 @@ function CardsBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
               <div>
-                <div style={{ fontSize: 11, color: "#1A5F5A", fontWeight: 800, fontFamily: "monospace" }}>
+                <div style={{ fontSize: 12.5, color: "#1A5F5A", fontWeight: 800, fontFamily: "monospace" }}>
                   BORD-{String(b.id).padStart(3, "0")}
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: "#2C1654" }}>{b.cliente}</div>
-                {b.telefono && <div style={{ fontSize: 12, color: "#555" }}>📱 {b.telefono}</div>}
-                {b.confRef && <div style={{ fontSize: 11, color: "#9B59B6", fontWeight: 700 }}>🔗 Conf. #{b.confRef}</div>}
+                {b.telefono && <div style={{ fontSize: 13, color: "#555" }}>📱 {b.telefono}</div>}
+                {b.confRef && <div style={{ fontSize: 12.5, color: "#9B59B6", fontWeight: 700 }}>🔗 Conf. #{b.confRef}</div>}
               </div>
               <select
                 value={b.estatus}
                 onChange={e => { e.stopPropagation(); cambiarEstatus(b.id, e.target.value); }}
                 onClick={e => e.stopPropagation()}
-                style={{ border: "none", background: col.bg, color: col.fg, padding: "5px 8px", borderRadius: 20, fontWeight: 700, fontSize: 11, cursor: "pointer", maxWidth: 130 }}
+                style={{ border: "none", background: col.bg, color: col.fg, padding: "5px 8px", borderRadius: 20, fontWeight: 700, fontSize: 12.5, cursor: "pointer", maxWidth: 130 }}
               >
                 {BORD_E.map(s => <option key={s}>{s}</option>)}
               </select>
             </div>
             <div style={{ fontSize: 13, fontWeight: 600, color: "#444", marginBottom: 4 }}>{b.diseño}</div>
-            <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>{b.soporte} · {b.posicion}</div>
+            <div style={{ fontSize: 13, color: "#888", marginBottom: 4 }}>{b.soporte} · {b.posicion}</div>
             {b.imagenRefUrl && (
               <img src={b.imagenRefUrl} alt="ref" style={{ width: 50, height: 50, objectFit: "cover", borderRadius: 7, border: "1px solid #e0e0e0", marginBottom: 6 }} />
             )}
             {b.fechaEntrega && (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontSize: 12, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
+                <span style={{ fontSize: 13, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
                   {urg ? "⚠️ " : "📌 "}{b.fechaEntrega}
                 </span>
                 {dias !== null && !["Entregado", "Cancelado"].includes(b.estatus) && (
                   <span style={{
-                    fontSize: 11,
+                    fontSize: 12.5,
                     background: dias < 0 ? "#F8D7DA" : dias <= 2 ? "#FFF3CD" : "#e8f5e9",
                     color: dias < 0 ? "#721C24" : dias <= 2 ? "#856404" : "#155724",
                     padding: "2px 8px",
@@ -1345,9 +1345,9 @@ function CardsBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
               <div style={{ marginTop: 6, display: "flex", gap: 10, alignItems: "center" }}>
                 <span style={{ fontSize: 14, fontWeight: 800, color: "#2C1654" }}>{fmt$B(b.precioT)}</span>
                 {saldo > 0 ? (
-                  <span style={{ fontSize: 12, color: "#E63946", fontWeight: 700 }}>Resta {fmt$B(saldo)}</span>
+                  <span style={{ fontSize: 13, color: "#E63946", fontWeight: 700 }}>Resta {fmt$B(saldo)}</span>
                 ) : (
-                  <span style={{ fontSize: 12, color: "#28A745", fontWeight: 700 }}>✅ Pagado</span>
+                  <span style={{ fontSize: 13, color: "#28A745", fontWeight: 700 }}>✅ Pagado</span>
                 )}
               </div>
             )}
@@ -1365,7 +1365,7 @@ function CardsBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
                         : driveDownloadUrl(b.linkEmbDriveId || extractDriveId(b.linkDrive))}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ padding: "9px 12px", borderRadius: 8, border: "1.5px solid #1A5F5A33", background: "#f0fff8", color: "#1A5F5A", fontSize: 12, fontWeight: 700, textDecoration: "none", display: "flex", alignItems: "center", gap: 4 }}
+                      style={{ padding: "9px 12px", borderRadius: 8, border: "1.5px solid #1A5F5A33", background: "#f0fff8", color: "#1A5F5A", fontSize: 13, fontWeight: 700, textDecoration: "none", display: "flex", alignItems: "center", gap: 4 }}
                     >
                       {esAdmin ? "📁 .emb" : "⬇️ .emb"}
                     </a>
@@ -1377,7 +1377,7 @@ function CardsBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
                         : driveDownloadUrl(b.linkDstId || extractDriveId(b.linkDstUrl))}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ padding: "9px 12px", borderRadius: 8, border: "1.5px solid #1A5F5A33", background: "#f0fff8", color: "#1A5F5A", fontSize: 12, fontWeight: 700, textDecoration: "none", display: "flex", alignItems: "center", gap: 4 }}
+                      style={{ padding: "9px 12px", borderRadius: 8, border: "1.5px solid #1A5F5A33", background: "#f0fff8", color: "#1A5F5A", fontSize: 13, fontWeight: 700, textDecoration: "none", display: "flex", alignItems: "center", gap: 4 }}
                     >
                       {esAdmin ? "🎯 .dst" : "⬇️ .dst"}
                     </a>
@@ -1451,7 +1451,7 @@ function DetalleBordado({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus,
     <Modal title={`🪡 BORD-${String(detalle.id).padStart(3, "0")} — ${detalle.cliente}`} onClose={onClose}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
         <div>
-          <div style={{ fontSize: 10, fontWeight: 700, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>
             Estatus
           </div>
           <select
@@ -1484,7 +1484,7 @@ function DetalleBordado({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus,
                   target="_blank"
                   rel="noreferrer"
                   download={!esAdmin || undefined}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 12, textDecoration: "none", border: "1px solid #8BC34A" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: "none", border: "1px solid #8BC34A" }}
                 >
                   {esAdmin ? "📁 Carpeta .emb" : "⬇️ Descargar .emb"}
                 </a>
@@ -1497,7 +1497,7 @@ function DetalleBordado({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus,
                   target="_blank"
                   rel="noreferrer"
                   download={!esAdmin || undefined}
-                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 12, textDecoration: "none", border: "1px solid #1A5F5A" }}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 12px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: "none", border: "1px solid #1A5F5A" }}
                 >
                   {esAdmin ? "🎯 Carpeta .dst" : "⬇️ Descargar .dst"}
                 </a>
@@ -1509,7 +1509,7 @@ function DetalleBordado({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus,
 
       {filas.map(([k, v]) => v ? (
         <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid #f5f5f5", gap: 10 }}>
-          <span style={{ fontSize: 12, color: "#aaa", fontWeight: 700, whiteSpace: "nowrap" }}>{k}</span>
+          <span style={{ fontSize: 13, color: "#77727F", fontWeight: 700, whiteSpace: "nowrap" }}>{k}</span>
           <span style={{ fontSize: 13, color: "#333", textAlign: "right", fontWeight: 600 }}>{v}</span>
         </div>
       ) : null)}
@@ -1517,7 +1517,7 @@ function DetalleBordado({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus,
       {detalle.imagenRefUrl && (
         <div style={{ marginTop: 12, textAlign: "center" }}>
           <img src={detalle.imagenRefUrl} alt="ref" style={{ maxWidth: "100%", maxHeight: 160, borderRadius: 8, border: "1.5px solid #e0e0e0" }} />
-          <div style={{ fontSize: 10, color: "#aaa", marginTop: 3 }}>Imagen de referencia</div>
+          <div style={{ fontSize: 12, color: "#77727F", marginTop: 3 }}>Imagen de referencia</div>
         </div>
       )}
 
@@ -1527,7 +1527,7 @@ function DetalleBordado({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus,
             href={detalle.linkDrive}
             target="_blank"
             rel="noreferrer"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 12, textDecoration: "none", border: "1px solid #8BC34A" }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: "none", border: "1px solid #8BC34A" }}
           >
             📁 Abrir archivo en Google Drive
           </a>
@@ -1538,7 +1538,7 @@ function DetalleBordado({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus,
         {esAdmin && exportarPedidoPDF && (
           <button
             onClick={() => exportarPedidoPDF(detalle, "bordado")}
-            style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#1D6A3A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12 }}
+            style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#1D6A3A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 13 }}
           >
             📄 PDF
           </button>

@@ -316,7 +316,7 @@ export function prepararFacturaPedido(pedido, opciones = {}) {
   if (esCcf && (!nit || !nrc))
     return {
       ok: false,
-      error: "Para Crédito Fiscal hacen falta el NIT y el NRC del cliente — completalos acá mismo, o emití Factura de consumidor final.",
+      error: "Para Crédito Fiscal hacen falta el NIT y el NRC del cliente — complételos aquí mismo, o emita Factura de consumidor final.",
     };
 
   const receptor = { nit: nit || "", nrc: nrc || "", nombre: nombreFiscal };
@@ -333,8 +333,8 @@ export function prepararFacturaPedido(pedido, opciones = {}) {
   if (tipo !== sugerido)
     avisos.push(
       sugerido === "03"
-        ? "El pedido pide Crédito Fiscal y vas a emitir Factura de consumidor final: el cliente NO podrá usar el crédito fiscal."
-        : "El pedido pide Factura de consumidor final y vas a emitir Crédito Fiscal."
+        ? "El pedido pide Crédito Fiscal y va a emitir Factura de consumidor final: el cliente NO podrá usar el crédito fiscal."
+        : "El pedido pide Factura de consumidor final y va a emitir Crédito Fiscal."
     );
 
   const d = detalleFactura(pedido);
@@ -370,12 +370,12 @@ export function prepararFacturaPedido(pedido, opciones = {}) {
     return {
       ok: false,
       error: lineasElegidas
-        ? "Elegí al menos un ítem para facturar (o escribile un precio a los que les falta)."
+        ? "Elija al menos un ítem para facturar (o póngale precio a los que les falta)."
         : "El pedido no tiene ítems para facturar.",
     };
   }
   if (usandoTodo && d.lineas.some(l => l.precio == null))
-    return { ok: false, error: "Hay ítems sin precio unitario — completá los precios en el pedido antes de facturar." };
+    return { ok: false, error: "Hay ítems sin precio unitario. Complete los precios en el pedido antes de facturar." };
 
   const esParcial = !usandoTodo;
   const total = +lineas.reduce((s, l) => s + l.precio * l.qty, 0).toFixed(2);
@@ -404,7 +404,7 @@ export async function emitirFacturaPedido(pedido, opciones = {}) {
   if (!prep.ok) throw new Error(prep.error);
 
   const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) throw new Error("Sin token del puente — conectate primero.");
+  if (!token) throw new Error("Falta conectarse al emisor de facturas. Conéctese primero.");
 
   const ambiente = ambienteDte();
   const items = prep.lineas.map(l => ({
@@ -452,7 +452,7 @@ export async function emitirFacturaPedido(pedido, opciones = {}) {
 
   if (r.status === 401) {
     olvidarTokenPuente();
-    throw new Error("El puente rechazó el token (vencido o revocado) — volvé a conectarte.");
+    throw new Error("La conexión con el emisor de facturas venció. Conéctese de nuevo.");
   }
   if (!data.ok) {
     const obs = (data.observaciones || []).slice(0, 3).join("; ");

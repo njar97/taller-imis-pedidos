@@ -14,7 +14,7 @@ const INP = {
   fontFamily: "inherit", background: "#fafafa", boxSizing: "border-box",
 };
 const LBL = {
-  fontSize: 10, fontWeight: 700, color: "#888",
+  fontSize: 12, fontWeight: 700, color: "#888",
   marginBottom: 3, display: "block",
   textTransform: "uppercase", letterSpacing: .4,
 };
@@ -64,7 +64,7 @@ export default function ModalEnviarCotizacion({ cotizacion, onClose }) {
   return (
     <Modal title={`📧 Enviar COT-${num} por email`} onClose={onClose}>
       <div>
-        <div style={{ background: "#F3E5F5", padding: 10, borderRadius: 8, marginBottom: 12, fontSize: 12, color: "#6B2D8B" }}>
+        <div style={{ background: "#F3E5F5", padding: 10, borderRadius: 8, marginBottom: 12, fontSize: 13, color: "#6B2D8B" }}>
           <strong>Cotización:</strong> COT-{num} — {cotizacion.cliente}<br />
           {cotizacion.cotizacionAbierta ? (() => {
             const items = cotizacion.tallasItems || [];
@@ -101,9 +101,9 @@ export default function ModalEnviarCotizacion({ cotizacion, onClose }) {
           onChange={e => setMensaje(e.target.value)}
         />
 
-        <div style={{ marginTop: 10, padding: 8, background: "#EBF5FB", borderRadius: 6, fontSize: 11, color: "#1A5276" }}>
+        <div style={{ marginTop: 10, padding: 8, background: "#EBF5FB", borderRadius: 6, fontSize: 12.5, color: "#1A5276" }}>
           💡 El email se manda desde <strong>onboarding@resend.dev</strong> (responder va a confecciones_imis@hotmail.com).
-          Para clientes nuevos / importantes, sugerí también que revisen <strong>spam</strong>.
+          A clientes nuevos o importantes, dígales también que revisen el <strong>correo no deseado</strong>.
         </div>
 
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 14 }}>

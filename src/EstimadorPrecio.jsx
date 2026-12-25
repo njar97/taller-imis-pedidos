@@ -24,7 +24,7 @@ import { contactPickerOK, elegirContacto } from "./lib/contactPicker.js";
 // ── Estilos compartidos ─────────────────────────────────────
 
 const SEC = (color = "#9B59B6") => ({
-  fontSize: 11,
+  fontSize: 12.5,
   fontWeight: 800,
   color,
   textTransform: "uppercase",
@@ -45,7 +45,7 @@ const INP = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#888",
   marginBottom: 2,
@@ -226,14 +226,14 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
         >
           {it.expandido ? "▼" : "▶"}
         </button>
-        <span style={{ fontSize: 11, color: "#9B59B6", fontWeight: 800, minWidth: 16 }}>#{idx + 1}</span>
+        <span style={{ fontSize: 12.5, color: "#9B59B6", fontWeight: 800, minWidth: 16 }}>#{idx + 1}</span>
         <strong style={{ flex: 1, fontSize: 13, color: "#2C1654", lineHeight: 1.2 }}>
           {it.tipoPrenda || "(sin tipo)"} × {it.qty}
         </strong>
-        <span style={{ fontSize: 12, color: "#27AE60", fontWeight: 800 }}>{fmt$(c.total)}</span>
+        <span style={{ fontSize: 13, color: "#27AE60", fontWeight: 800 }}>{fmt$(c.total)}</span>
         <button
           onClick={onDel}
-          style={{ background: "none", border: "none", color: "#aaa", cursor: "pointer", fontSize: 16, padding: "0 4px" }}
+          style={{ background: "none", border: "none", color: "#77727F", cursor: "pointer", fontSize: 16, padding: "0 4px" }}
           title="Eliminar"
         >×</button>
       </div>
@@ -268,7 +268,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
           {/* Notas del item: charreteras, bolsas, detalles que afectan el costo */}
           <div style={{ marginBottom: 8 }}>
             <input
-              style={{ ...INP, fontSize: 12, color: "#666" }}
+              style={{ ...INP, fontSize: 13, color: "#666" }}
               value={it.descripcion || ""}
               onChange={e => editField("descripcion", e.target.value)}
               placeholder="Detalles: charreteras, 2 bolsas con tapa, manga larga…"
@@ -303,10 +303,10 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
               editar las existentes (cambia nombre o precio) directo desde acá */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 6, marginBottom: 4 }}>
             <input
-              style={{ ...INP, fontSize: 12 }}
+              style={{ ...INP, fontSize: 13 }}
               value={it.telaNombre || ""}
               onChange={e => editField("telaNombre", e.target.value)}
-              placeholder={it.telaId ? "Nombre de la tela" : "Escribe nombre para guardar como nueva tela"}
+              placeholder={it.telaId ? "Nombre de la tela" : "Escriba el nombre para guardarla como tela nueva"}
             />
             {hayCambios && (
               <button
@@ -315,7 +315,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
                 style={{
                   padding: "4px 10px", borderRadius: 8,
                   border: "1.5px solid #1A5276", background: "#1A5276",
-                  color: "#fff", cursor: "pointer", fontSize: 11, fontWeight: 800,
+                  color: "#fff", cursor: "pointer", fontSize: 12.5, fontWeight: 800,
                   fontFamily: "inherit", whiteSpace: "nowrap",
                 }}
               >
@@ -323,7 +323,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
               </button>
             )}
           </div>
-          <div style={{ fontSize: 10, color: "#1A5276", textAlign: "right", marginTop: 2 }}>= {fmt$(c.tela)}</div>
+          <div style={{ fontSize: 12, color: "#1A5276", textAlign: "right", marginTop: 2 }}>= {fmt$(c.tela)}</div>
 
           {/* ✂️ Mano de obra — toggle 'Por hechura' (por prenda) o 'Por tiempo' (por hora) */}
           <div style={SEC("#27AE60")}>✂️ Mano de obra</div>
@@ -341,7 +341,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
                   border: "1.5px solid " + (activo ? "#27AE60" : "#e0e0e0"),
                   background: activo ? "#27AE60" : "#fff",
                   color: activo ? "#fff" : "#666",
-                  fontWeight: 700, fontSize: 11, cursor: "pointer", fontFamily: "inherit",
+                  fontWeight: 700, fontSize: 12.5, cursor: "pointer", fontFamily: "inherit",
                 }}>
                   {m.label}
                 </button>
@@ -396,7 +396,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
                       style={{
                         padding: "4px 10px", borderRadius: 8,
                         border: "1.5px solid #27AE60", background: "#27AE60",
-                        color: "#fff", cursor: "pointer", fontSize: 11, fontWeight: 800,
+                        color: "#fff", cursor: "pointer", fontSize: 12.5, fontWeight: 800,
                         fontFamily: "inherit", whiteSpace: "nowrap",
                       }}
                     >💾 Guardar</button>
@@ -405,7 +405,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
               </>
             );
           })()}
-          <div style={{ fontSize: 10, color: "#27AE60", textAlign: "right", marginTop: 2 }}>= {fmt$(c.mo)}</div>
+          <div style={{ fontSize: 12, color: "#27AE60", textAlign: "right", marginTop: 2 }}>= {fmt$(c.mo)}</div>
 
           {/* 🪡 Bordados — una fila por ubicación */}
           <div style={SEC("#9B59B6")}>🪡 Bordados</div>
@@ -414,7 +414,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
               <button key={ub} onClick={() => addBordado(ub)} style={{
                 padding: "3px 8px", borderRadius: 12,
                 border: "1.5px dashed #d4b3df", background: "#F3E5F5",
-                color: "#9B59B6", cursor: "pointer", fontSize: 10, fontWeight: 700, fontFamily: "inherit",
+                color: "#9B59B6", cursor: "pointer", fontSize: 12, fontWeight: 700, fontFamily: "inherit",
               }}>
                 + {ub}
               </button>
@@ -422,7 +422,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
             <button onClick={() => addBordado("")} style={{
               padding: "3px 8px", borderRadius: 12,
               border: "1.5px solid #9B59B6", background: "#9B59B6",
-              color: "#fff", cursor: "pointer", fontSize: 10, fontWeight: 700, fontFamily: "inherit",
+              color: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 700, fontFamily: "inherit",
             }}>
               + Otro
             </button>
@@ -432,23 +432,23 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
               {(it.bordados || []).map(b => (
                 <div key={b.id} style={{ display: "grid", gridTemplateColumns: "1fr 90px 24px", gap: 3 }}>
                   <input
-                    style={{ ...INP, padding: "4px 6px", fontSize: 11 }}
+                    style={{ ...INP, padding: "4px 6px", fontSize: 12.5 }}
                     value={b.nombre} placeholder="Ubicación (Pecho izq., Espalda…)"
                     onChange={e => editBordado(b.id, "nombre", e.target.value)}
                   />
                   <input
                     type="number" min="0" inputMode="numeric"
-                    style={{ ...INP, padding: "4px 6px", textAlign: "center", fontSize: 11 }}
+                    style={{ ...INP, padding: "4px 6px", textAlign: "center", fontSize: 12.5 }}
                     value={b.puntadas} placeholder="Puntadas"
                     onChange={e => editBordado(b.id, "puntadas", e.target.value)}
                   />
                   <button onClick={() => delBordado(b.id)}
-                    style={{ background: "none", border: "none", color: "#aaa", cursor: "pointer", fontSize: 14 }}>×</button>
+                    style={{ background: "none", border: "none", color: "#77727F", cursor: "pointer", fontSize: 14 }}>×</button>
                 </div>
               ))}
             </div>
           )}
-          <div style={{ fontSize: 10, color: "#9B59B6", textAlign: "right", marginTop: 2 }}>= {fmt$(c.bord)}</div>
+          <div style={{ fontSize: 12, color: "#9B59B6", textAlign: "right", marginTop: 2 }}>= {fmt$(c.bord)}</div>
 
           {/* ➕ Otros */}
           <div style={SEC("#E67E22")}>➕ Otros (botones, zíperes, cuello, hilos…)</div>
@@ -457,7 +457,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
               <button key={x.id} onClick={() => addOtro({ nombre: x.nombre, costo: x.costo })} style={{
                 padding: "3px 8px", borderRadius: 12,
                 border: "1.5px dashed #fcd3a0", background: "#FFFBF6",
-                color: "#E67E22", cursor: "pointer", fontSize: 10, fontWeight: 700, fontFamily: "inherit",
+                color: "#E67E22", cursor: "pointer", fontSize: 12, fontWeight: 700, fontFamily: "inherit",
               }}>
                 + {x.nombre} ${x.costo}
               </button>
@@ -465,7 +465,7 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
             <button onClick={() => addOtro()} style={{
               padding: "3px 8px", borderRadius: 12,
               border: "1.5px solid #E67E22", background: "#E67E22",
-              color: "#fff", cursor: "pointer", fontSize: 10, fontWeight: 700, fontFamily: "inherit",
+              color: "#fff", cursor: "pointer", fontSize: 12, fontWeight: 700, fontFamily: "inherit",
             }}>
               + Personalizado
             </button>
@@ -494,30 +494,30 @@ function ItemConfeccion({ it, idx, costos, onChange, onDel, onToggle, onRefresca
                 };
                 return (
                   <div key={o.id} style={{ display: "grid", gridTemplateColumns: "1fr 50px 60px 24px 24px", gap: 3 }}>
-                    <input style={{ ...INP, padding: "4px 6px", fontSize: 11 }} value={o.nombre} placeholder="Item" onChange={e => editOtro(o.id, "nombre", e.target.value)} />
-                    <input type="number" min="0" style={{ ...INP, padding: "4px 6px", textAlign: "center", fontSize: 11 }} value={o.qty} onChange={e => editOtro(o.id, "qty", e.target.value)} />
-                    <input type="number" step="0.01" min="0" style={{ ...INP, padding: "4px 6px", textAlign: "center", fontSize: 11, color: "#27AE60", fontWeight: 700 }} value={o.costo} onChange={e => editOtro(o.id, "costo", e.target.value)} />
+                    <input style={{ ...INP, padding: "4px 6px", fontSize: 12.5 }} value={o.nombre} placeholder="Item" onChange={e => editOtro(o.id, "nombre", e.target.value)} />
+                    <input type="number" min="0" style={{ ...INP, padding: "4px 6px", textAlign: "center", fontSize: 12.5 }} value={o.qty} onChange={e => editOtro(o.id, "qty", e.target.value)} />
+                    <input type="number" step="0.01" min="0" style={{ ...INP, padding: "4px 6px", textAlign: "center", fontSize: 12.5, color: "#27AE60", fontWeight: 700 }} value={o.costo} onChange={e => editOtro(o.id, "costo", e.target.value)} />
                     {puedeGuardar ? (
                       <button
                         onClick={guardarExtra}
                         title={`Memorizar "${nombreLimpio}" como chip rápido`}
-                        style={{ background: "#E67E22", border: "none", color: "#fff", cursor: "pointer", fontSize: 12, borderRadius: 4, padding: 0 }}
+                        style={{ background: "#E67E22", border: "none", color: "#fff", cursor: "pointer", fontSize: 13, borderRadius: 4, padding: 0 }}
                       >💾</button>
                     ) : yaMemorizado ? (
-                      <span title="Ya está guardado como chip" style={{ color: "#27AE60", fontSize: 12, textAlign: "center", alignSelf: "center" }}>✓</span>
+                      <span title="Ya está guardado como chip" style={{ color: "#27AE60", fontSize: 13, textAlign: "center", alignSelf: "center" }}>✓</span>
                     ) : (
                       <span></span>
                     )}
-                    <button onClick={() => delOtro(o.id)} style={{ background: "none", border: "none", color: "#aaa", cursor: "pointer", fontSize: 14 }}>×</button>
+                    <button onClick={() => delOtro(o.id)} style={{ background: "none", border: "none", color: "#77727F", cursor: "pointer", fontSize: 14 }}>×</button>
                   </div>
                 );
               })}
             </div>
           )}
-          <div style={{ fontSize: 10, color: "#E67E22", textAlign: "right", marginTop: 2 }}>= {fmt$(c.otros)}</div>
+          <div style={{ fontSize: 12, color: "#E67E22", textAlign: "right", marginTop: 2 }}>= {fmt$(c.otros)}</div>
 
           {/* Subtotal del item: costo unitario + costo total */}
-          <div style={{ marginTop: 8, padding: 6, background: "#F5F5F5", borderRadius: 6, fontSize: 11, fontWeight: 700, color: "#444", display: "flex", justifyContent: "space-between" }}>
+          <div style={{ marginTop: 8, padding: 6, background: "#F5F5F5", borderRadius: 6, fontSize: 12.5, fontWeight: 700, color: "#444", display: "flex", justifyContent: "space-between" }}>
             <span>Costo c/u: <span style={{ color: "#2C1654" }}>{fmt$(c.total / (num(it.qty) || 1))}</span></span>
             <span>Costo total: <span style={{ color: "#2C1654" }}>{fmt$(c.total)}</span></span>
           </div>
@@ -604,7 +604,7 @@ function ModoBordado({ datos, setDatos, margen, setMargen }) {
           </div>
         </div>
       </div>
-      <div style={{ fontSize: 11, color: "#666", marginBottom: 8, textAlign: "center" }}>
+      <div style={{ fontSize: 12.5, color: "#666", marginBottom: 8, textAlign: "center" }}>
         Costo por unidad: <strong>{fmt$(costoUnit)}</strong> · Costo total: <strong>{fmt$(costoTotal)}</strong>
       </div>
       <BloqueTotales
@@ -659,7 +659,7 @@ function ModoCuello({ datos, setDatos, margen, setMargen, costos }) {
           </div>
         </div>
       </div>
-      <div style={{ fontSize: 11, color: "#666", marginBottom: 8, textAlign: "center" }}>
+      <div style={{ fontSize: 12.5, color: "#666", marginBottom: 8, textAlign: "center" }}>
         Costo total: <strong>{fmt$(costoTotal)}</strong>
       </div>
       <BloqueTotales
@@ -694,23 +694,23 @@ function BloqueTotales({ costoTotal, precioSugerido, margen, setMargen, totalQty
             border: "1.5px solid " + (margen === m ? "#28A745" : "#e0e0e0"),
             background: margen === m ? "#28A745" : "#fff",
             color: margen === m ? "#fff" : "#666",
-            fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+            fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
           }}>{m}%</button>
         ))}
         <input type="number" min="0" max="500" value={margen}
           onChange={e => setMargen(parseInt(e.target.value) || 0)}
-          style={{ width: 60, padding: "5px 8px", borderRadius: 16, border: "1.5px solid #e0e0e0", textAlign: "center", fontSize: 12, fontWeight: 700, fontFamily: "inherit" }}
+          style={{ width: 60, padding: "5px 8px", borderRadius: 16, border: "1.5px solid #e0e0e0", textAlign: "center", fontSize: 13, fontWeight: 700, fontFamily: "inherit" }}
         />
       </div>
       <div style={{ marginTop: 10, padding: 12, background: "#E8F5E9", border: "2px solid #28A745", borderRadius: 10 }}>
         <div style={LBL}>Precio sugerido (IVA incluido 13%)</div>
         <div style={{ fontSize: 24, fontWeight: 900, color: "#1A5F33" }}>{fmt$(conIVA)}</div>
         {totalQty > 0 && (
-          <div style={{ fontSize: 12, color: "#1A5F33" }}>
+          <div style={{ fontSize: 13, color: "#1A5F33" }}>
             <strong>{fmt$(conIVA / totalQty)}</strong> por unidad ({totalQty} {totalQty === 1 ? "prenda" : "prendas"})
           </div>
         )}
-        <div style={{ marginTop: 4, fontSize: 11, color: "#555" }}>
+        <div style={{ marginTop: 4, fontSize: 12.5, color: "#555" }}>
           Sin IVA: {fmt$(precioSugerido)} · IVA (13%): {fmt$(ivaAmt)}
         </div>
       </div>
@@ -1008,7 +1008,7 @@ export default function EstimadorPrecio({
               flex: 1, padding: "8px 4px", borderRadius: 8, border: "none",
               background: modo === m.id ? "#9B59B6" : "transparent",
               color: modo === m.id ? "#fff" : "#666",
-              fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit",
+              fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
             }}>
               {m.label}
             </button>
@@ -1022,14 +1022,14 @@ export default function EstimadorPrecio({
             background: "#FFF8E1", border: "1px solid #FFD54F",
             borderRadius: 8, padding: "6px 10px", marginBottom: 8, gap: 8,
           }}>
-            <span style={{ fontSize: 11, color: "#795548", fontWeight: 600 }}>
+            <span style={{ fontSize: 12.5, color: "#795548", fontWeight: 600 }}>
               📋 Borrador guardado — continuando donde lo dejaste
             </span>
             <button
               onClick={limpiarBorrador}
               style={{
                 padding: "3px 8px", borderRadius: 6, border: "1px solid #BCAAA4",
-                background: "#fff", color: "#795548", fontSize: 10,
+                background: "#fff", color: "#795548", fontSize: 12,
                 fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap",
               }}
             >
@@ -1051,14 +1051,14 @@ export default function EstimadorPrecio({
         {/* CLIENTE (para guardar cotización formal) */}
         <div style={{ marginTop: 12, padding: 12, background: "#F3E5F5", borderRadius: 10, border: "1.5px solid #d4b3df" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-            <div style={{ fontSize: 11, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", letterSpacing: .5 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: "#9B59B6", textTransform: "uppercase", letterSpacing: .5 }}>
               👤 Cliente (para guardar cotización)
             </div>
             {contactPickerOK && (
               <button onClick={tomarDeContactos} title="Importar desde mis contactos del teléfono" style={{
                 padding: "4px 10px", borderRadius: 6,
                 border: "1.5px solid #9B59B6", background: "#fff",
-                color: "#9B59B6", fontWeight: 800, fontSize: 11,
+                color: "#9B59B6", fontWeight: 800, fontSize: 12.5,
                 cursor: "pointer", fontFamily: "inherit",
               }}>
                 📒 Contactos
@@ -1093,12 +1093,12 @@ export default function EstimadorPrecio({
                       style={{
                         display: "block", width: "100%", textAlign: "left",
                         padding: "6px 10px", border: "none", background: "#fff",
-                        cursor: "pointer", fontSize: 12, fontFamily: "inherit",
+                        cursor: "pointer", fontSize: 13, fontFamily: "inherit",
                         borderBottom: "1px solid #f5f5f5",
                       }}
                     >
                       <strong>{c.nombre}</strong>
-                      {c.telefono && <span style={{ color: "#888", fontSize: 11, marginLeft: 6 }}>📱 {c.telefono}</span>}
+                      {c.telefono && <span style={{ color: "#888", fontSize: 12.5, marginLeft: 6 }}>📱 {c.telefono}</span>}
                     </button>
                   ))}
                 </div>
@@ -1135,7 +1135,7 @@ export default function EstimadorPrecio({
           <button onClick={copiar} style={{
             flex: "1 1 100px", padding: "10px", borderRadius: 8,
             border: "1.5px solid #9B59B6", background: "#fff",
-            color: "#9B59B6", fontWeight: 800, fontSize: 12,
+            color: "#9B59B6", fontWeight: 800, fontSize: 13,
             cursor: "pointer", fontFamily: "inherit",
           }}>
             📋 Copiar
@@ -1143,7 +1143,7 @@ export default function EstimadorPrecio({
           {onAplicar && (
             <button onClick={aplicar} style={{
               flex: "1 1 100px", padding: "10px", borderRadius: 8, border: "none",
-              background: "#9B59B6", color: "#fff", fontWeight: 800, fontSize: 12,
+              background: "#9B59B6", color: "#fff", fontWeight: 800, fontSize: 13,
               cursor: "pointer", fontFamily: "inherit",
             }}>
               📦 Usar precio
@@ -1152,7 +1152,7 @@ export default function EstimadorPrecio({
           {onGuardarCotizacion && (
             <button onClick={guardarCotizacion}
               disabled={!cliente.trim()}
-              title={cliente.trim() ? "Guarda como cotización y abre el PDF formal" : "Escribe el nombre del cliente primero"}
+              title={cliente.trim() ? "Guarda como cotización y abre el PDF formal" : "Escriba primero el nombre del cliente"}
               style={{
                 flex: "1 1 100%", padding: "12px", borderRadius: 8, border: "none",
                 background: cliente.trim() ? "#27AE60" : "#bbb",

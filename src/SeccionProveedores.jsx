@@ -13,7 +13,7 @@ const INP = {
   fontSize: 14, outline: "none", boxSizing: "border-box", background: "#FAFAFA", fontFamily: "inherit",
 };
 const LBL = {
-  fontSize: 10, fontWeight: 700, color: "#888", marginBottom: 3, display: "block",
+  fontSize: 12, fontWeight: 700, color: "#888", marginBottom: 3, display: "block",
   textTransform: "uppercase", letterSpacing: 0.4,
 };
 const BTN = (bg = "#9B59B6", disabled = false) => ({
@@ -50,7 +50,7 @@ function FormProveedor({ inicial, onGuardar, onCerrar }) {
       onClick={onCerrar}>
       <div onClick={e => e.stopPropagation()}
         style={{ background: "#fff", borderRadius: "16px 16px 0 0", width: "100%", maxWidth: 560, maxHeight: "92vh", overflow: "auto", padding: 18 }}>
-        <h2 style={{ margin: "0 0 12px", fontSize: 16, color: "#2C1654", fontFamily: "Georgia,serif" }}>
+        <h2 style={{ margin: "0 0 12px", fontSize: 18, color: "#2C1654", fontWeight: 800 }}>
           {p.id ? "✏️ Editar proveedor" : "🏭 Nuevo proveedor"}
         </h2>
         <div style={{ display: "grid", gap: 10 }}>
@@ -62,7 +62,7 @@ function FormProveedor({ inicial, onGuardar, onCerrar }) {
                 const on = p.rubros.includes(r);
                 return (
                   <button key={r} type="button" onClick={() => toggleRubro(r)}
-                    style={{ padding: "6px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                    style={{ padding: "6px 10px", borderRadius: 20, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                       border: "1.5px solid " + (on ? "#9B59B6" : "#ddd"), background: on ? "#9B59B6" : "#fff", color: on ? "#fff" : "#555" }}>
                     {r}
                   </button>
@@ -112,15 +112,15 @@ function TarjetaProveedor({ p, onEditar, onBorrar, onContacto }) {
           <div style={{ fontSize: 15, fontWeight: 800, color: "#2C1654" }}>{p.nombre}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 4 }}>
             {p.rubros.map(r => (
-              <span key={r} style={{ fontSize: 10, fontWeight: 700, background: "#F3E8FA", color: "#7D3C98", borderRadius: 10, padding: "2px 8px" }}>{r}</span>
+              <span key={r} style={{ fontSize: 12, fontWeight: 700, background: "#F3E8FA", color: "#7D3C98", borderRadius: 10, padding: "2px 8px" }}>{r}</span>
             ))}
           </div>
           {(p.ciudad || p.direccion) && (
-            <div style={{ fontSize: 12, color: "#666", marginTop: 6 }}>📍 {[p.direccion, p.ciudad].filter(Boolean).join(" · ")}</div>
+            <div style={{ fontSize: 13, color: "#666", marginTop: 6 }}>📍 {[p.direccion, p.ciudad].filter(Boolean).join(" · ")}</div>
           )}
-          {p.precios && <div style={{ fontSize: 12, color: "#1B5E20", marginTop: 4, whiteSpace: "pre-wrap" }}>💲 {p.precios}</div>}
-          {p.notas && <div style={{ fontSize: 12, color: "#888", marginTop: 4, whiteSpace: "pre-wrap" }}>📝 {p.notas}</div>}
-          {p.ultimoContacto && <div style={{ fontSize: 11, color: "#aaa", marginTop: 4 }}>Último contacto: {p.ultimoContacto}</div>}
+          {p.precios && <div style={{ fontSize: 13, color: "#1B5E20", marginTop: 4, whiteSpace: "pre-wrap" }}>💲 {p.precios}</div>}
+          {p.notas && <div style={{ fontSize: 13, color: "#888", marginTop: 4, whiteSpace: "pre-wrap" }}>📝 {p.notas}</div>}
+          {p.ultimoContacto && <div style={{ fontSize: 12.5, color: "#77727F", marginTop: 4 }}>Último contacto: {p.ultimoContacto}</div>}
         </div>
         <button onClick={() => onEditar(p)} title="Editar"
           style={{ border: "none", background: "transparent", fontSize: 16, cursor: "pointer" }}>✏️</button>
@@ -141,7 +141,7 @@ function TarjetaProveedor({ p, onEditar, onBorrar, onContacto }) {
           <a href={"mailto:" + p.correo} style={{ ...BTN("#7F8C8D"), padding: "8px 14px", fontSize: 13, textDecoration: "none" }}>✉️</a>
         )}
         <span style={{ flex: 1 }} />
-        <button onClick={() => onBorrar(p)} style={{ border: "none", background: "transparent", color: "#bbb", fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>
+        <button onClick={() => onBorrar(p)} style={{ border: "none", background: "transparent", color: "#827D8A", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
           🗑️ quitar
         </button>
       </div>
@@ -212,7 +212,7 @@ export default function SeccionProveedores() {
             const on = rubro === r;
             return (
               <button key={r} onClick={() => setRubro(r)}
-                style={{ padding: "5px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                style={{ padding: "5px 10px", borderRadius: 20, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                   border: "1.5px solid " + (on ? "#2C1654" : "#ddd"), background: on ? "#2C1654" : "#fff", color: on ? "#fff" : "#555" }}>
                 {r === "todos" ? "Todos" : r}
               </button>
@@ -222,12 +222,12 @@ export default function SeccionProveedores() {
       )}
 
       {cargando ? (
-        <div style={{ color: "#aaa", fontSize: 13, padding: 20, textAlign: "center" }}>⏳ Cargando proveedores...</div>
+        <div style={{ color: "#77727F", fontSize: 13, padding: 20, textAlign: "center" }}>⏳ Cargando proveedores...</div>
       ) : vis.length === 0 ? (
         <div style={{ background: "#fff", borderRadius: 14, padding: 36, textAlign: "center", border: "2px dashed #e0e0e0" }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>🏭</div>
           <div style={{ fontSize: 14, color: "#666" }}>
-            {lista.length === 0 ? "Todavía no hay proveedores. Agregá el primero." : "Ninguno coincide con la búsqueda."}
+            {lista.length === 0 ? "Todavía no hay proveedores. Agregue el primero." : "Ninguno coincide con la búsqueda."}
           </div>
         </div>
       ) : (

@@ -236,7 +236,7 @@ import {
   itemsResumen,
   PEDIDO_BASE,
 } from "./lib/dominio.js";
-import { diasPara } from "./lib/fechas.js";
+import { diasPara, fechaCorta } from "./lib/fechas.js";
 import { EMPRESA } from "./lib/empresa.js";
 import { nombrePDF } from "./lib/pdfNombre.js";
 import { guardarSnapshot as guardarSnapshotEdicion } from "./lib/edicionReciente.js";
@@ -299,6 +299,8 @@ function App() {
   const [huellaLock, setHuellaLock] = useState(null); // { rol, nombre }
   const [seccion, setSec] = useState("pedidos");
   const [modoProduccion, setModoProduccion] = useState(false);
+  // Hay sesión guardada pero no hubo señal para comprobar al usuario al abrir.
+  const [sinConexionInicio, setSinConexionInicio] = useState(false);
 
   // Al cargar: recuperar sesion previa de localStorage. Si el rol es
   // admin, entra directo. Si es operario, mostramos PantallaLogin paso
@@ -309,18 +311,34 @@ function App() {
     let cancelado = false;
     (async () => {
       const { recogerSesionDesdeURL, sesionActualConRefresh, cerrarSesion } = await import("./lib/auth.js");
-      const { buscarUsuarioPorEmail } = await import("./lib/usuarios.js");
+      const { consultarUsuarioPorEmail } = await import("./lib/usuarios.js");
+      const { recordarUsuarioValidado, usuarioValidadoReciente } = await import("./lib/sesionLocal.js");
       let s = await recogerSesionDesdeURL();
       if (!s) s = await sesionActualConRefresh();
       if (!s?.user?.email || cancelado) return;
       // Re-validar contra whitelist en cada arranque (admin pudo
       // desactivar al usuario después del último login).
-      const wl = await buscarUsuarioPorEmail(s.user.email);
-      if (!wl || !wl.activo) {
-        await cerrarSesion();
-        return;
-      }
+      const consulta = await consultarUsuarioPorEmail(s.user.email);
       if (cancelado) return;
+      let wl;
+      if (consulta.ok) {
+        wl = consulta.usuario;
+        // El servidor contestó y la persona ya no está autorizada: se cierra.
+        if (!wl || !wl.activo) {
+          await cerrarSesion();
+          return;
+        }
+        recordarUsuarioValidado({ email: s.user.email, rol: wl.rol, nombre: wl.nombre, modulos: wl.modulos });
+      } else {
+        // No se pudo preguntar (sin señal). NO se cierra la sesión — antes sí,
+        // y abrir la app sin señal obligaba a pedir otro código por correo.
+        // Se entra con lo último que el servidor confirmó, si es reciente.
+        wl = usuarioValidadoReciente(s.user.email);
+        if (!wl) {
+          setSinConexionInicio(true);
+          return;
+        }
+      }
       const u = { ...s.user, rol: wl.rol, nombre: wl.nombre, modulos: wl.modulos };
       setSesionUser(u);
       let rolFinal;
@@ -702,7 +720,7 @@ function App() {
     } catch (err) {
       setSync("error");
       setPendienteSync(p);
-      const msg = err && err.name === "AbortError" ? "Servidor no responde. El pedido quedó local — sincronizará cuando vuelva la red." : "Error al guardar. Revisá la conexión.";
+      const msg = err && err.name === "AbortError" ? "El servidor no responde. El pedido quedó guardado en este aparato y se sube solo cuando vuelva la señal." : "No se pudo guardar. Revise la conexión.";
       pushToast(msg, "error", 5000);
     }
   }
@@ -719,7 +737,7 @@ function App() {
       pushToast("Sincronizado ✓", "success");
     } catch (err) {
       setSync("error");
-      pushToast("Sigue sin conexión. Reintentá en un momento.", "error", 4000);
+      pushToast("Sigue sin conexión. Reintente en un momento.", "error", 4000);
     }
   }
   function upsertClienteLocal(nombre, extra = {}) {
@@ -787,7 +805,7 @@ function App() {
       setPedidos(prev => prev.map(p => p.id === id ? { ...p, estatus: estatusPrevio } : p));
       return;
     }
-    pushUndo(`Estatus → ${est}`, async () => {
+    pushUndo(`N.º ${String(id).padStart(4, "0")} pasó a «${est}»`, async () => {
       setPedidos(prev => prev.map(p => p.id === id ? { ...p, estatus: estatusPrevio } : p));
       await dbParche(id, { estatus: estatusPrevio });
     });
@@ -829,7 +847,13 @@ function App() {
     setPedidos(prev => prev.map(x => x.id === p.id ? actualizado : x));
     setModalArchivar(null);
     const ok = await dbParche(p.id, cambios);
-    if (ok) pushToast(`Archivado: entregado el ${cambios.fechaEntregaReal} ✓`, "success");
+    if (!ok) {
+      // No se guardó (dbParche ya avisó): la lista vuelve a como estaba, para
+      // que no quede «Entregado» en pantalla sin estarlo de verdad.
+      setPedidos(prev => prev.map(x => x.id === p.id ? { ...x, estatus: p.estatus, fechaEntregaReal: p.fechaEntregaReal ?? null } : x));
+      return;
+    }
+    pushToast(`N.º ${String(p.id).padStart(4, "0")} quedó entregado el ${fechaCorta(cambios.fechaEntregaReal)} ✓`, "success");
   }
   // Qué sale en la lista, en qué orden y cuántos hay en cada filtro: una sola
   // regla, probada, en lib/listaPedidos.js.
@@ -895,7 +919,7 @@ function App() {
   );
   if (!rolBase) return (
     <>
-      <PantallaLogin onLogin={setRol} />
+      <PantallaLogin onLogin={setRol} sinConexion={sinConexionInicio} />
       <Toaster />
       <ConfirmDialog />
     </>
@@ -972,7 +996,7 @@ function App() {
             <span style={{ fontSize: 18 }}>⚠️</span>
             <span style={{ flex: 1, lineHeight: 1.35 }}>
               El pedido N°{String(pendienteSync.id).padStart(4, "0")} se guardó
-              solo en este dispositivo — no llegó al servidor. Revisá tu
+              solo en este aparato: todavía no llegó al servidor. Revise la
               conexión.
             </span>
             <button
@@ -984,7 +1008,7 @@ function App() {
                 background: "#DC3545",
                 color: "#fff",
                 fontWeight: 800,
-                fontSize: 12,
+                fontSize: 13,
                 cursor: "pointer",
                 whiteSpace: "nowrap",
               }}
@@ -1154,7 +1178,7 @@ function App() {
         {seccion === "papelera" && esAdmin && (
           <Suspense
             fallback={
-              <div style={{ padding: 32, textAlign: "center", color: "#999" }}>
+              <div style={{ padding: 32, textAlign: "center", color: "#6F6A78" }}>
                 ⏳ Cargando papelera...
               </div>
             }
@@ -1536,7 +1560,7 @@ function App() {
           }}
           onWhatsApp={() => {
             copiarWA(detalle, esAdmin);
-            pushToast("Mensaje de WhatsApp copiado — pegalo en el chat", "success");
+            pushToast("Mensaje de WhatsApp copiado. Péguelo en el chat.", "success");
           }}
           onExportarPDF={() => exportarPedidoPDF(detalle, "confeccion")}
           onImprimirProduccion={(opts) => imprimirProduccion(detalle, pedidos, opts)}

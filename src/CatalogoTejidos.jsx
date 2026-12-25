@@ -64,7 +64,7 @@ export default function CatalogoTejidos({ onClose }) {
                   border: act ? "1.5px solid #B85C00" : "1.5px solid #e0e0e0",
                   background: act ? "#B85C00" : "#fff",
                   color: act ? "#fff" : "#777",
-                  fontWeight: act ? 700 : 500, fontSize: 11, fontFamily: "inherit",
+                  fontWeight: act ? 700 : 500, fontSize: 12.5, fontFamily: "inherit",
                 }}
               >
                 {c} <span style={{ opacity: 0.7 }}>{cnt}</span>
@@ -82,9 +82,9 @@ export default function CatalogoTejidos({ onClose }) {
             ))}
           </div>
         ) : lista.length === 0 ? (
-          <div style={{ textAlign: "center", padding: 50, color: "#ccc" }}>
+          <div style={{ textAlign: "center", padding: 50, color: "#8C8794" }}>
             <div style={{ fontSize: 40, marginBottom: 8 }}>🧶</div>
-            <div style={{ fontSize: 14, color: "#aaa" }}>
+            <div style={{ fontSize: 14, color: "#77727F" }}>
               {tejidos.length === 0 ? "El catálogo está vacío" : "Sin resultados para esa búsqueda"}
             </div>
           </div>
@@ -112,11 +112,11 @@ export default function CatalogoTejidos({ onClose }) {
           )}
           <div style={{ background: "#fff", borderRadius: 12, padding: "12px 18px", marginTop: 12, maxWidth: 420, textAlign: "center" }} onClick={e => e.stopPropagation()}>
             <div style={{ fontWeight: 800, color: "#B85C00", fontSize: 14 }}>{zoom.nombre}</div>
-            <div style={{ fontSize: 12, color: "#666", marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: "#666", marginTop: 4 }}>
               {zoom.agujas ? `${zoom.agujas} agujas × ${zoom.filas} filas` : "Sin datos técnicos"}
             </div>
             {zoom.notas && (
-              <div style={{ fontSize: 11, color: "#999", marginTop: 6, fontStyle: "italic", lineHeight: 1.4 }}>{zoom.notas}</div>
+              <div style={{ fontSize: 12.5, color: "#6F6A78", marginTop: 6, fontStyle: "italic", lineHeight: 1.4 }}>{zoom.notas}</div>
             )}
             <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 10, flexWrap: "wrap" }}>
               {zoom.archivoPdsUrl && <BotonDescarga url={zoom.archivoPdsUrl} label="⬇️ .pds" />}
@@ -147,23 +147,23 @@ function CardTejido({ t, onZoom }) {
         {t.previewUrl ? (
           <img src={t.previewUrl} alt={t.nombre} loading="lazy" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
         ) : (
-          <div style={{ textAlign: "center", color: "#ccc" }}>
+          <div style={{ textAlign: "center", color: "#8C8794" }}>
             <div style={{ fontSize: 30 }}>🧶</div>
-            <div style={{ fontSize: 9, fontWeight: 700 }}>Sin vista previa</div>
+            <div style={{ fontSize: 11, fontWeight: 700 }}>Sin vista previa</div>
           </div>
         )}
       </div>
       <div style={{ padding: "8px 10px", flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 700, color: "#333", lineHeight: 1.25 }}>{t.nombre}</div>
-        <div style={{ fontSize: 10, color: "#999" }}>
+        <div style={{ fontSize: 12.5, fontWeight: 700, color: "#333", lineHeight: 1.25 }}>{t.nombre}</div>
+        <div style={{ fontSize: 12, color: "#6F6A78" }}>
           {t.agujas ? `${t.agujas} ag × ${t.filas} filas` : "—"}
         </div>
         <div style={{ display: "flex", gap: 4, marginTop: "auto", flexWrap: "wrap", alignItems: "center" }}>
-          <span style={{ fontSize: 9, fontWeight: 700, color: "#B85C00", background: "#FFF4E6", borderRadius: 5, padding: "2px 6px" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "#B85C00", background: "#FFF4E6", borderRadius: 5, padding: "2px 6px" }}>
             {t.categoria}
           </span>
           {t.talla && (
-            <span style={{ fontSize: 9, fontWeight: 700, color: "#1A5276", background: "#EBF5FB", borderRadius: 5, padding: "2px 6px" }}>
+            <span style={{ fontSize: 11, fontWeight: 700, color: "#1A5276", background: "#EBF5FB", borderRadius: 5, padding: "2px 6px" }}>
               {t.talla}
             </span>
           )}
@@ -180,7 +180,7 @@ function BotonDescarga({ url, label }) {
       download
       target="_blank"
       rel="noreferrer"
-      style={{ fontSize: 11, color: "#B85C00", background: "#FFF4E6", border: "1.5px solid #B85C0044", padding: "5px 10px", borderRadius: 7, textDecoration: "none", fontWeight: 700 }}
+      style={{ fontSize: 12.5, color: "#B85C00", background: "#FFF4E6", border: "1.5px solid #B85C0044", padding: "5px 10px", borderRadius: 7, textDecoration: "none", fontWeight: 700 }}
     >
       {label}
     </a>

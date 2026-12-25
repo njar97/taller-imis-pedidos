@@ -177,7 +177,7 @@ async function crearFila(tabla, obj, maxIntentos = 6) {
       id = siguiente;
     }
   }
-  throw new Error(`No encontré un id libre en ${tabla} tras ${maxIntentos} intentos`);
+  throw new Error(`No se encontró un número libre en ${tabla} tras ${maxIntentos} intentos`);
 }
 
 // Soft-delete: marca deleted_at = now() en vez de DELETE.

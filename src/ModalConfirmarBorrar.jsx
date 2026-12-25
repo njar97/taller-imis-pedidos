@@ -1,6 +1,6 @@
-// Modal de confirmación "¿eliminar pedido?" (admin-only).
-// La acción es destructiva (soft-delete pero recuperable solo desde papelera),
-// por eso se pide confirmación explícita.
+// Ventana «¿eliminar este pedido?» (solo administración).
+// No se borra de verdad: pasa a la papelera y de ahí se puede recuperar.
+// Aun así se pregunta, porque el pedido deja de verse en la lista.
 
 export default function ModalConfirmarBorrar({ onCancelar, onConfirmar }) {
   return (
@@ -8,7 +8,7 @@ export default function ModalConfirmarBorrar({ onCancelar, onConfirmar }) {
       style={{
         position: "fixed",
         inset: 0,
-        background: "rgba(0,0,0,0.5)",
+        background: "rgba(20, 12, 40, .6)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -17,44 +17,35 @@ export default function ModalConfirmarBorrar({ onCancelar, onConfirmar }) {
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="¿Eliminar este pedido?"
         style={{
-          background: "#fff",
-          borderRadius: 14,
-          padding: 28,
-          maxWidth: 340,
+          background: "var(--superficie)",
+          borderRadius: 20,
+          padding: "24px 20px 18px",
+          maxWidth: 360,
           textAlign: "center",
           width: "100%",
+          boxShadow: "var(--sombra-alta)",
         }}
       >
-        <div style={{ fontSize: 44, marginBottom: 10 }}>🗑️</div>
-        <h3 style={{ margin: "0 0 8px", color: "#2C1654" }}>
-          ¿Eliminar pedido?
+        <div style={{ fontSize: 40, marginBottom: 8 }} aria-hidden="true">🗑️</div>
+        <h3 style={{ margin: "0 0 8px", color: "var(--marca)", fontSize: 19, fontWeight: 800 }}>
+          ¿Eliminar este pedido?
         </h3>
-        <p style={{ color: "#888", fontSize: 14, margin: "0 0 20px" }}>
-          Se moverá a la papelera; podés deshacerlo en los siguientes segundos o recuperarlo después desde Papelera.
+        <p style={{ color: "var(--texto-2)", fontSize: 14.5, lineHeight: 1.4, margin: "0 0 18px" }}>
+          Pasa a la papelera. Se puede deshacer en los próximos segundos o recuperar después desde «Papelera».
         </p>
-        <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
-          <button onClick={onCancelar} style={btnStyle("#aaa")}>
-            Cancelar
+        <div style={{ display: "flex", gap: 10 }}>
+          <button type="button" className="ti-btn" style={{ flex: 1 }} onClick={onCancelar}>
+            No, dejarlo
           </button>
-          <button onClick={onConfirmar} style={btnStyle("#E63946")}>
+          <button type="button" className="ti-btn rojo" style={{ flex: 1 }} onClick={onConfirmar}>
             Sí, eliminar
           </button>
         </div>
       </div>
     </div>
   );
-}
-
-function btnStyle(bg) {
-  return {
-    padding: "10px 20px",
-    borderRadius: 8,
-    border: "none",
-    background: bg,
-    color: "#fff",
-    cursor: "pointer",
-    fontWeight: 700,
-    fontSize: 14,
-  };
 }

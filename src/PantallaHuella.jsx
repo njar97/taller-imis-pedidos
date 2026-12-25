@@ -1,22 +1,13 @@
-// Candado biométrico al abrir la app. Se muestra cuando hay sesión
-// guardada Y la huella está activada: el usuario toca el sensor y entra
-// sin código. Fallback: "entrar con código por email" cierra la sesión
-// y devuelve al login OTP normal (y desactiva la huella para que no
-// vuelva a pedirla con la sesión nueva hasta que la reactive).
+// Candado de huella al abrir la app. Se muestra cuando hay sesión guardada
+// Y la huella está activada: la persona toca el sensor y entra sin código.
+// Salida de emergencia: "Entrar con código por correo" cierra la sesión y
+// vuelve a la entrada normal (y desactiva la huella para que no la vuelva
+// a pedir con la sesión nueva hasta que la reactive).
 
 import { TALLER } from "./lib/constants.js";
 import { verificarHuella, desactivarHuella } from "./lib/biometria.js";
 
 import { useState, useEffect, useRef } from "react";
-
-const wrap = {
-  minHeight: "100vh",
-  background: "linear-gradient(135deg,#1a0a35,#2C1654,#3d2070)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: 24,
-};
 
 export default function PantallaHuella({ nombre, onOk, onUsarEmail }) {
   const [estado, setEstado] = useState("idle"); // idle | pidiendo | error
@@ -29,11 +20,11 @@ export default function PantallaHuella({ nombre, onOk, onUsarEmail }) {
     const r = await verificarHuella();
     if (r.ok) { onOk(); return; }
     setEstado("error");
-    setError(r.cancelado ? null : (r.error || "No se pudo verificar"));
+    setError(r.cancelado ? null : (r.error || "No se pudo comprobar la huella"));
   }
 
-  // Primer intento automático al montar. Si el navegador exige gesto de
-  // usuario (Safari), falla silencioso y queda el botón.
+  // Primer intento automático al abrir. Si el navegador exige que la persona
+  // toque algo primero (Safari), falla en silencio y queda el botón.
   useEffect(() => {
     if (intentoAuto.current) return;
     intentoAuto.current = true;
@@ -41,46 +32,45 @@ export default function PantallaHuella({ nombre, onOk, onUsarEmail }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const pidiendo = estado === "pidiendo";
+
   return (
-    <div style={wrap}>
-      <div style={{ width: "100%", maxWidth: 380, textAlign: "center" }}>
-        <div style={{ fontSize: 52, marginBottom: 8 }}>🧵</div>
-        <div style={{ fontSize: 24, fontWeight: 900, color: "#fff", fontFamily: "Georgia,serif" }}>{TALLER}</div>
-        <div style={{ fontSize: 13, color: "#9B59B6", marginTop: 6, marginBottom: 30 }}>
-          Hola{nombre ? " " + nombre.split(" ")[0] : ""}, desbloqueá con tu huella
-        </div>
+    <div className="ti-acceso">
+      <div className="ti-acceso-cab">
+        <div className="marca" aria-hidden="true">TI</div>
+        <div className="nombre">{TALLER}</div>
+        <div className="sub">Pedidos del taller</div>
+      </div>
+      <div className="ti-acceso-cuerpo">
+        <div className="ti-acceso-tarjeta" style={{ textAlign: "center" }}>
+          <h2>Hola{nombre ? " " + nombre.split(" ")[0] : ""}</h2>
+          <p>Ponga su huella para entrar.</p>
 
-        <button
-          onClick={pedir}
-          disabled={estado === "pidiendo"}
-          style={{
-            width: 120, height: 120, borderRadius: "50%", margin: "0 auto",
-            border: "3px solid #9B59B6",
-            background: estado === "pidiendo" ? "#3a1f6b" : "rgba(155,89,182,0.15)",
-            fontSize: 52, cursor: estado === "pidiendo" ? "wait" : "pointer",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}
-          aria-label="Entrar con huella"
-        >
-          {estado === "pidiendo" ? "⏳" : "👆"}
-        </button>
-        <div style={{ fontSize: 12, color: "#9B59B6", marginTop: 14, minHeight: 18 }}>
-          {estado === "pidiendo" ? "Esperando el sensor..." : "Tocá para usar la huella"}
-        </div>
-        {error && (
-          <div style={{ fontSize: 12, color: "#FF8A8A", marginTop: 6 }}>{error}</div>
-        )}
+          <button
+            type="button"
+            className={"ti-acceso-huella" + (pidiendo ? " pidiendo" : "")}
+            onClick={pedir}
+            disabled={pidiendo}
+            aria-label="Entrar con huella"
+          >
+            {pidiendo ? "⏳" : "👆"}
+          </button>
+          <div style={{ fontSize: 15.5, fontWeight: 700, color: "var(--texto-2)", marginTop: 14, minHeight: 22 }}>
+            {pidiendo ? "Esperando el sensor…" : "Toque el círculo para usar la huella"}
+          </div>
+          {error && (
+            <div style={{ fontSize: 15, color: "var(--peligro)", marginTop: 6, fontWeight: 600 }}>{error}</div>
+          )}
 
-        <button
-          onClick={() => { desactivarHuella(); onUsarEmail(); }}
-          style={{
-            marginTop: 30, padding: "10px 18px", background: "transparent",
-            border: "1px solid #3a1f6b", color: "#9B59B6", borderRadius: 8,
-            cursor: "pointer", fontSize: 12, fontFamily: "inherit",
-          }}
-        >
-          📧 Entrar con código por email
-        </button>
+          <button
+            type="button"
+            className="ti-btn bloque"
+            style={{ marginTop: 22 }}
+            onClick={() => { desactivarHuella(); onUsarEmail(); }}
+          >
+            📧 Entrar con código por correo
+          </button>
+        </div>
       </div>
     </div>
   );
