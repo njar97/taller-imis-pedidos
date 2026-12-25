@@ -7,6 +7,8 @@ import { _subscribeToasts, _getToasts, _subscribeConfirm, _getConfirm, _clearCon
 import { comprimirImagen, imgSrc } from "./imagenes.js";
 import { copiarWA } from "./whatsapp.js";
 import { hoy, sumarDias } from "./fechas.js";
+import { dinero } from "./dominio.js";
+import { METODOS_PAGO } from "./constants.js";
 
 import { useState, useEffect, useRef } from "react";
 
@@ -67,6 +69,43 @@ function useConfirm() {
   return _getConfirm();
 }
 
+// «¿Ya le pagaron?» — sale al marcar «Entregado» algo que tiene saldo.
+function DialogoCobro({ datos, onResponder }) {
+  const [metodo, setMetodo] = useState(METODOS_PAGO[0]);
+  const numero = datos.numero ? `N.º ${String(datos.numero).padStart(4, "0")}` : "";
+  return (
+    <div className="ti-confirma-velo" onClick={() => onResponder(null)}>
+      <div className="ti-confirma" role="alertdialog" aria-modal="true" aria-label="¿Ya le pagaron?" onClick={e => e.stopPropagation()}>
+        <h3>¿Ya le pagaron?</h3>
+        <div className="msg" style={{ marginBottom: 14 }}>
+          <div style={{ overflowWrap: "anywhere" }}>{[numero, datos.cliente].filter(Boolean).join(" · ")}</div>
+          <div className="ti-cobro-falta">Faltan {dinero(datos.saldo)}</div>
+          <div>de un total de {dinero(datos.total)}</div>
+        </div>
+        <div className="ti-cobro-rotulo" id="ti-cobro-como">¿Cómo pagó?</div>
+        <div className="ti-cobro-metodos" role="radiogroup" aria-labelledby="ti-cobro-como">
+          {METODOS_PAGO.map(m => (
+            <button key={m} type="button" role="radio" aria-checked={metodo === m} className={"ti-pastilla" + (metodo === m ? " activa" : "")} onClick={() => setMetodo(m)}>
+              {m}
+            </button>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <button type="button" className="ti-btn verde bloque" onClick={() => onResponder({ pagado: true, metodo })}>
+            Sí, anotar el pago
+          </button>
+          <button type="button" className="ti-btn suave bloque" onClick={() => onResponder({ pagado: false })}>
+            Todavía no, queda por cobrar
+          </button>
+          <button type="button" className="ti-btn fantasma bloque" onClick={() => onResponder(null)}>
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function ConfirmDialog() {
   const c = useConfirm();
   if (!c) return null;
@@ -75,6 +114,7 @@ export function ConfirmDialog() {
     _clearConfirm();
     resolver(v);
   };
+  if (c.tipo === "cobro") return <DialogoCobro datos={c} onResponder={close} />;
   return (
     <div className="ti-confirma-velo" onClick={() => close(false)}>
       <div className="ti-confirma" role="alertdialog" aria-modal="true" onClick={e => e.stopPropagation()}>

@@ -6,7 +6,9 @@ import { CUEL_E, CUEL_EC } from "./lib/constants.js";
 import { dbCuelBorrar as gsCuelBorrar, dbCuelCrear as gsCuelCrear, dbCuelGuardar as gsCuelGuardar } from "./lib/db.js";
 import { guardarSeguro, vaciarCola } from "./lib/colaGuardado.js";
 import { pushToast } from "./lib/feedback.js";
+import { debePreguntarPago, preguntarPago } from "./lib/entrega.js";
 import { hoy, diasPara } from "./lib/fechas.js";
+import { saldoPedido } from "./lib/dominio.js";
 import { useDebouncedCallback } from "./lib/hooks.js";
 import { Modal } from "./lib/Modal.jsx";
 import ModalVersionesPedido from "./ModalVersionesPedido.jsx";
@@ -461,11 +463,16 @@ export default function SeccionCuellos({
   const activos = cuellos.filter(c => !["Entregado", "Cancelado"].includes(c.estatus)).length;
   const porCobrar = cuellos
     .filter(c => c.estatus !== "Cancelado" && c.precioT)
-    .reduce((s, c) => s + (parseFloat(c.precioT || 0) - parseFloat(c.anticipo || 0)), 0);
+    .reduce((s, c) => s + saldoPedido(c), 0);
   const conteos = CUEL_E.reduce((a, e) => ({ ...a, [e]: cuellos.filter(c => c.estatus === e).length }), {});
 
   async function guardar(form) {
     const isNuevo = modal === "nuevo";
+    if (debePreguntarPago(form, isNuevo ? null : modal.estatus, form.estatus, esAdmin)) {
+      const pago = await preguntarPago(form);
+      if (!pago) return;
+      form = { ...form, ...pago };
+    }
     const id = isNuevo ? nextCuelId : modal.id;
     const p = { ...form, id, fecha: isNuevo ? hoyC() : (modal.fecha || hoyC()) };
     if (isNuevo) {
@@ -504,9 +511,19 @@ export default function SeccionCuellos({
     gsCuelBorrar(id);
   }
 
-  function cambiarEstatus(id, est) {
+  async function cambiarEstatus(id, est) {
+    // Entregado con saldo: primero se pregunta si ya pagaron.
+    const actual = cuellos.find(c => c.id === id);
+    let pago = {};
+    if (actual && debePreguntarPago(actual, actual.estatus, est, esAdmin)) {
+      pago = await preguntarPago(actual);
+      if (!pago) return;
+      if (pago.abonos) pushToast("Pago anotado ✓", "success");
+    }
+    const cambios = { estatus: est, ...pago };
+    setDetalle(d => (d && d.id === id ? { ...d, ...cambios } : d));
     setCuellos(prev => {
-      const nuevos = prev.map(c => (c.id === id ? { ...c, estatus: est } : c));
+      const nuevos = prev.map(c => (c.id === id ? { ...c, ...cambios } : c));
       guardarSeguro({
         tabla: "taller_cuellos",
         obj: nuevos.find(c => c.id === id),
@@ -638,10 +655,7 @@ export default function SeccionCuellos({
           esAdmin={esAdmin}
           onClose={() => setDetalle(null)}
           onEditar={() => { setModal(detalle); setDetalle(null); }}
-          onCambiarEstatus={est => {
-            setDetalle({ ...detalle, estatus: est });
-            cambiarEstatus(detalle.id, est);
-          }}
+          onCambiarEstatus={est => cambiarEstatus(detalle.id, est)}
           onConfirmar={() => setConfirm(detalle.id)}
           exportarPedidoPDF={exportarPedidoPDF}
           pedidosConf={pedidosConf}
@@ -701,7 +715,7 @@ function TablaCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
       </thead>
       <tbody>
         {lista.map(c => {
-          const saldo = parseFloat(c.precioT || 0) - parseFloat(c.anticipo || 0);
+          const saldo = saldoPedido(c);
           const dias = diasC(c.fechaEntrega);
           const urg = dias !== null && dias <= 2 && !["Entregado", "Cancelado"].includes(c.estatus);
           const col = CUEL_EC[c.estatus] || CUEL_EC["Pendiente"];
@@ -809,7 +823,7 @@ function CardsCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
   return (
     <div className="cards-pedidos" style={{ flexDirection: "column", display: "none" }}>
       {lista.map(cu => {
-        const saldo = parseFloat(cu.precioT || 0) - parseFloat(cu.anticipo || 0);
+        const saldo = saldoPedido(cu);
         const dias = diasC(cu.fechaEntrega);
         const urg = dias !== null && dias <= 2 && !["Entregado", "Cancelado"].includes(cu.estatus);
         const col = CUEL_EC[cu.estatus] || CUEL_EC["Pendiente"];

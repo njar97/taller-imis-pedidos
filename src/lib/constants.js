@@ -88,6 +88,9 @@ export const POSICIONES_BORD = [
 ];
 export const DISENO_EST = ["Pendiente diseñar", "En Wilcom", "Diseño listo", "Diseño del cliente"];
 
+// ── Pagos ────────────────────────────────────────────────
+export const METODOS_PAGO = ["Efectivo", "Transferencia", "Depósito", "Cheque", "Otro"];
+
 // ── Cuellos ──────────────────────────────────────────────
 // Simplificado el 21-may-2026: de 6 estados a 4.
 export const CUEL_E = ["Pendiente", "Tejido", "Listo", "Entregado"];

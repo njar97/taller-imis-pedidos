@@ -7,7 +7,9 @@ import { BORD_E, BORD_EC, DISENO_EST, POSICIONES_BORD, SOPORTES_BORD, TIPO_DOC }
 import { dbBordBorrar as gsBordBorrar, dbBordCrear as gsBordCrear, dbBordGuardar as gsBordGuardar } from "./lib/db.js";
 import { guardarSeguro, vaciarCola } from "./lib/colaGuardado.js";
 import { pushToast } from "./lib/feedback.js";
+import { debePreguntarPago, preguntarPago } from "./lib/entrega.js";
 import { hoy, diasPara } from "./lib/fechas.js";
+import { saldoPedido } from "./lib/dominio.js";
 import { useDebouncedCallback } from "./lib/hooks.js";
 import { Modal } from "./lib/Modal.jsx";
 import ModalVersionesPedido from "./ModalVersionesPedido.jsx";
@@ -888,11 +890,16 @@ export default function SeccionBordados({
   const activos = bordados.filter(b => !["Entregado", "Cancelado"].includes(b.estatus)).length;
   const porCobrar = bordados
     .filter(b => b.estatus !== "Cancelado" && b.precioT)
-    .reduce((s, b) => s + (parseFloat(b.precioT || 0) - parseFloat(b.anticipo || 0)), 0);
+    .reduce((s, b) => s + saldoPedido(b), 0);
   const conteos = BORD_E.reduce((a, e) => ({ ...a, [e]: bordados.filter(b => b.estatus === e).length }), {});
 
   async function guardar(form) {
     const isNuevo = modal === "nuevo";
+    if (debePreguntarPago(form, isNuevo ? null : modal.estatus, form.estatus, esAdmin)) {
+      const pago = await preguntarPago(form);
+      if (!pago) return;
+      form = { ...form, ...pago };
+    }
     const id = isNuevo ? nextBordId : modal.id;
     const p = { ...form, id, fecha: isNuevo ? hoyB() : (modal.fecha || hoyB()) };
     if (isNuevo) {
@@ -934,9 +941,19 @@ export default function SeccionBordados({
     gsBordBorrar(id);
   }
 
-  function cambiarEstatus(id, est) {
+  async function cambiarEstatus(id, est) {
+    // Entregado con saldo: primero se pregunta si ya pagaron.
+    const actual = bordados.find(b => b.id === id);
+    let pago = {};
+    if (actual && debePreguntarPago(actual, actual.estatus, est, esAdmin)) {
+      pago = await preguntarPago(actual);
+      if (!pago) return;
+      if (pago.abonos) pushToast("Pago anotado ✓", "success");
+    }
+    const cambios = { estatus: est, ...pago };
+    setDetalle(d => (d && d.id === id ? { ...d, ...cambios } : d));
     setBordados(prev => {
-      const nuevos = prev.map(b => (b.id === id ? { ...b, estatus: est } : b));
+      const nuevos = prev.map(b => (b.id === id ? { ...b, ...cambios } : b));
       guardarSeguro({
         tabla: "taller_bordados",
         obj: nuevos.find(b => b.id === id),
@@ -1085,10 +1102,7 @@ export default function SeccionBordados({
           esAdmin={esAdmin}
           onClose={() => setDetalle(null)}
           onEditar={() => { setModal(detalle); setDetalle(null); }}
-          onCambiarEstatus={est => {
-            setDetalle({ ...detalle, estatus: est });
-            cambiarEstatus(detalle.id, est);
-          }}
+          onCambiarEstatus={est => cambiarEstatus(detalle.id, est)}
           onConfirmar={() => setConfirm(detalle.id)}
           exportarPedidoPDF={exportarPedidoPDF}
         />
@@ -1185,7 +1199,7 @@ function TablaBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
       </thead>
       <tbody>
         {lista.map(b => {
-          const saldo = parseFloat(b.precioT || 0) - parseFloat(b.anticipo || 0);
+          const saldo = saldoPedido(b);
           const dias = diasB(b.fechaEntrega);
           const urg = dias !== null && dias <= 2 && !["Entregado", "Cancelado"].includes(b.estatus);
           const col = BORD_EC[b.estatus] || BORD_EC["Diseño"];
@@ -1281,7 +1295,7 @@ function CardsBordados({ lista, esAdmin, setDetalle, setModal, setConfirm, cambi
   return (
     <div className="cards-pedidos" style={{ flexDirection: "column", display: "none" }}>
       {lista.map(b => {
-        const saldo = parseFloat(b.precioT || 0) - parseFloat(b.anticipo || 0);
+        const saldo = saldoPedido(b);
         const dias = diasB(b.fechaEntrega);
         const urg = dias !== null && dias <= 2 && !["Entregado", "Cancelado"].includes(b.estatus);
         const col = BORD_EC[b.estatus] || BORD_EC["Diseño"];

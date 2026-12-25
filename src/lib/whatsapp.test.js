@@ -113,6 +113,13 @@ describe("mensajeWA — modo admin vs no-admin", () => {
     expect(msg).not.toContain("Saldo pendiente");
   });
 
+  it("admin: lo pagado sale de la lista de abonos, no solo del anticipo", () => {
+    const abonos = [{ id: 1, monto: 150 }, { id: 2, monto: 200 }];
+    const msg = mensajeWA({ ...pedidoBase, precio: "350.00", anticipo: "150.00", abonos }, true);
+    expect(msg).toContain("Pagado completamente");
+    expect(msg).not.toContain("Saldo pendiente");
+  });
+
   it("no-admin: NO muestra precios ni saldo", () => {
     const msg = mensajeWA({ ...pedidoBase, precio: "350.00", anticipo: "150.00" }, false);
     expect(msg).not.toContain("$350.00");

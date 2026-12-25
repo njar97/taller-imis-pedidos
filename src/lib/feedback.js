@@ -126,6 +126,18 @@ export function pushConfirm(opts) {
   });
 }
 
+/**
+ * Pregunta «¿Ya le pagaron?» al entregar algo que tiene saldo.
+ * @param {{ numero?: number|string, cliente?: string, saldo: number, total: number }} opts
+ * @returns {Promise<null | { pagado: boolean, metodo?: string }>} null = canceló
+ */
+export function pushCobro(opts) {
+  return new Promise(resolve => {
+    _confirmBus.current = { ...opts, tipo: "cobro", resolve };
+    _confirmBus.listeners.forEach(fn => fn());
+  });
+}
+
 export function _subscribeConfirm(fn) {
   _confirmBus.listeners.add(fn);
   return () => _confirmBus.listeners.delete(fn);

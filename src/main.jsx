@@ -107,6 +107,7 @@ import TopbarMobile from "./TopbarMobile.jsx";
 
 // Modal "pedido vencido — ¿fue entregado?"
 import ModalArchivar from "./ModalArchivar.jsx";
+import { debePreguntarPago, preguntarPago } from "./lib/entrega.js";
 
 // Modal "¿actualizar medidas del cliente?"
 import ModalActMedidas from "./ModalActMedidas.jsx";
@@ -227,6 +228,7 @@ import {
   medInit,
   hoy,
   sumarAbonos,
+  dinero,
   saldoPedido,
   totalPedido,
   fmt$,
@@ -801,7 +803,13 @@ function App() {
     // Entregado y Cancelado sacan el pedido de la lista: un roce en el
     // select del celular no debe hacerlo sin preguntar. Vale para la
     // tarjeta, la fila y el detalle, que pasan todos por acá.
-    if (est === "Entregado" || est === "Cancelado") {
+    // Si se entrega con saldo, la pregunta es otra: si ya pagaron (y sirve de
+    // confirmación a la vez, para no preguntar dos cosas seguidas).
+    let pago = {};
+    if (debePreguntarPago(anterior, anterior.estatus, est, esAdmin)) {
+      pago = await preguntarPago(anterior);
+      if (!pago) return;
+    } else if (est === "Entregado" || est === "Cancelado") {
       const ok = await pushConfirm({
         titulo: `Marcar como ${est}`,
         msg: `¿Marcar el pedido de ${anterior.cliente || "este cliente"} como "${est}"?`,
@@ -809,17 +817,21 @@ function App() {
       });
       if (!ok) { setPedidos(prev => [...prev]); return; }
     }
-    const estatusPrevio = anterior.estatus;
-    setPedidos(prev => prev.map(p => p.id === id ? { ...p, estatus: est } : p));
-    // Solo la columna estatus: no pisa lo que otro haya cambiado en la fila.
-    const ok = await dbParche(id, { estatus: est });
-    if (!ok) {
-      setPedidos(prev => prev.map(p => p.id === id ? { ...p, estatus: estatusPrevio } : p));
-      return;
-    }
-    pushUndo(`N.º ${String(id).padStart(4, "0")} pasó a «${est}»`, async () => {
-      setPedidos(prev => prev.map(p => p.id === id ? { ...p, estatus: estatusPrevio } : p));
-      await dbParche(id, { estatus: estatusPrevio });
+    const cambios = { estatus: est, ...pago };
+    const previos = { estatus: anterior.estatus, ...(pago.abonos ? { abonos: anterior.abonos || [], anticipo: anterior.anticipo ?? "" } : {}) };
+    // La lista y el detalle abierto cambian juntos.
+    const aplicar = c => {
+      setPedidos(prev => prev.map(p => p.id === id ? { ...p, ...c } : p));
+      setDet(d => (d && d.id === id ? { ...d, ...c } : d));
+    };
+    aplicar(cambios);
+    // Solo las columnas tocadas: no pisa lo que otro haya cambiado en la fila.
+    const ok = await dbParche(id, cambios);
+    if (!ok) { aplicar(previos); return; }
+    const conPago = pago.abonos ? ` y se anotó el pago de ${dinero(saldoPedido(anterior))}` : "";
+    pushUndo(`N.º ${String(id).padStart(4, "0")} pasó a «${est}»${conPago}`, async () => {
+      aplicar(previos);
+      await dbParche(id, previos);
     });
   }
   async function eliminar(id) {
@@ -854,7 +866,13 @@ function App() {
   async function archivarPedido(p, fechaEntregaReal) {
     // La fecha real de entrega va en su propio campo: la prometida se queda
     // para poder medir cumplimiento (antes se pisaba y se perdía).
-    const cambios = { estatus: "Entregado", fechaEntregaReal: fechaEntregaReal || hoy() };
+    const fechaReal = fechaEntregaReal || hoy();
+    let pago = {};
+    if (debePreguntarPago(p, p.estatus, "Entregado", esAdmin)) {
+      pago = await preguntarPago(p, { fecha: fechaReal });
+      if (!pago) return;   // canceló: la ventana de entrega sigue abierta
+    }
+    const cambios = { estatus: "Entregado", fechaEntregaReal: fechaReal, ...pago };
     const actualizado = { ...p, ...cambios };
     setPedidos(prev => prev.map(x => x.id === p.id ? actualizado : x));
     setModalArchivar(null);
@@ -862,10 +880,10 @@ function App() {
     if (!ok) {
       // No se guardó (dbParche ya avisó): la lista vuelve a como estaba, para
       // que no quede «Entregado» en pantalla sin estarlo de verdad.
-      setPedidos(prev => prev.map(x => x.id === p.id ? { ...x, estatus: p.estatus, fechaEntregaReal: p.fechaEntregaReal ?? null } : x));
+      setPedidos(prev => prev.map(x => x.id === p.id ? { ...x, estatus: p.estatus, fechaEntregaReal: p.fechaEntregaReal ?? null, abonos: p.abonos, anticipo: p.anticipo } : x));
       return;
     }
-    pushToast(`N.º ${String(p.id).padStart(4, "0")} quedó entregado el ${fechaCorta(cambios.fechaEntregaReal)} ✓`, "success");
+    pushToast(`N.º ${String(p.id).padStart(4, "0")} quedó entregado el ${fechaCorta(fechaReal)}${pago.abonos ? ` y se anotó el pago de ${dinero(saldoPedido(p))}` : ""} ✓`, "success");
   }
   // Qué sale en la lista, en qué orden y cuántos hay en cada filtro: una sola
   // regla, probada, en lib/listaPedidos.js.
@@ -1422,7 +1440,20 @@ function App() {
           <FormPedido
             key={modal === "nuevo" && seedDuplicar ? seedKey : (modal === "nuevo" ? "nuevo" : (modal && modal.id) || "blank")}
             initial={modal !== "nuevo" ? modal : seedDuplicar}
-            onSave={f => { setSeedDuplicar(null); guardarPedido(f); }}
+            onSave={async f => {
+              // Pasarlo a «Entregado» desde el formulario también pregunta.
+              const previo = modal && typeof modal === "object" ? modal : null;
+              const vivo = previo && previo.id ? pedidos.find(p => p.id === previo.id) : null;
+              const pagosSinTocar = vivo && JSON.stringify(f.abonos ?? null) === JSON.stringify(previo.abonos ?? null);
+              const actual = pagosSinTocar ? { ...f, abonos: vivo.abonos } : f;
+              let pago = {};
+              if (debePreguntarPago(actual, (vivo || previo || {}).estatus, f.estatus, esAdmin)) {
+                pago = await preguntarPago(actual);
+                if (!pago) return;
+              }
+              setSeedDuplicar(null);
+              guardarPedido({ ...f, ...pago });
+            }}
             onCancel={() => { setSeedDuplicar(null); setModal(null); }}
             cancelarRef={cancelarFormRef}
             rol={rol}
@@ -1451,11 +1482,7 @@ function App() {
           cuellos={cuellos}
           onVerPedido={(p) => setDet(p)}
           onClose={() => setDet(null)}
-          onCambiarEstatus={(nuevo) => {
-            const actualizado = { ...detalle, estatus: nuevo };
-            setDet(actualizado);
-            cambiarEstatus(detalle.id, nuevo);
-          }}
+          onCambiarEstatus={(nuevo) => cambiarEstatus(detalle.id, nuevo)}
           onCambiarCosturera={async (nuevo) => {
             // Mismo trato que el estatus: aviso, error visible y Deshacer de 6 s
             // (antes se guardaba sin esperar y sin avisar si fallaba).
