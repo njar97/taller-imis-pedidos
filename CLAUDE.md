@@ -140,6 +140,40 @@ Push a `main` dispara GitHub Actions → `npm ci && npm run build` → publica `
 
 ## Historial reciente
 
+**25 dic 2026 — Auditoría + rediseño de toda la app (rama `reingenieria-dic`)**
+
+Punto de regreso: tag `antes-rediseno-dic2026` (= `0cc399a`, lo que estaba publicado).
+
+- **Diseño:** sistema nuevo en `src/estilos.css` (variables `--marca`, `--primario`, `--fondo`…
+  y clases `ti-*`). El armazón (barra de arriba, barra de abajo, hoja «Más», columna de
+  computadora), la lista de Confección, la tarjeta, la entrada (correo/código/huella), la
+  Papelera y las ventanas de confirmación ya usan esas clases. **Pantalla nueva → usar `ti-*`
+  y las variables, no estilos sueltos.** Las hojas impresas (`lib/imprimir.js` y compañía) NO
+  se tocaron: son la plantilla del taller.
+- **Lista de Confección:** una sola regla en `lib/listaPedidos.js` (qué sale, en qué orden,
+  cuántos por filtro; probada). Vencidos primero, luego por fecha de entrega. Reemplaza el
+  bloque «Próximas entregas» (borrado). Las cotizaciones se ven en su sección.
+- **Fechas:** todo pasa por `lib/fechas.js` (día de El Salvador). `new Date().toISOString()`
+  daba el día siguiente desde las 6 p. m.
+- **Dinero:** `totalPedido` / `saldoPedido` (`lib/dominio.js`) en lista, tarjeta y detalle;
+  en pantalla se escribe con `dinero()` (separador de miles). `fmt$` queda para impresos.
+- **Factura (DTE):** cuatro frenos por las 6 facturas anuladas (hay que elegir quién emite;
+  aviso si el total no es el precio; aviso de duplicado; pruebas bien rotuladas). Pruebas en
+  `lib/facturacion.test.js`.
+- **Sesión:** abrir la app sin señal ya NO cierra la sesión. Si el servidor confirmó al usuario
+  en los últimos 7 días (`lib/sesionLocal.js`) se entra; si no, aviso «sin conexión» sin borrar
+  la sesión. Si el servidor responde que el usuario ya no está activo, sí se cierra.
+- **Formulario:** al EDITAR no se exige lo que el pedido ya traía vacío (cantidades, fecha de
+  entrega): a los pedidos cargados por otra vía no se les podía guardar ni un abono.
+- **Costureras:** ya no están escritas en el código; se editan en Configuración
+  (`lib/costureras.js`, `taller_config`).
+- **Textos:** toda la app habla de usted.
+- **Pendiente, sin tocar:** las tablas `taller_*` siguen abiertas a la llave pública (el cierre
+  está a medias en la rama `seguridad-pase-usuario`, falta la llave secreta de Javier); la
+  función `notificar-vencimientos` sigue calculando el día en UTC.
+- Para probar en la PC sin escribir en la base real se usó un servidor local con candado de
+  escritura (no versionado, `node_modules/.lectura/`).
+
 **4-5 ago 2026 — Cotización de uniformes Mizata + camisetas EPAL (PRs #178, #179, #180)**
 
 Código, todo en `main` y desplegado:

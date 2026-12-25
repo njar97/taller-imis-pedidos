@@ -48,7 +48,7 @@ export default function PushSwitch({ compact = false }) {
     setTrabajando(true);
     try {
       if (estado === "denied") {
-        pushToast("Habilitalo desde Ajustes del navegador → Notificaciones", "info", 5000);
+        pushToast("Los avisos están bloqueados. Actívelos en Ajustes del navegador → Notificaciones.", "info", 5000);
       } else if (estado === "on") {
         const ok = await desactivarPush();
         if (ok) { setEstado("off"); pushToast("Notificaciones desactivadas", "success"); }
@@ -59,7 +59,7 @@ export default function PushSwitch({ compact = false }) {
           const p = estadoPermiso();
           if (p === "denied") {
             setEstado("denied");
-            pushToast("Permiso denegado. Cambialo desde Ajustes → Notificaciones", "error", 5000);
+            pushToast("El permiso quedó bloqueado. Cámbielo en Ajustes → Notificaciones.", "error", 5000);
           } else {
             pushToast("No se pudo activar", "error");
           }
@@ -72,21 +72,18 @@ export default function PushSwitch({ compact = false }) {
 
   const activo = estado === "on";
   const negado = estado === "denied";
-  const label = activo ? "Notificaciones ON" : negado ? "Notificaciones (denegadas)" : "Notificaciones OFF";
 
+  // Barras claras (dic-2026): mismas clases que el resto del armazón.
   if (compact) {
     return (
       <button
+        type="button"
+        className="ti-icono-btn"
         onClick={onClick}
-        title={negado ? "Permiso denegado — cambiá en ajustes del navegador" : (activo ? "Tocar para desactivar" : "Tocar para activar push")}
-        style={{
-          background: activo ? "rgba(40,167,69,0.25)" : "rgba(255,255,255,0.1)",
-          border: "1px solid " + (activo ? "#28A745" : negado ? "#E67E22" : "#3a1f6b"),
-          color: activo ? "#7ee59a" : negado ? "#E67E22" : "#CE93D8",
-          width: 40, height: 40, borderRadius: 8,
-          fontSize: 16, cursor: trabajando ? "wait" : "pointer",
-          opacity: trabajando ? 0.5 : 1, fontFamily: "inherit",
-        }}
+        disabled={trabajando}
+        aria-label={activo ? "Avisos activados. Toque para apagarlos" : negado ? "Avisos bloqueados en el teléfono" : "Avisos apagados. Toque para activarlos"}
+        title={negado ? "Permiso bloqueado: se cambia en los ajustes del navegador" : (activo ? "Toque para apagar los avisos" : "Toque para activar los avisos")}
+        style={activo ? { background: "var(--ok-suave)", borderColor: "#bfe5cd" } : negado ? { background: "var(--alerta-suave)", borderColor: "#f2d79a" } : undefined}
       >
         {activo ? "🔔" : "🔕"}
       </button>
@@ -95,19 +92,14 @@ export default function PushSwitch({ compact = false }) {
 
   return (
     <button
+      type="button"
+      className={"ti-lado-btn" + (activo ? " ok" : "")}
       onClick={onClick}
-      style={{
-        width: "100%", padding: "7px",
-        borderRadius: 8,
-        border: "1px solid " + (activo ? "#28A745" : negado ? "#E67E22" : "#3a1f6b"),
-        background: activo ? "rgba(40,167,69,0.15)" : negado ? "rgba(230,126,34,0.10)" : "transparent",
-        color: activo ? "#7ee59a" : negado ? "#E67E22" : "#9B59B6",
-        cursor: trabajando ? "wait" : "pointer",
-        fontSize: 11, marginBottom: 6, fontWeight: 700, fontFamily: "inherit",
-        opacity: trabajando ? 0.6 : 1,
-      }}
+      disabled={trabajando}
+      style={negado ? { background: "var(--alerta-suave)", borderColor: "#f2d79a", color: "var(--alerta)" } : undefined}
     >
-      {activo ? "🔔" : "🔕"} {label}
+      <span aria-hidden="true">{activo ? "🔔" : "🔕"}</span>
+      {activo ? "Avisos activados" : negado ? "Avisos bloqueados" : "Activar avisos"}
     </button>
   );
 }

@@ -19,7 +19,7 @@ const INP = {
   fontSize: 14, outline: "none", boxSizing: "border-box", background: "#FAFAFA", fontFamily: "inherit",
 };
 const LBL = {
-  fontSize: 10, fontWeight: 700, color: "#888", marginBottom: 3, display: "block",
+  fontSize: 12, fontWeight: 700, color: "#888", marginBottom: 3, display: "block",
   textTransform: "uppercase", letterSpacing: 0.4,
 };
 const BTN = (bg = "#9B59B6", disabled = false) => ({
@@ -64,7 +64,7 @@ function CampoFoto({ label, url, codigo, onCambio }) {
       <label style={LBL}>{label}</label>
       <label className={url ? "no-invert" : undefined} style={{ display: "block", border: "1.5px dashed #ccc", borderRadius: 10, height: 120, overflow: "hidden", cursor: "pointer",
         background: url ? `#000 url("${url}") center/contain no-repeat` : "#FAFAFA", position: "relative" }}>
-        {!url && <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#aaa", fontSize: 13 }}>
+        {!url && <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", color: "#77727F", fontSize: 13 }}>
           {subiendo ? "⏳ Subiendo..." : "📷 Tomar o elegir foto"}</span>}
         {url && subiendo && <span style={{ position: "absolute", inset: 0, background: "rgba(255,255,255,.7)", display: "flex", alignItems: "center", justifyContent: "center" }}>⏳</span>}
         <input type="file" accept="image/*" capture="environment" onChange={elegir} style={{ display: "none" }} />
@@ -94,7 +94,7 @@ function FormMaquina({ inicial, codigoNuevo, onGuardar, onCerrar }) {
   return (
     <div style={HOJA} onClick={onCerrar}>
       <div onClick={e => e.stopPropagation()} style={PANEL}>
-        <h2 style={{ margin: "0 0 12px", fontSize: 16, color: "#2C1654", fontFamily: "Georgia,serif" }}>
+        <h2 style={{ margin: "0 0 12px", fontSize: 18, color: "#2C1654", fontWeight: 800 }}>
           {m.id ? "✏️ Editar " + m.codigo : "🛠️ Nueva máquina"}
         </h2>
         <div style={{ display: "grid", gap: 10 }}>
@@ -129,7 +129,7 @@ function FormMaquina({ inicial, codigoNuevo, onGuardar, onCerrar }) {
                 const on = m.estado === e.id;
                 return (
                   <button key={e.id} type="button" onClick={() => set("estado", e.id)}
-                    style={{ padding: "6px 12px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                    style={{ padding: "6px 12px", borderRadius: 20, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                       border: "1.5px solid " + (on ? e.color : "#ddd"), background: on ? e.color : "#fff", color: on ? "#fff" : "#555" }}>
                     {e.icon} {e.label}
                   </button>
@@ -162,7 +162,7 @@ function FormEvento({ maquina, onGuardar, onCerrar }) {
   const [guardando, setGuardando] = useState(false);
   const set = (k, v) => setEv(p => ({ ...p, [k]: v }));
   const guardar = async () => {
-    if (!ev.trabajo.trim() && !ev.falla.trim()) { pushToast("Anotá qué falló o qué se le hizo", "error"); return; }
+    if (!ev.trabajo.trim() && !ev.falla.trim()) { pushToast("Anote qué falló o qué se le hizo", "error"); return; }
     setGuardando(true);
     try { await onGuardar(ev); onCerrar(); }
     catch (e) { pushToast(e.message, "error"); }
@@ -171,7 +171,7 @@ function FormEvento({ maquina, onGuardar, onCerrar }) {
   return (
     <div style={{ ...HOJA, zIndex: 1100 }} onClick={onCerrar}>
       <div onClick={e => e.stopPropagation()} style={PANEL}>
-        <h2 style={{ margin: "0 0 12px", fontSize: 16, color: "#2C1654", fontFamily: "Georgia,serif" }}>🔧 Reparación · {maquina.codigo}</h2>
+        <h2 style={{ margin: "0 0 12px", fontSize: 18, color: "#2C1654", fontWeight: 800 }}>🔧 Reparación · {maquina.codigo}</h2>
         <div style={{ display: "grid", gap: 10 }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             <div><label style={LBL}>Fecha</label><input type="date" style={INP} value={ev.fecha} onChange={e => set("fecha", e.target.value)} /></div>
@@ -189,7 +189,7 @@ function FormEvento({ maquina, onGuardar, onCerrar }) {
                 const on = ev.quedo === e.id;
                 return (
                   <button key={e.id} type="button" onClick={() => set("quedo", e.id)}
-                    style={{ padding: "6px 12px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                    style={{ padding: "6px 12px", borderRadius: 20, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                       border: "1.5px solid " + (on ? e.color : "#ddd"), background: on ? e.color : "#fff", color: on ? "#fff" : "#555" }}>
                     {e.icon} {e.label}
                   </button>
@@ -230,7 +230,7 @@ function FichaMaquina({ m, onEditar, onCerrar, onCambio }) {
   };
 
   const dato = (lbl, v) => v ? (
-    <div style={{ fontSize: 13 }}><span style={{ color: "#999", fontSize: 11, fontWeight: 700, textTransform: "uppercase" }}>{lbl}: </span>{v}</div>
+    <div style={{ fontSize: 13 }}><span style={{ color: "#6F6A78", fontSize: 12.5, fontWeight: 700, textTransform: "uppercase" }}>{lbl}: </span>{v}</div>
   ) : null;
 
   return (
@@ -240,15 +240,15 @@ function FichaMaquina({ m, onEditar, onCerrar, onCambio }) {
           <span style={{ fontSize: 20, fontWeight: 900, color: "#fff", background: "#2C1654", borderRadius: 8, padding: "2px 10px" }}>{m.codigo}</span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 15, fontWeight: 800, color: "#2C1654" }}>{m.tipo}</div>
-            <div style={{ fontSize: 12, color: "#666" }}>{[m.marca, m.modelo].filter(Boolean).join(" · ")}</div>
+            <div style={{ fontSize: 13, color: "#666" }}>{[m.marca, m.modelo].filter(Boolean).join(" · ")}</div>
           </div>
-          <button onClick={onCerrar} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}>✕</button>
+          <button onClick={onCerrar} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}>✕</button>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
           {[m.fotoUrl, m.fotoPlacaUrl].map((u, i) => (
             <div key={i} className={u ? "no-invert" : undefined} onClick={() => u && setVerFoto(u)}
               style={{ height: 150, borderRadius: 10, background: u ? `#111 url("${u}") center/contain no-repeat` : "#f4f4f4",
-                display: "flex", alignItems: "center", justifyContent: "center", color: "#bbb", fontSize: 12, cursor: u ? "zoom-in" : "default" }}>
+                display: "flex", alignItems: "center", justifyContent: "center", color: "#827D8A", fontSize: 13, cursor: u ? "zoom-in" : "default" }}>
               {!u && (i === 0 ? "Sin foto" : "Falta foto de la placa")}
             </div>
           ))}
@@ -263,8 +263,8 @@ function FichaMaquina({ m, onEditar, onCerrar, onCambio }) {
           {dato("Serie", m.serie)}{dato("Motor", m.motor)}{dato("Aguja", m.aguja)}
           {dato("Operaria", m.operaria)}{dato("Uso", m.uso)}
         </div>
-        {m.porConfirmar && <div style={{ fontSize: 12, color: "#B9770E", marginBottom: 6 }}>🔎 Por confirmar: {m.porConfirmar}</div>}
-        {m.notas && <div style={{ fontSize: 12, color: "#888", marginBottom: 6, whiteSpace: "pre-wrap" }}>📝 {m.notas}</div>}
+        {m.porConfirmar && <div style={{ fontSize: 13, color: "#B9770E", marginBottom: 6 }}>🔎 Por confirmar: {m.porConfirmar}</div>}
+        {m.notas && <div style={{ fontSize: 13, color: "#888", marginBottom: 6, whiteSpace: "pre-wrap" }}>📝 {m.notas}</div>}
 
         <div style={{ display: "flex", gap: 8, margin: "12px 0" }}>
           <button onClick={() => setNuevoEv(true)} style={{ ...BTN("#E67E22"), flex: 1, fontSize: 13 }}>🔧 Anotar reparación</button>
@@ -273,10 +273,10 @@ function FichaMaquina({ m, onEditar, onCerrar, onCambio }) {
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", borderTop: "1px solid #eee", paddingTop: 10 }}>
           <div style={{ fontSize: 13, fontWeight: 800, color: "#2C1654" }}>📒 Historial</div>
-          {eventos && eventos.length > 0 && <div style={{ fontSize: 12, color: "#666" }}>{eventos.length} · gastado {money(totalCosto(eventos))}</div>}
+          {eventos && eventos.length > 0 && <div style={{ fontSize: 13, color: "#666" }}>{eventos.length} · gastado {money(totalCosto(eventos))}</div>}
         </div>
-        {eventos === null ? <div style={{ color: "#aaa", fontSize: 12, padding: 10 }}>⏳</div>
-          : eventos.length === 0 ? <div style={{ color: "#aaa", fontSize: 12, padding: 10 }}>Sin reparaciones anotadas todavía.</div>
+        {eventos === null ? <div style={{ color: "#77727F", fontSize: 13, padding: 10 }}>⏳</div>
+          : eventos.length === 0 ? <div style={{ color: "#77727F", fontSize: 13, padding: 10 }}>Sin reparaciones anotadas todavía.</div>
           : eventos.map(e => (
             <div key={e.id} style={{ borderBottom: "1px solid #f2f2f2", padding: "8px 0", fontSize: 13 }}>
               <div style={{ display: "flex", gap: 8 }}>
@@ -284,7 +284,7 @@ function FichaMaquina({ m, onEditar, onCerrar, onCambio }) {
                 {e.mecanico && <span style={{ color: "#888" }}>· {e.mecanico}</span>}
                 <span style={{ flex: 1 }} />
                 {e.costo !== "" && <b style={{ color: "#1B5E20" }}>{money(e.costo)}</b>}
-                <button onClick={() => borrarEv(e)} style={{ border: "none", background: "none", color: "#ccc", cursor: "pointer" }}>✕</button>
+                <button onClick={() => borrarEv(e)} style={{ border: "none", background: "none", color: "#8C8794", cursor: "pointer" }}>✕</button>
               </div>
               {e.falla && <div style={{ color: "#B9770E" }}>Falla: {e.falla}</div>}
               {e.trabajo && <div>Trabajo: {e.trabajo}</div>}
@@ -310,7 +310,7 @@ function ListaMecanico({ lista, onCerrar }) {
   return (
     <div style={HOJA} onClick={onCerrar}>
       <div onClick={e => e.stopPropagation()} style={PANEL}>
-        <h2 style={{ margin: "0 0 10px", fontSize: 16, color: "#2C1654", fontFamily: "Georgia,serif" }}>📋 Lista para el mecánico</h2>
+        <h2 style={{ margin: "0 0 10px", fontSize: 18, color: "#2C1654", fontWeight: 800 }}>📋 Lista para el mecánico</h2>
         {!texto ? <div style={{ color: "#666", fontSize: 14, padding: 10 }}>Ninguna máquina marcada con falla o parada. 🎉</div> : (
           <>
             <pre style={{ whiteSpace: "pre-wrap", background: "#F7F7F7", borderRadius: 8, padding: 12, fontSize: 13, fontFamily: "inherit", margin: 0 }}>{texto}</pre>
@@ -340,11 +340,11 @@ function TarjetaMaquina({ m, onAbrir }) {
           <ChipEstado estado={m.estado} />
         </div>
         <div style={{ fontSize: 13, fontWeight: 800, color: "#2C1654", marginTop: 4 }}>{m.tipo}</div>
-        <div style={{ fontSize: 11, color: "#666", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        <div style={{ fontSize: 12.5, color: "#666", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
           {[m.marca, m.modelo, m.voltaje].filter(Boolean).join(" · ")}
         </div>
-        {m.operaria && <div style={{ fontSize: 11, color: "#888" }}>👩 {m.operaria}</div>}
-        {m.porConfirmar && <div style={{ fontSize: 10, color: "#B9770E" }}>🔎 por confirmar</div>}
+        {m.operaria && <div style={{ fontSize: 12.5, color: "#888" }}>👩 {m.operaria}</div>}
+        {m.porConfirmar && <div style={{ fontSize: 12, color: "#B9770E" }}>🔎 por confirmar</div>}
       </div>
     </button>
   );
@@ -399,7 +399,7 @@ export default function SeccionMaquinas() {
           const n = e.id === "todos" ? lista.length : lista.filter(m => m.estado === e.id).length;
           return (
             <button key={e.id} onClick={() => setEstado(e.id)}
-              style={{ padding: "5px 10px", borderRadius: 20, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+              style={{ padding: "5px 10px", borderRadius: 20, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
                 border: "1.5px solid " + (on ? "#2C1654" : "#ddd"), background: on ? "#2C1654" : "#fff", color: on ? "#fff" : "#555" }}>
               {e.icon} {e.label} ({n})
             </button>
@@ -408,11 +408,11 @@ export default function SeccionMaquinas() {
       </div>
 
       {cargando ? (
-        <div style={{ color: "#aaa", fontSize: 13, padding: 20, textAlign: "center" }}>⏳ Cargando máquinas...</div>
+        <div style={{ color: "#77727F", fontSize: 13, padding: 20, textAlign: "center" }}>⏳ Cargando máquinas...</div>
       ) : vis.length === 0 ? (
         <div style={{ background: "#fff", borderRadius: 14, padding: 36, textAlign: "center", border: "2px dashed #e0e0e0" }}>
           <div style={{ fontSize: 40, marginBottom: 8 }}>🛠️</div>
-          <div style={{ fontSize: 14, color: "#666" }}>{lista.length === 0 ? "Todavía no hay máquinas. Agregá la primera." : "Ninguna coincide."}</div>
+          <div style={{ fontSize: 14, color: "#666" }}>{lista.length === 0 ? "Todavía no hay máquinas. Agregue la primera." : "Ninguna coincide."}</div>
         </div>
       ) : (
         <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
@@ -429,7 +429,7 @@ export default function SeccionMaquinas() {
             onGuardar={guardar} onCerrar={() => setEditando(null)} />
           {editando !== "nueva" && (
             <button onClick={() => quitar(editando)}
-              style={{ position: "fixed", bottom: 18, left: 18, zIndex: 1001, border: "none", background: "#fff", color: "#DC3545", borderRadius: 8, padding: "8px 12px", fontSize: 12, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 1px 4px rgba(0,0,0,.2)" }}>
+              style={{ position: "fixed", bottom: 18, left: 18, zIndex: 1001, border: "none", background: "#fff", color: "#DC3545", borderRadius: 8, padding: "8px 12px", fontSize: 13, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 1px 4px rgba(0,0,0,.2)" }}>
               🗑️ Dar de baja
             </button>
           )}

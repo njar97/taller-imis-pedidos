@@ -10,6 +10,8 @@
 //     etc.) desde el calendario, no en nuestra app.
 //   - Sin backend, sin permisos especiales.
 
+import { sumarDias } from "./fechas.js";
+
 function escapeICS(s) {
   return String(s || "")
     .replace(/\\/g, "\\\\")
@@ -25,9 +27,7 @@ function fechaICS(yyyy_mm_dd) {
 
 // Día siguiente (para DTEND, evento all-day)
 function siguienteDia(yyyy_mm_dd) {
-  const d = new Date(yyyy_mm_dd + "T12:00:00");
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().split("T")[0];
+  return sumarDias(yyyy_mm_dd, 1);
 }
 
 const stamp = () => new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";

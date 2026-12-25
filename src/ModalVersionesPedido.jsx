@@ -22,7 +22,7 @@ export default function ModalVersionesPedido({ pedido, onClose, onRestaurado, ti
   const restaurar = async (v) => {
     const ok = await pushConfirm({
       titulo: "Restaurar versión",
-      msg: `¿Restaurar este ${tipo} al estado del ${new Date(v.creado_en).toLocaleString("es-SV")}? Los cambios actuales se guardarán como versión por si querés volver.`,
+      msg: `¿Restaurar este ${tipo} al estado del ${new Date(v.creado_en).toLocaleString("es-SV")}? Lo de ahora queda guardado como otra versión, por si quiere volver.`,
       okLabel: "Sí, restaurar",
     });
     if (!ok) return;
@@ -30,7 +30,7 @@ export default function ModalVersionesPedido({ pedido, onClose, onRestaurado, ti
     const exito = await restaurarVersionDe(tipo, v.id, pedido.id);
     setRestaurando(false);
     if (exito) {
-      pushToast("Versión restaurada. Recargá la página para ver cambios.", "success");
+      pushToast("Versión restaurada. Toque 🔄 Actualizar para ver los cambios.", "success");
       if (onRestaurado) onRestaurado();
       onClose();
     } else {
@@ -40,13 +40,13 @@ export default function ModalVersionesPedido({ pedido, onClose, onRestaurado, ti
 
   return (
     <Modal title={`🕗 Versiones de ${tipo === "bordado" ? "BORD" : tipo === "cuello" ? "CUEL" : "N°"}${String(pedido.id).padStart(tipo === "pedido" ? 4 : 3, "0")}`} onClose={onClose}>
-      <div style={{ fontSize: 11, color: "#888", marginBottom: 10 }}>
-        Cada vez que guardás cambios en este {tipo}, queda un snapshot automático del estado anterior.
-        Tocá <strong>Restaurar</strong> en una versión para volver a ese estado.
+      <div style={{ fontSize: 12.5, color: "#888", marginBottom: 10 }}>
+        Cada vez que se guardan cambios en este {tipo}, queda una copia automática de cómo estaba antes.
+        Toque <strong>Restaurar</strong> en una versión para volver a ese estado.
       </div>
-      {versiones === null && <div style={{ textAlign: "center", padding: 20, color: "#aaa" }}>⏳ Cargando...</div>}
+      {versiones === null && <div style={{ textAlign: "center", padding: 20, color: "#77727F" }}>⏳ Cargando...</div>}
       {versiones && versiones.length === 0 && (
-        <div style={{ textAlign: "center", padding: 20, color: "#aaa", fontSize: 12 }}>
+        <div style={{ textAlign: "center", padding: 20, color: "#77727F", fontSize: 13 }}>
           Sin versiones anteriores. Este {tipo} es la versión actual.
         </div>
       )}
@@ -64,11 +64,11 @@ export default function ModalVersionesPedido({ pedido, onClose, onRestaurado, ti
               <div key={v.id} style={{ border: "1px solid #eee", borderRadius: 8, padding: 10, background: i === 0 ? "#FFF8E1" : "#fff" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#2C1654" }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654" }}>
                       {fecha.toLocaleString("es-SV")}
-                      {i === 0 && <span style={{ marginLeft: 6, fontSize: 9, background: "#E67E22", color: "#fff", padding: "2px 6px", borderRadius: 4 }}>MÁS RECIENTE</span>}
+                      {i === 0 && <span style={{ marginLeft: 6, fontSize: 11, background: "#E67E22", color: "#fff", padding: "2px 6px", borderRadius: 4 }}>MÁS RECIENTE</span>}
                     </div>
-                    <div style={{ fontSize: 10, color: "#666", marginTop: 4 }}>
+                    <div style={{ fontSize: 12, color: "#666", marginTop: 4 }}>
                       Precio: <strong>${snap.precio || snap.precio_t || "0"}</strong>
                       {" · "}Estatus: <strong>{snap.estatus || "—"}</strong>
                       {tipo === "pedido" && <>{" · "}Items: <strong>{(snap.tallas_items || []).length}</strong></>}
@@ -76,7 +76,7 @@ export default function ModalVersionesPedido({ pedido, onClose, onRestaurado, ti
                       {tipo === "cuello" && snap.tipo && <>{" · "}Tipo: <strong>{snap.tipo}</strong></>}
                     </div>
                     {cambios.length > 0 && (
-                      <div style={{ fontSize: 10, color: "#888", marginTop: 4 }}>
+                      <div style={{ fontSize: 12, color: "#888", marginTop: 4 }}>
                         Difiere de actual en: <strong>{cambios.join(", ")}</strong>
                       </div>
                     )}
@@ -87,7 +87,7 @@ export default function ModalVersionesPedido({ pedido, onClose, onRestaurado, ti
                     style={{
                       padding: "6px 12px", borderRadius: 6, border: "none",
                       background: "#9B59B6", color: "#fff", cursor: "pointer",
-                      fontSize: 11, fontWeight: 700, fontFamily: "inherit",
+                      fontSize: 12.5, fontWeight: 700, fontFamily: "inherit",
                       whiteSpace: "nowrap",
                     }}
                   >

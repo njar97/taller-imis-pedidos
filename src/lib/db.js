@@ -7,6 +7,16 @@
 // (red caída, 5xx, 429) con backoff exponencial. Ver withRetry.
 
 import { pushToast } from "./feedback.js";
+
+// Nombre en español de cada tabla, para que el aviso de error lo entienda
+// quien usa la app (antes decía "No pude guardar en taller_pedidos").
+const QUE = {
+  taller_pedidos: "el pedido", taller_bordados: "el bordado", taller_cuellos: "el cuello",
+  taller_clientes: "el cliente", taller_catalogo: "el catálogo", taller_disenos: "el diseño",
+  taller_impresos: "el impreso", taller_tejidos: "el tejido", taller_moldes: "el molde",
+};
+const que = tabla => QUE[tabla] || "el registro";
+const REVISE = "Revise la conexión e intente de nuevo.";
 import { withRetry } from "./retry.js";
 
 const SUPA_URL = "https://kszdievqesveluzcnzsh.supabase.co";
@@ -102,7 +112,7 @@ async function upsertTabla(tabla, obj) {
     return true;
   } catch (e) {
     console.error(`db.upsertTabla(${tabla}):`, e);
-    pushToast(`No pude guardar en ${tabla}`, "error");
+    pushToast(`No se pudo guardar ${que(tabla)}. ${REVISE}`, "error", 6000);
     return false;
   }
 }
@@ -121,7 +131,7 @@ async function parcheTabla(tabla, id, parche) {
     return true;
   } catch (e) {
     console.error(`db.parcheTabla(${tabla}, ${id}):`, e);
-    pushToast(`No pude guardar el cambio en ${tabla}`, "error");
+    pushToast(`No se pudo guardar el cambio en ${que(tabla)}. ${REVISE}`, "error", 6000);
     return false;
   }
 }
@@ -167,7 +177,7 @@ async function crearFila(tabla, obj, maxIntentos = 6) {
       id = siguiente;
     }
   }
-  throw new Error(`No encontré un id libre en ${tabla} tras ${maxIntentos} intentos`);
+  throw new Error(`No se encontró un número libre en ${tabla} tras ${maxIntentos} intentos`);
 }
 
 // Soft-delete: marca deleted_at = now() en vez de DELETE.
@@ -182,7 +192,7 @@ async function borrarPorId(tabla, id) {
     return true;
   } catch (e) {
     console.error(`db.borrarPorId(${tabla}, ${id}):`, e);
-    pushToast(`No pude borrar de ${tabla}`, "error");
+    pushToast(`No se pudo mandar ${que(tabla)} a la papelera. ${REVISE}`, "error", 6000);
     return false;
   }
 }
@@ -197,7 +207,7 @@ async function restaurarPorId(tabla, id) {
     return true;
   } catch (e) {
     console.error(`db.restaurarPorId(${tabla}, ${id}):`, e);
-    pushToast(`No pude restaurar de ${tabla}`, "error");
+    pushToast(`No se pudo recuperar ${que(tabla)}. ${REVISE}`, "error", 6000);
     return false;
   }
 }
@@ -212,7 +222,7 @@ async function purgarPorId(tabla, id) {
     return true;
   } catch (e) {
     console.error(`db.purgarPorId(${tabla}, ${id}):`, e);
-    pushToast(`No pude purgar de ${tabla}`, "error");
+    pushToast(`No se pudo borrar ${que(tabla)} para siempre. ${REVISE}`, "error", 6000);
     return false;
   }
 }
@@ -350,7 +360,7 @@ export const dbCatalogoGuardar = async lista => {
     return true;
   } catch (e) {
     console.error("db.dbCatalogoGuardar:", e);
-    pushToast("No pude guardar el catálogo", "error");
+    pushToast(`No se pudo guardar el catálogo. ${REVISE}`, "error", 6000);
     return false;
   }
 };

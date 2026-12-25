@@ -100,7 +100,7 @@ export default function InstallPrompt() {
         <div style={{ fontSize: 22, flexShrink: 0 }}>📱</div>
         <div style={{ flex: 1, fontSize: 13, lineHeight: 1.4 }}>
           <div style={{ fontWeight: 800 }}>Instalar como app</div>
-          <div style={{ fontSize: 11, color: "#888" }}>
+          <div style={{ fontSize: 12.5, color: "#888" }}>
             Acceso rápido desde la pantalla de inicio
           </div>
         </div>
@@ -109,10 +109,10 @@ export default function InstallPrompt() {
           style={{
             background: "none",
             border: "none",
-            color: "#bbb",
+            color: "#827D8A",
             padding: "6px 8px",
             cursor: "pointer",
-            fontSize: 12,
+            fontSize: 13,
             flexShrink: 0,
           }}
           aria-label="No mostrar más"
@@ -183,14 +183,14 @@ function IOSInstrucciones({ onClose }) {
           }}
         >
           <li>
-            Tocá el botón <strong>Compartir</strong>{" "}
+            Toque el botón <strong>Compartir</strong>{" "}
             <span aria-label="ícono compartir">⬆️</span> en Safari
           </li>
           <li>
-            Bajá y elegí <strong>"Añadir a pantalla de inicio"</strong>
+            Baje y elija <strong>"Añadir a pantalla de inicio"</strong>
           </li>
           <li>
-            Confirmá con <strong>"Añadir"</strong>
+            Confirme con <strong>"Añadir"</strong>
           </li>
         </ol>
         <button

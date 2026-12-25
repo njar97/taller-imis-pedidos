@@ -63,7 +63,7 @@ export default function PantallaCaptura({ token }) {
       sucioRef.current = false;
       if (!silencioso) pushToast("Medidas guardadas ✅", "success");
     } else if (!silencioso) {
-      pushToast("No se pudo guardar. Revisá la conexión y probá de nuevo.", "error", 6000);
+      pushToast("No se pudo guardar. Revise la conexión e intente de nuevo.", "error", 6000);
     }
     return ok;
   }
@@ -90,9 +90,9 @@ export default function PantallaCaptura({ token }) {
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
         <div style={{ textAlign: "center", color: "#666", maxWidth: 360 }}>
           <div style={{ fontSize: 48, marginBottom: 10 }}>🔗</div>
-          <div style={{ fontWeight: 800, fontSize: 17, color: "#333" }}>Link inválido o vencido</div>
+          <div style={{ fontWeight: 800, fontSize: 17, color: "#333" }}>El enlace no sirve o ya venció</div>
           <div style={{ fontSize: 13, marginTop: 8, lineHeight: 1.5 }}>
-            Este link de captura ya no está activo. Pedile al taller que te mande uno nuevo.
+            Este enlace ya no está activo. Pídale al taller que le mande uno nuevo.
           </div>
         </div>
       </div>
@@ -103,28 +103,28 @@ export default function PantallaCaptura({ token }) {
     <div style={{ minHeight: "100vh", background: "#f4f2fa", paddingBottom: 90 }}>
       {/* Header */}
       <div style={{ background: "linear-gradient(135deg,#2C1654,#3d2070)", color: "#fff", padding: "14px 16px" }}>
-        <div style={{ fontSize: 11, opacity: 0.75, textTransform: "uppercase", letterSpacing: 1 }}>
+        <div style={{ fontSize: 12.5, opacity: 0.75, textTransform: "uppercase", letterSpacing: 1 }}>
           🧵 {TALLER} · Captura de medidas
         </div>
         <div style={{ fontSize: 17, fontWeight: 900, marginTop: 3 }}>
           {pedido.cliente || "Pedido"} — {pedido.tipo_prenda || ""}
         </div>
         {pedido.fecha_entrega && (
-          <div style={{ fontSize: 11, opacity: 0.75, marginTop: 2 }}>Entrega: {pedido.fecha_entrega}</div>
+          <div style={{ fontSize: 12.5, opacity: 0.75, marginTop: 2 }}>Entrega: {pedido.fecha_entrega}</div>
         )}
       </div>
 
       <div style={{ padding: 12, maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, margin: "6px 2px 10px" }}>
-          <div style={{ flex: 1, fontSize: 12, color: "#777", lineHeight: 1.5 }}>
+          <div style={{ flex: 1, fontSize: 13, color: "#777", lineHeight: 1.5 }}>
             {vista === "fichas"
-              ? <>Tocá una persona, anotá <strong>talla</strong> y <strong>largo de manga</strong>. Se <strong>guarda solo</strong> mientras escribís.</>
-              : <>Llená la cuadrícula como en Excel (podés pegar rangos copiados). Se <strong>guarda solo</strong>.</>}
+              ? <>Toque una persona, anote <strong>talla</strong> y <strong>largo de manga</strong>. Se <strong>guarda solo</strong> mientras escribe.</>
+              : <>Llene la cuadrícula como en Excel (puede pegar rangos copiados). Se <strong>guarda solo</strong>.</>}
           </div>
           <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
             {[["fichas", "👤 Fichas"], ["tabla", "📊 Tabla"]].map(([v, l]) => (
               <button key={v} onClick={() => setVista(v)} style={{
-                padding: "7px 11px", borderRadius: 8, fontSize: 12, fontWeight: 700,
+                padding: "7px 11px", borderRadius: 8, fontSize: 13, fontWeight: 700,
                 border: "1.5px solid " + (vista === v ? "#6C3483" : "#ddd6ec"),
                 background: vista === v ? "#6C3483" : "#fff",
                 color: vista === v ? "#fff" : "#6C3483",
@@ -149,7 +149,7 @@ export default function PantallaCaptura({ token }) {
         padding: "10px 16px calc(10px + env(safe-area-inset-bottom))",
         display: "flex", alignItems: "center", gap: 12, justifyContent: "center",
       }}>
-        <span style={{ fontSize: 12, color: guardando ? "#6C3483" : sucio ? "#B85C00" : "#27AE60", fontWeight: 700 }}>
+        <span style={{ fontSize: 13, color: guardando ? "#6C3483" : sucio ? "#B85C00" : "#27AE60", fontWeight: 700 }}>
           {guardando ? "⏳ Guardando…" : sucio ? "● Guardando en un momento…" : "✓ Todo guardado"}
         </span>
         <button

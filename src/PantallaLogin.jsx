@@ -1,11 +1,17 @@
-// Pantalla de login: email + código OTP de 6 dígitos.
+// Pantalla de entrada: correo + código de 6 números que llega por correo.
 //
-// Flujo:
-//   1. pegás email → mandamos código por correo (valida whitelist primero)
-//   2. pegás código → verificarCodigo levanta sesión con rol/modulos
-//   3. si rol=admin → entra directo
-//      si rol=operario con 1 modulo → entra a ese modulo
-//      si rol=operario con varios/ninguno → mostrar picker
+// Pasos:
+//   1. escribe el correo → se manda el código (antes se comprueba que el
+//      correo esté autorizado)
+//   2. escribe el código → se abre la sesión con su rol y sus módulos
+//   3. (opcional) se ofrece entrar con huella la próxima vez
+//   4. administrador → entra directo
+//      operario con 1 módulo → entra a ese módulo
+//      operario con varios → elige en cuál va a trabajar
+//
+// Si el aparato tiene una sesión guardada pero al abrir no hubo señal para
+// comprobar al usuario (prop `sinConexion`), no se le pide otro código: se le
+// avisa y se le deja reintentar.
 
 import { TALLER } from "./lib/constants.js";
 import { pushToast } from "./lib/feedback.js";
@@ -31,23 +37,53 @@ function limpiarInviteDeURL() {
 }
 
 const MODULOS = [
-  { id: "pedidos",  icon: "✂️", label: "Costura / Confección", desc: "Pedidos de prendas y arreglos", color: "#9B59B6" },
-  { id: "bordados", icon: "🪡", label: "Bordados",             desc: "Pedidos de bordado independientes", color: "#1A5F5A" },
-  { id: "cuellos",  icon: "🧶", label: "Cuellos y Tejidos",    desc: "Pedidos de tejido de cuellos", color: "#B85C00" },
+  { id: "pedidos",  icon: "✂️", label: "Costura / Confección", desc: "Pedidos de prendas y arreglos" },
+  { id: "bordados", icon: "🪡", label: "Bordados",             desc: "Pedidos de bordado" },
+  { id: "cuellos",  icon: "🧶", label: "Cuellos y tejidos",    desc: "Pedidos de tejido de cuellos" },
 ];
 
-const wrap = {
-  minHeight: "100vh",
-  background: "linear-gradient(135deg,#1a0a35,#2C1654,#3d2070)",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  padding: 24,
-};
+const NOMBRE_MODULO = { pedidos: "Confección", bordados: "Bordados", cuellos: "Cuellos" };
 
 const ULTIMO_EMAIL_KEY = "TALLER_ULTIMO_EMAIL";
 
-export default function PantallaLogin({ onLogin }) {
+// Marco común de los cuatro pasos: franja con el nombre del taller arriba y
+// la tarjeta del paso debajo.
+function Marco({ children, pie }) {
+  return (
+    <div className="ti-acceso">
+      <div className="ti-acceso-cab">
+        <div className="marca" aria-hidden="true">TI</div>
+        <div className="nombre">{TALLER}</div>
+        <div className="sub">Pedidos del taller</div>
+      </div>
+      <div className="ti-acceso-cuerpo">
+        {children}
+        {pie && <div className="ti-acceso-pie">{pie}</div>}
+      </div>
+    </div>
+  );
+}
+
+function AvisoSinConexion({ texto }) {
+  return (
+    <div className="ti-aviso alerta" style={{ marginBottom: 12, alignItems: "flex-start" }}>
+      <span className="ico" aria-hidden="true">📶</span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 15.5, lineHeight: 1.45 }}>{texto}</div>
+        <button
+          type="button"
+          className="ti-btn chico"
+          style={{ marginTop: 10 }}
+          onClick={() => window.location.reload()}
+        >
+          🔄 Reintentar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function PantallaLogin({ onLogin, sinConexion = false }) {
   const [email, setEmail] = useState(() => {
     try { return localStorage.getItem(ULTIMO_EMAIL_KEY) || ""; } catch { return ""; }
   });
@@ -56,12 +92,14 @@ export default function PantallaLogin({ onLogin }) {
   const [verificando, setVerificando] = useState(false);
   const [paso, setPaso] = useState("email"); // "email" | "codigo" | "huella" | "modulo"
   const [sesionUser, setSesionUser] = useState(null);
-  // Adónde seguir después del paso "huella" (oferta post-login):
+  // Adónde seguir después del paso "huella" (oferta al entrar):
   // { rol, nombre, email } o { modulo:true, nombre, email }
   const [destinoPostLogin, setDestinoPostLogin] = useState(null);
   const [activandoHuella, setActivandoHuella] = useState(false);
+  // El código era bueno pero se fue la señal antes de terminar de entrar.
+  const [cortadoSinSenal, setCortadoSinSenal] = useState("");
 
-  // Si la URL tiene ?invite=TOKEN, arrancamos en flujo de invitacion.
+  // Si la URL tiene ?invite=TOKEN, se arranca en el flujo de invitación.
   const [invitacionToken] = useState(() => leerInviteDeURL());
   const [invitacion, setInvitacion] = useState(null); // datos cargados de la BD
   const [invitacionError, setInvitacionError] = useState(null);
@@ -71,14 +109,14 @@ export default function PantallaLogin({ onLogin }) {
     (async () => {
       const r = await buscarInvitacionPorToken(invitacionToken);
       if (r.ok) setInvitacion(r.invitacion);
-      else setInvitacionError(r.error || "Invitacion invalida");
+      else setInvitacionError(r.error || "La invitación no es válida.");
     })();
   }, [invitacionToken]);
 
   async function enviarCodigo() {
     const e = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
-      pushToast("Email inválido", "error");
+      pushToast("Ese correo no está bien escrito. Revíselo.", "error");
       return;
     }
     setEnviando(true);
@@ -86,26 +124,33 @@ export default function PantallaLogin({ onLogin }) {
     setEnviando(false);
     if (res.ok) {
       try { localStorage.setItem(ULTIMO_EMAIL_KEY, e); } catch {}
+      setCodigo("");
       setPaso("codigo");
       pushToast("Código enviado a " + e, "success", 5000);
     } else {
-      pushToast(res.error || "No pude enviar el código", "error", 6000);
+      pushToast(res.error || "No se pudo enviar el código. Intente de nuevo.", "error", 6000);
     }
   }
 
   async function entrarConCodigo() {
     if (!codigo.trim()) {
-      pushToast("Pegá el código del email", "error");
+      pushToast("Escriba el código que le llegó al correo.", "error");
       return;
     }
     setVerificando(true);
     const res = await verificarCodigo(email, codigo, { invitacionToken });
     setVerificando(false);
     if (!res.ok) {
-      pushToast(res.error || "Código inválido", "error", 5000);
+      if (res.sinConexion) {
+        // La sesión quedó guardada: al reintentar, la app termina de entrar.
+        if (invitacionToken) limpiarInviteDeURL();
+        setCortadoSinSenal(res.error);
+        return;
+      }
+      pushToast(res.error || "Código incorrecto.", "error", 5000);
       return;
     }
-    // Limpio el ?invite= de la URL una vez consumida.
+    // Se quita el ?invite= de la URL una vez usada la invitación.
     if (invitacionToken) limpiarInviteDeURL();
     const u = res.sesion.user;
     let destino;
@@ -120,8 +165,8 @@ export default function PantallaLogin({ onLogin }) {
         destino = { modulo: true, nombre: u.nombre, email: u.email };
       }
     }
-    // Si el dispositivo tiene sensor y aún no hay huella registrada,
-    // ofrecemos activarla antes de entrar (paso opcional, se puede saltar).
+    // Si el aparato tiene sensor y todavía no hay huella registrada, se
+    // ofrece activarla antes de entrar (opcional, se puede saltar).
     if (!huellaActivada() && (await soportaHuella())) {
       setDestinoPostLogin(destino);
       setPaso("huella");
@@ -141,244 +186,183 @@ export default function PantallaLogin({ onLogin }) {
     const r = await activarHuella(destinoPostLogin?.email || email.trim().toLowerCase());
     setActivandoHuella(false);
     if (r.ok) {
-      pushToast("Huella activada 👆 La próxima vez entrás sin código", "success", 5000);
+      pushToast("Huella activada 👆 La próxima vez entra sin código", "success", 5000);
     } else if (!r.cancelado) {
       pushToast("No se pudo activar la huella: " + (r.error || ""), "error", 5000);
     }
-    // Con o sin huella, seguimos al destino (si canceló, entra igual).
+    // Con o sin huella, se sigue al destino (si canceló, entra igual).
     irADestino(destinoPostLogin);
   }
 
-  // PASO 2.5 (opcional): ofrecer activar el ingreso con huella
+  // PASO 3 (opcional): ofrecer entrar con huella
   if (paso === "huella") {
     return (
-      <div style={wrap}>
-        <div style={{ width: "100%", maxWidth: 380, textAlign: "center" }}>
-          <div style={{ fontSize: 52, marginBottom: 8 }}>👆</div>
-          <div style={{ fontSize: 22, fontWeight: 900, color: "#fff", fontFamily: "Georgia,serif" }}>
-            ¿Entrar con huella?
-          </div>
-          <div style={{ fontSize: 13, color: "#9B59B6", marginTop: 10, marginBottom: 26, lineHeight: 1.6 }}>
-            Activá el sensor de este dispositivo y la próxima vez
-            entrás con un toque, sin esperar el código por email.
-          </div>
-          <button
-            onClick={aceptarHuella}
-            disabled={activandoHuella}
-            style={{
-              width: "100%", padding: "15px", borderRadius: 10, border: "none",
-              background: activandoHuella ? "#555" : "#27AE60", color: "#fff",
-              fontWeight: 800, fontSize: 15, cursor: activandoHuella ? "wait" : "pointer",
-              fontFamily: "inherit", marginBottom: 10, boxSizing: "border-box",
-            }}
-          >
-            {activandoHuella ? "⏳ Esperando el sensor..." : "👆 Activar huella"}
+      <Marco>
+        <div className="ti-acceso-tarjeta" style={{ textAlign: "center" }}>
+          <div style={{ fontSize: 54, lineHeight: 1, marginBottom: 10 }} aria-hidden="true">👆</div>
+          <h2>¿Entrar con huella la próxima vez?</h2>
+          <p>
+            Active el sensor de este teléfono y la próxima vez entra con un
+            toque, sin esperar el código por correo.
+          </p>
+          <button type="button" className="ti-btn verde bloque" onClick={aceptarHuella} disabled={activandoHuella}>
+            {activandoHuella ? "⏳ Esperando el sensor…" : "👆 Activar huella"}
           </button>
           <button
+            type="button"
+            className="ti-btn fantasma bloque"
+            style={{ marginTop: 8 }}
             onClick={() => irADestino(destinoPostLogin)}
-            style={{
-              width: "100%", padding: "12px", background: "transparent",
-              border: "1px solid #3a1f6b", color: "#9B59B6", borderRadius: 8,
-              cursor: "pointer", fontSize: 13, fontFamily: "inherit", boxSizing: "border-box",
-            }}
           >
             Ahora no
           </button>
         </div>
-      </div>
+      </Marco>
     );
   }
 
-  // PASO 3: picker de modulo para operarios con varios modulos
+  // PASO 4: elegir módulo (operarios con varios módulos)
   if (paso === "modulo") {
     const permitidos = MODULOS.filter(m => sesionUser?.modulosPermitidos?.includes(m.id));
     return (
-      <div style={wrap}>
-        <div style={{ width: "100%", maxWidth: 420 }}>
-          <div style={{ textAlign: "center", marginBottom: 28 }}>
-            <div style={{ fontSize: 44, marginBottom: 6 }}>✂️</div>
-            <div style={{ fontSize: 20, fontWeight: 900, color: "#fff", fontFamily: "Georgia,serif" }}>{TALLER}</div>
-            <div style={{ fontSize: 13, color: "#9B59B6", marginTop: 6 }}>
-              Hola{sesionUser?.nombre ? " " + sesionUser.nombre.split(" ")[0] : ""}, ¿qué módulo trabajás hoy?
-            </div>
-          </div>
+      <Marco>
+        <div className="ti-acceso-tarjeta">
+          <h2>Hola{sesionUser?.nombre ? " " + sesionUser.nombre.split(" ")[0] : ""}</h2>
+          <p>¿En qué va a trabajar hoy?</p>
           {permitidos.map(m => (
             <button
               key={m.id}
+              type="button"
+              className="ti-acceso-modulo"
               onClick={() => onLogin("operario_" + m.id)}
-              style={{
-                width: "100%", padding: "16px 20px", borderRadius: 12,
-                border: "2px solid " + m.color + "55",
-                background: "rgba(255,255,255,0.06)", color: "#fff",
-                cursor: "pointer", display: "flex", alignItems: "center", gap: 14,
-                textAlign: "left", marginBottom: 10, fontFamily: "inherit",
-              }}
             >
-              <span style={{ fontSize: 34, width: 44, textAlign: "center" }}>{m.icon}</span>
-              <div>
-                <div style={{ fontWeight: 800, fontSize: 15 }}>{m.label}</div>
-                <div style={{ fontSize: 12, color: m.color, marginTop: 2 }}>{m.desc}</div>
-              </div>
+              <span className="ico" aria-hidden="true">{m.icon}</span>
+              <span style={{ minWidth: 0 }}>
+                <span className="t">{m.label}</span>
+                <span className="s">{m.desc}</span>
+              </span>
             </button>
           ))}
         </div>
-      </div>
+      </Marco>
     );
   }
 
-  // PASO 2: ingresar código
+  // PASO 2: escribir el código
   if (paso === "codigo") {
     return (
-      <div style={wrap}>
-        <div style={{ width: "100%", maxWidth: 400 }}>
-          <div style={{ textAlign: "center", marginBottom: 24 }}>
-            <div style={{ fontSize: 48, marginBottom: 6 }}>📬</div>
-            <div style={{ fontSize: 22, fontWeight: 900, color: "#fff", fontFamily: "Georgia,serif" }}>{TALLER}</div>
-            <div style={{ fontSize: 13, color: "#9B59B6", marginTop: 6 }}>
-              Te envié un código a <strong style={{ color: "#fff" }}>{email}</strong>
-            </div>
-          </div>
-
-          <div style={{ background: "#2C1654", border: "2px solid #4a2c7a", borderRadius: 12, padding: 20 }}>
-            <div style={{ fontSize: 11, color: "#9B59B6", textTransform: "uppercase", letterSpacing: 1, marginBottom: 8, textAlign: "center", fontWeight: 700 }}>
-              Pegá el código de 6 dígitos
-            </div>
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
-              maxLength={8}
-              value={codigo}
-              placeholder="000000"
-              onChange={e => setCodigo(e.target.value.replace(/\D/g, ""))}
-              onKeyDown={e => e.key === "Enter" && codigo.length >= 6 && entrarConCodigo()}
-              autoFocus
-              style={{
-                width: "100%", padding: "14px", borderRadius: 8,
-                border: "1.5px solid #4a2c7a", background: "#1a0a36",
-                color: "#fff", fontSize: 28, outline: "none",
-                textAlign: "center", letterSpacing: 8,
-                fontFamily: "monospace", marginBottom: 12, boxSizing: "border-box",
-              }}
-            />
-            <button
-              onClick={entrarConCodigo}
-              disabled={verificando || codigo.length < 6}
-              style={{
-                width: "100%", padding: "14px", borderRadius: 8, border: "none",
-                background: verificando ? "#555" : (codigo.length >= 6 ? "#27AE60" : "#3a1f6b"),
-                color: "#fff", fontWeight: 800, fontSize: 15,
-                cursor: (verificando || codigo.length < 6) ? "not-allowed" : "pointer",
-                fontFamily: "inherit", marginBottom: 10, boxSizing: "border-box",
-              }}
-            >
-              {verificando ? "⏳ Verificando..." : "✅ Entrar"}
-            </button>
-            <button
-              onClick={() => { setPaso("email"); setCodigo(""); }}
-              style={{
-                width: "100%", padding: "10px", background: "transparent",
-                border: "1px solid #3a1f6b", color: "#9B59B6", borderRadius: 6,
-                cursor: "pointer", fontSize: 12, fontFamily: "inherit", boxSizing: "border-box",
-              }}
-            >
-              ← Usar otro email
-            </button>
-          </div>
-
-          <div style={{ marginTop: 16, fontSize: 11, color: "#7a5a9b", textAlign: "center", lineHeight: 1.5 }}>
-            El código vence en 5 minutos. Si no llega, revisá spam o pedí otro.
-          </div>
+      <Marco pie="El código vence en 5 minutos. Si no llega, revise la carpeta de correo no deseado.">
+        {cortadoSinSenal && <AvisoSinConexion texto={cortadoSinSenal} />}
+        <div className="ti-acceso-tarjeta">
+          <h2>Escriba el código</h2>
+          <p>
+            Le enviamos un código de 6 números a <b style={{ color: "var(--texto)", overflowWrap: "anywhere" }}>{email}</b>
+          </p>
+          <input
+            className="ti-acceso-campo codigo"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            autoComplete="one-time-code"
+            maxLength={8}
+            value={codigo}
+            placeholder="000000"
+            aria-label="Código de 6 números"
+            onChange={e => setCodigo(e.target.value.replace(/\D/g, ""))}
+            onKeyDown={e => e.key === "Enter" && codigo.length >= 6 && entrarConCodigo()}
+            autoFocus
+          />
+          <button
+            type="button"
+            className="ti-btn verde bloque"
+            onClick={entrarConCodigo}
+            disabled={verificando || codigo.length < 6}
+          >
+            {verificando ? "⏳ Comprobando…" : "Entrar"}
+          </button>
+          <button
+            type="button"
+            className="ti-btn bloque"
+            style={{ marginTop: 10 }}
+            onClick={enviarCodigo}
+            disabled={enviando || verificando}
+          >
+            {enviando ? "Enviando…" : "No me llegó: enviar otro código"}
+          </button>
+          <button
+            type="button"
+            className="ti-btn fantasma bloque"
+            style={{ marginTop: 4 }}
+            onClick={() => { setPaso("email"); setCodigo(""); setCortadoSinSenal(""); }}
+          >
+            ← Usar otro correo
+          </button>
         </div>
-      </div>
+      </Marco>
     );
   }
 
-  // PASO 1: pedir email
-  // Si hay token de invitacion, mostramos banner especial y validamos
-  // que el token sea valido antes de dejar entrar el email.
+  // PASO 1: pedir el correo.
+  // Con invitación se muestra un aviso especial y se comprueba que la
+  // invitación sirva antes de dejar escribir el correo.
   const conInvitacion = !!invitacionToken;
   const invitacionValida = conInvitacion && invitacion && !invitacionError;
   const invitacionMala = conInvitacion && invitacionError;
 
   return (
-    <div style={wrap}>
-      <div style={{ width: "100%", maxWidth: 400 }}>
-        <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <div style={{ fontSize: 52, marginBottom: 8 }}>{conInvitacion ? "🎉" : "🧵"}</div>
-          <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", fontFamily: "Georgia,serif" }}>{TALLER}</div>
-          <div style={{ fontSize: 13, color: "#9B59B6", marginTop: 4 }}>Sistema de Gestión de Pedidos</div>
-        </div>
+    <Marco pie="Solo entran los correos que el administrador autorizó.">
+      {sinConexion && (
+        <AvisoSinConexion texto="No hay conexión para comprobar su usuario. Su sesión sigue guardada en este teléfono: cuando vuelva la señal, toque «Reintentar» y entra sin pedir otro código." />
+      )}
 
-        {invitacionMala && (
-          <div style={{
-            background: "#3a1010", border: "2px solid #DC3545", borderRadius: 12,
-            padding: 16, marginBottom: 14, color: "#FFE4E4", fontSize: 13, textAlign: "center",
-          }}>
-            ⚠️ <strong>Invitación inválida</strong>
-            <div style={{ fontSize: 11, marginTop: 6, opacity: 0.85 }}>{invitacionError}</div>
-            <div style={{ fontSize: 11, marginTop: 8, opacity: 0.7 }}>Pedile al admin un link nuevo o entrá con un email ya autorizado.</div>
-          </div>
-        )}
-
-        {invitacionValida && (
-          <div style={{
-            background: "linear-gradient(135deg,#1A5F5A,#27AE60)", borderRadius: 12,
-            padding: 16, marginBottom: 14, color: "#fff", fontSize: 13,
-          }}>
-            <div style={{ fontWeight: 800, fontSize: 14, marginBottom: 4 }}>
-              🎉 Te invitaron a {TALLER}
-            </div>
-            <div style={{ fontSize: 11, opacity: 0.9, lineHeight: 1.5 }}>
-              Al entrar quedás registrado como{" "}
-              <strong>{invitacion.rol === "admin" ? "Administrador" : "Operario"}</strong>
-              {invitacion.modulos && invitacion.modulos.length > 0
-                ? ` con acceso a ${invitacion.modulos.join(", ")}`
-                : ""}.
-              <br />Dejá tu email para recibir el código de entrada.
+      {invitacionMala && (
+        <div className="ti-aviso peligro" style={{ marginBottom: 12, alignItems: "flex-start" }}>
+          <span className="ico" aria-hidden="true">⚠️</span>
+          <div style={{ fontSize: 15, lineHeight: 1.45 }}>
+            <b>La invitación no sirve.</b> {invitacionError}
+            <div style={{ marginTop: 6 }}>
+              Pídale al administrador un enlace nuevo, o entre con un correo que ya esté autorizado.
             </div>
           </div>
-        )}
-
-        <div style={{ background: "#2C1654", border: "2px solid #4a2c7a", borderRadius: 12, padding: 22, opacity: invitacionMala ? 0.4 : 1, pointerEvents: invitacionMala ? "none" : "auto" }}>
-          <div style={{ fontSize: 14, color: "#fff", fontWeight: 700, marginBottom: 4 }}>
-            {conInvitacion ? "📧 Aceptar invitación" : "🔐 Iniciar sesión"}
-          </div>
-          <div style={{ fontSize: 11, color: "#9B59B6", marginBottom: 14 }}>
-            Te mandamos un código de 6 dígitos por email
-          </div>
-          <input
-            type="email"
-            value={email}
-            placeholder="tu@email.com"
-            onChange={e => setEmail(e.target.value)}
-            onKeyDown={e => e.key === "Enter" && enviarCodigo()}
-            autoFocus
-            style={{
-              width: "100%", padding: "13px 14px", borderRadius: 8,
-              border: "1.5px solid #4a2c7a", background: "#1a0a36",
-              color: "#fff", fontSize: 15, outline: "none",
-              fontFamily: "inherit", boxSizing: "border-box", marginBottom: 10,
-            }}
-          />
-          <button
-            onClick={enviarCodigo}
-            disabled={enviando}
-            style={{
-              width: "100%", padding: "13px", borderRadius: 8, border: "none",
-              background: enviando ? "#555" : "#9B59B6", color: "#fff",
-              fontWeight: 800, fontSize: 14, cursor: enviando ? "wait" : "pointer",
-              fontFamily: "inherit", boxSizing: "border-box",
-            }}
-          >
-            {enviando ? "📤 Enviando código..." : "📬 Enviar código"}
-          </button>
         </div>
+      )}
 
-        <div style={{ marginTop: 18, fontSize: 11, color: "#7a5a9b", textAlign: "center", lineHeight: 1.5 }}>
-          Solo los emails autorizados por el administrador pueden entrar.
+      {invitacionValida && (
+        <div className="ti-aviso ok" style={{ marginBottom: 12, alignItems: "flex-start" }}>
+          <span className="ico" aria-hidden="true">🎉</span>
+          <div style={{ fontSize: 15, lineHeight: 1.45 }}>
+            <b>Lo invitaron a {TALLER}.</b> Al entrar queda registrado como{" "}
+            <b>{invitacion.rol === "admin" ? "Administrador" : "Operario"}</b>
+            {invitacion.modulos && invitacion.modulos.length > 0
+              ? ` con acceso a ${invitacion.modulos.map(m => NOMBRE_MODULO[m] || m).join(", ")}`
+              : ""}.
+          </div>
         </div>
+      )}
+
+      <div
+        className="ti-acceso-tarjeta"
+        style={invitacionMala ? { opacity: 0.45, pointerEvents: "none" } : undefined}
+      >
+        <h2>{conInvitacion ? "Aceptar la invitación" : "Entrar"}</h2>
+        <p>Escriba su correo y le mandamos un código de 6 números para entrar.</p>
+        <input
+          className="ti-acceso-campo"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          value={email}
+          placeholder="su-correo@ejemplo.com"
+          aria-label="Correo"
+          onChange={e => setEmail(e.target.value)}
+          onKeyDown={e => e.key === "Enter" && enviarCodigo()}
+          autoFocus={!sinConexion}
+        />
+        <button type="button" className="ti-btn primario bloque" onClick={enviarCodigo} disabled={enviando}>
+          {enviando ? "Enviando el código…" : "Enviar código"}
+        </button>
       </div>
-    </div>
+    </Marco>
   );
 }

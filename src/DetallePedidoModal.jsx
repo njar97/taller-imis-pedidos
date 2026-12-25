@@ -8,8 +8,10 @@
 // arranca la captura en la sección correspondiente.
 
 import { Modal } from "./lib/Modal.jsx";
-import { ESTATUS, EC, COLABORADORAS } from "./lib/constants.js";
-import { fmt$, resumenTallas, itemsResumen, conjuntosResueltos, detalleFactura, textoFactura, carritoPedido, normNombre, sumarAbonos, abonosAnotadosSinRegistrar, montoNum } from "./lib/dominio.js";
+import { SelectorEstatus, Aviso } from "./lib/kit.jsx";
+import { listaCostureras, SIN_ASIGNAR } from "./lib/costureras.js";
+import { fmt$, dinero, totalPedido, resumenTallas, itemsResumen, conjuntosResueltos, detalleFactura, textoFactura, carritoPedido, normNombre, sumarAbonos, abonosAnotadosSinRegistrar, montoNum } from "./lib/dominio.js";
+import { fechaCorta, textoFaltan } from "./lib/fechas.js";
 import { costeoPedido } from "./lib/costeo.js";
 import { costoEsperado, prendaDePedido } from "./lib/recetas.js";
 import { descargarICSPedido } from "./lib/calendarioICS.js";
@@ -33,64 +35,33 @@ import { facetasDe, filtrarPersonas, indicesDe, ordenarPersonas, resumenPorTalla
 import { useState, useMemo, useEffect, Fragment } from "react";
 import {
   facturasDePedido, prepararFacturaPedido, emitirFacturaPedido, tipoSugerido, totalFacturado,
+  facturasVigentes, alertasDuplicado, descripcionResumen,
   tieneTokenPuente, loginPuente, ambienteDte, setAmbienteDte,
-  EMISORES, emisorActivo, setEmisorActivo,
+  EMISORES, setEmisorActivo,
 } from "./lib/facturacion.js";
 import { dbGuardar, dbParche } from "./lib/db.js";
 
 function StatusYCosturera({ pedido, onCambiarEstatus, onCambiarCosturera }) {
-  const ec = EC[pedido.estatus] || {};
+  // El estado se muestra SIEMPRE como está guardado: antes un pedido en un
+  // estado que la lista no traía (los "Pendiente") salía como "Cotización".
   return (
-    <div
-      style={{
-        display: "grid",
-        gridTemplateColumns: "1fr 1fr",
-        gap: 10,
-        marginBottom: 14,
-      }}
-    >
-      <div>
-        <div style={labelStyle}>Estatus</div>
-        <select
-          value={pedido.estatus}
-          onChange={e => onCambiarEstatus(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "9px 10px",
-            borderRadius: 8,
-            border: "1.5px solid " + (ec.bg || "#e0e0e0"),
-            background: ec.bg || "#f5f5f5",
-            color: ec.fg || "#333",
-            fontWeight: 700,
-            fontSize: 13,
-            cursor: "pointer",
-            outline: "none",
-          }}
-        >
-          {ESTATUS.map(e => <option key={e}>{e}</option>)}
-        </select>
+    <div className="ti-rejilla-2" style={{ marginBottom: 14 }}>
+      <div className="ti-campo">
+        Estado
+        <div style={{ marginTop: 4 }}>
+          <SelectorEstatus grande valor={pedido.estatus} onChange={onCambiarEstatus} conCotizacion={!!pedido.esCotizacion} />
+        </div>
       </div>
-      <div>
-        <div style={labelStyle}>Costurera</div>
+      <label className="ti-campo">
+        Costurera
         <select
-          value={pedido.costurera || "(Sin asignar)"}
+          value={pedido.costurera || SIN_ASIGNAR}
           onChange={e => onCambiarCosturera(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "9px 10px",
-            borderRadius: 8,
-            border: "1.5px solid #e0e0e0",
-            background: "#f8f4ff",
-            color: "#2C1654",
-            fontWeight: 700,
-            fontSize: 13,
-            cursor: "pointer",
-            outline: "none",
-          }}
+          style={{ fontWeight: 700, color: "var(--marca)", cursor: "pointer" }}
         >
-          {COLABORADORAS.map(c => <option key={c}>{c}</option>)}
+          {listaCostureras(pedido.costurera).map(c => <option key={c}>{c}</option>)}
         </select>
-      </div>
+      </label>
     </div>
   );
 }
@@ -131,7 +102,7 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
   const previews = items.map(d => d.disenoImg).filter(Boolean);
   return (
     <div style={{ marginTop: 12, marginBottom: 4 }}>
-      <div style={{ fontSize: 10, color: "#9B59B6", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
+      <div style={{ fontSize: 12, color: "#9B59B6", fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
         🎨 Especificaciones de diseño
       </div>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start", padding: "10px 12px", background: "#faf6ff", border: "1px solid #e8d5f5", borderRadius: 10, flexWrap: "wrap" }}>
@@ -140,15 +111,15 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
             {piezas.map(pz => (
               <div key={pz.rol} style={{ textAlign: "center" }}>
                 <img src={pz.url} style={{ width: 108, height: "auto", borderRadius: 6, display: "block", background: "#fff" }} alt={pz.titulo} />
-                <div style={{ fontSize: 8, color: "#9B59B6", fontWeight: 800, marginTop: 2 }}>{pz.titulo}</div>
+                <div style={{ fontSize: 11, color: "#9B59B6", fontWeight: 800, marginTop: 2 }}>{pz.titulo}</div>
               </div>
             ))}
-            <div style={{ fontSize: 7, color: "#bbb", width: "100%", textAlign: "center" }}>
+            <div style={{ fontSize: 7, color: "#827D8A", width: "100%", textAlign: "center" }}>
               molde real · {prenda} talla {talla} · F = del escote al eje · D ← | → I (portador)
             </div>
           </div>
         ) : (
-          <div style={{ flexShrink: 0, maxWidth: 150, fontSize: 10, color: "#8a6d3b", background: "#fdf6e3", border: "1px solid #f0d9a0", borderRadius: 8, padding: "8px 10px" }}>
+          <div style={{ flexShrink: 0, maxWidth: 150, fontSize: 12, color: "#8a6d3b", background: "#fdf6e3", border: "1px solid #f0d9a0", borderRadius: 8, padding: "8px 10px" }}>
             ⚠ Esta prenda todavía no tiene molde trazado, así que no hay dibujo.
             Las medidas de la derecha son la referencia buena.
           </div>
@@ -159,7 +130,7 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
             const pIdx = d.disenoImg ? previews.indexOf(d.disenoImg) : -1;
             return (
               <div key={i} style={{ display: "flex", alignItems: "flex-start", gap: 6, marginBottom: 8 }}>
-                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: 3, background: col, color: "#fff", fontSize: 8, fontWeight: 900, flexShrink: 0, marginTop: 1 }}>{i + 1}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 15, height: 15, borderRadius: 3, background: col, color: "#fff", fontSize: 11, fontWeight: 900, flexShrink: 0, marginTop: 1 }}>{i + 1}</span>
                 {d.disenoImg && (
                   <img
                     src={d.disenoImg}
@@ -169,12 +140,12 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
                   />
                 )}
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: "#2C1654" }}>{d.ubicacion}</div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#2C1654" }}>{d.ubicacion}</div>
                   <div style={{ display: "flex", gap: 5, flexWrap: "wrap", marginTop: 1 }}>
-                    <span style={{ background: col + "22", color: col, borderRadius: 8, padding: "1px 7px", fontSize: 10, fontWeight: 700 }}>{d.tecnica || ""}</span>
-                    {d.ancho && d.alto && <span style={{ color: "#E67E22", fontWeight: 800, fontSize: 11 }}>{d.ancho}×{d.alto}cm</span>}
-                    {d.posicionCuello && <span style={{ color: "#888", fontSize: 10 }}>↕ {d.posicionCuello}cm</span>}
-                    {d.notas && <span style={{ color: "#999", fontStyle: "italic", fontSize: 10 }}>{d.notas}</span>}
+                    <span style={{ background: col + "22", color: col, borderRadius: 8, padding: "1px 7px", fontSize: 12, fontWeight: 700 }}>{d.tecnica || ""}</span>
+                    {d.ancho && d.alto && <span style={{ color: "#E67E22", fontWeight: 800, fontSize: 12.5 }}>{d.ancho}×{d.alto}cm</span>}
+                    {d.posicionCuello && <span style={{ color: "#888", fontSize: 12 }}>↕ {d.posicionCuello}cm</span>}
+                    {d.notas && <span style={{ color: "#6F6A78", fontStyle: "italic", fontSize: 12 }}>{d.notas}</span>}
                   </div>
                 </div>
               </div>
@@ -191,6 +162,17 @@ function EspecsDiseno({ disenos, onVerFoto, pedido }) {
 // defined» y se caia el detalle entero del pedido — no solo la fila de costo.
 function InfoTabla({ pedido, esAdmin, asignaciones = [], inventario = [],
                      recetas = [], costosBase = [] }) {
+  const total = totalPedido(pedido);
+  const abonado = sumarAbonos(pedido);
+  const debe = +(total - abonado).toFixed(2);
+  // La fecha en palabras y qué tan cerca está ("vie 26 dic 2026 · Mañana").
+  const cerradoYa = ["Entregado", "Cancelado"].includes(pedido.estatus);
+  const textoEntrega = !pedido.fechaEntrega ? "" : [
+    fechaCorta(pedido.fechaEntrega) || pedido.fechaEntrega,
+    cerradoYa
+      ? (pedido.fechaEntregaReal ? `se entregó el ${fechaCorta(pedido.fechaEntregaReal) || pedido.fechaEntregaReal}` : "")
+      : textoFaltan(pedido.fechaEntrega),
+  ].filter(Boolean).join(" · ");
   const filas = [
     ["Cliente",
       (pedido.tipoCliente === "escuela" ? "🏫 " :
@@ -209,9 +191,12 @@ function InfoTabla({ pedido, esAdmin, asignaciones = [], inventario = [],
     ["Tela", pedido.tela],
     esAdmin ? ["Facturación", pedido.tipoDocumento] : null,
     esAdmin && pedido.nit ? ["NIT", pedido.nit] : null,
-    esAdmin ? ["Precio", fmt$(pedido.precio)] : null,
-    esAdmin ? ["Abonado", fmt$(sumarAbonos(pedido))] : null,
-    esAdmin ? ["Saldo", fmt$(montoNum(pedido.precio) - sumarAbonos(pedido))] : null,
+    // Misma cuenta que la tarjeta de la lista (totalPedido / sumarAbonos).
+    esAdmin ? ["Precio", total > 0 ? dinero(total) : "Sin precio"] : null,
+    esAdmin ? ["Abonado", dinero(abonado)] : null,
+    esAdmin && total > 0
+      ? ["Saldo", debe < -0.009 ? `Pagó ${dinero(-debe)} de más` : debe > 0.009 ? dinero(debe) : "Pagado ✓"]
+      : null,
     // Costo real de insumo y margen. Sale de lo que se le asigno en la
     // pestana Inventario, no del estimador: son dos numeros distintos.
     ...(esAdmin ? (() => {
@@ -273,7 +258,7 @@ function InfoTabla({ pedido, esAdmin, asignaciones = [], inventario = [],
       ];
     })() : []),
     esAdmin && pedido.enviarA ? ["📨 Se envía a", pedido.enviarA] : null,
-    ["Entrega", pedido.fechaEntrega],
+    ["Entrega", textoEntrega],
     ["Notas", pedido.notas],
   ].filter(Boolean);
 
@@ -283,17 +268,17 @@ function InfoTabla({ pedido, esAdmin, asignaciones = [], inventario = [],
       style={{
         display: "flex",
         justifyContent: "space-between",
-        padding: "9px 0",
-        borderBottom: "1px solid #f5f5f5",
-        gap: 10,
+        padding: "10px 0",
+        borderBottom: "1px solid var(--borde)",
+        gap: 12,
         flexWrap: k === "Tallas" ? "wrap" : "nowrap",
         flexDirection: k === "Tallas" ? "column" : "row",
       }}
     >
       <span
         style={{
-          fontSize: 12,
-          color: "#aaa",
+          fontSize: 13.5,
+          color: "var(--texto-3)",
           fontWeight: 700,
           whiteSpace: "nowrap",
         }}
@@ -303,7 +288,7 @@ function InfoTabla({ pedido, esAdmin, asignaciones = [], inventario = [],
       {k === "Tallas" && v === "§chips§" ? (
         <DesgloseTallas items={itemsResumen(pedido)} />
       ) : (
-        <span style={{ fontSize: 13, color: "#333", textAlign: "right", fontWeight: 600 }}>
+        <span style={{ fontSize: 15, color: "var(--texto)", textAlign: "right", fontWeight: 600, overflowWrap: "anywhere" }}>
           {v}
         </span>
       )}
@@ -340,11 +325,11 @@ function DetalleFactura({ pedido }) {
       }
       pushToast("Detalle de factura copiado ✓", "success");
     } catch {
-      pushToast("No pude copiar — mantené presionado para seleccionar", "error");
+      pushToast("No se pudo copiar. Mantenga el dedo sobre el texto para seleccionarlo.", "error");
     }
   };
 
-  const th = { padding: "2px 4px", fontWeight: 700, color: "#aaa" };
+  const th = { padding: "2px 4px", fontWeight: 700, color: "#77727F" };
   const td = { padding: "4px" };
   const fila = { display: "flex", justifyContent: "space-between" };
 
@@ -352,7 +337,7 @@ function DetalleFactura({ pedido }) {
     <details open style={{ marginTop: 6, borderTop: "1px solid #f0f0f0", paddingTop: 8 }}>
       <summary
         style={{
-          fontSize: 12,
+          fontSize: 13,
           color: "#9a8",
           fontWeight: 700,
           cursor: "pointer",
@@ -370,7 +355,7 @@ function DetalleFactura({ pedido }) {
           padding: 10,
         }}
       >
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr style={{ textAlign: "left" }}>
               <th style={th}>Cant</th>
@@ -395,7 +380,7 @@ function DetalleFactura({ pedido }) {
             marginTop: 8,
             paddingTop: 8,
             borderTop: "1px solid #e8e8e8",
-            fontSize: 12,
+            fontSize: 13,
             color: "#333",
           }}
         >
@@ -404,7 +389,7 @@ function DetalleFactura({ pedido }) {
           <div style={{ ...fila, fontWeight: 800 }}><span>Total (IVA incl.)</span><span>{fmt$(d.total)}</span></div>
         </div>
         {d.descuadre && (
-          <div style={{ marginTop: 6, fontSize: 11, color: "#b8860b" }}>
+          <div style={{ marginTop: 6, fontSize: 12.5, color: "#b8860b" }}>
             ⚠ La suma de líneas ({fmt$(d.sumaLineas)}) no coincide con el precio del pedido ({fmt$(d.total)}).
           </div>
         )}
@@ -419,7 +404,7 @@ function DetalleFactura({ pedido }) {
             background: "#fff",
             color: "#444",
             fontWeight: 700,
-            fontSize: 12,
+            fontSize: 13,
             cursor: "pointer",
           }}
         >
@@ -459,26 +444,26 @@ function FichaFactura({ f, correoCliente }) {
       await navigator.clipboard.writeText(valor);
       pushToast(`${que} copiado ✓`, "success", 2000);
     } catch {
-      pushToast("No se pudo copiar — mantené presionado para seleccionar", "error");
+      pushToast("No se pudo copiar. Mantenga el dedo sobre el texto para seleccionarlo.", "error");
     }
   };
 
   const col = anulada ? "#8a1c1c" : "#2e5f38";
   const chip = {
-    fontSize: 9, fontWeight: 800, padding: "1px 6px", borderRadius: 10,
+    fontSize: 11, fontWeight: 800, padding: "1px 6px", borderRadius: 10,
     background: anulada ? "#f8d7da" : "#d4edda", color: col,
   };
   const codigo = {
-    fontFamily: "monospace", fontSize: 10, wordBreak: "break-all", flex: 1,
+    fontFamily: "monospace", fontSize: 12, wordBreak: "break-all", flex: 1,
   };
   const btnCopiar = {
     border: "none", background: "transparent", cursor: "pointer",
-    fontSize: 12, padding: "0 2px", color: col,
+    fontSize: 13, padding: "0 2px", color: col,
   };
 
   return (
     <div style={{
-      fontSize: 11, background: anulada ? "#fdf3f3" : "#f0f9f1",
+      fontSize: 12.5, background: anulada ? "#fdf3f3" : "#f0f9f1",
       border: `1px solid ${anulada ? "#f0c8c8" : "#d4ead7"}`,
       borderRadius: 7, padding: "7px 9px", marginBottom: 6, color: col,
       opacity: anulada ? 0.85 : 1,
@@ -524,7 +509,7 @@ function FichaFactura({ f, correoCliente }) {
           style={{
             display: "block", textAlign: "center", marginTop: 7, padding: "9px 10px",
             borderRadius: 8, background: anulada ? "#8a1c1c" : "#1B6B4A",
-            color: "#fff", fontWeight: 700, textDecoration: "none", fontSize: 12,
+            color: "#fff", fontWeight: 700, textDecoration: "none", fontSize: 13,
           }}>
           📄 Ver factura · PDF · enviar al cliente
         </a>
@@ -561,13 +546,13 @@ function FichaFactura({ f, correoCliente }) {
           style={{
             width: "100%", marginTop: 6, padding: "8px 10px", borderRadius: 8,
             border: `1.5px solid ${col}`, background: "#fff", color: col,
-            fontWeight: 700, fontSize: 12, cursor: enviando ? "wait" : "pointer",
+            fontWeight: 700, fontSize: 13, cursor: enviando ? "wait" : "pointer",
           }}>
           {enviando ? "Enviando…" : enviadoA ? "✉ Reenviar por correo" : "✉ Enviar al cliente (PDF + JSON)"}
         </button>
       )}
       {enviadoA && (
-        <div style={{ marginTop: 3, fontSize: 10 }}>Enviada a {[].concat(enviadoA).join(", ")}</div>
+        <div style={{ marginTop: 3, fontSize: 12 }}>Enviada a {[].concat(enviadoA).join(", ")}</div>
       )}
 
       <div style={{ display: "flex", gap: 10, marginTop: 5, flexWrap: "wrap" }}>
@@ -603,13 +588,19 @@ function FacturaElectronica({ pedido }) {
   // Quién emite, contra qué ambiente y qué documento: se eligen a propósito y
   // se ven siempre. El tipo arranca en lo que pide la ficha del pedido, pero se
   // puede cambiar acá — CCF y consumidor final son los dos casos de todos los días.
-  // El emisor viene del pedido (elegido al capturarlo). Si el pedido no lo
-  // trae (pedidos viejos), se usa el último elegido en este aparato.
+  // El emisor viene del pedido (elegido al capturarlo). Si el pedido NO lo
+  // trae (los viejos y los que entran por fuera de la app: 118 de 135 al
+  // 25-dic-2026) no se asume nada y hay que elegirlo acá. Antes se tomaba "el
+  // último que se usó en este aparato" y así salió una factura con el NIT de
+  // la otra empresa, que hubo que invalidar.
   const [emisor, setEmisor] = useState(() => {
-    const k = pedido.emisor || emisorActivo();
-    setEmisorActivo(k);
+    const k = EMISORES[pedido.emisor] ? pedido.emisor : "";
+    if (k) setEmisorActivo(k);
     return k;
   });
+  // Cuando la suma de las prendas no es el precio del pedido hay que decir, a
+  // propósito, por cuál de los dos montos sale la factura.
+  const [aceptaSuma, setAceptaSuma] = useState(false);
   const [ambiente, setAmbiente] = useState(ambienteDte);
   const sugerido = tipoSugerido(pedido);
   const [tipo, setTipo] = useState(sugerido);
@@ -664,6 +655,7 @@ function FacturaElectronica({ pedido }) {
     setLineasManuales([]);
     setMontoAnticipo("");
     setNotaAnticipo("");
+    setAceptaSuma(false);
     setModo(candidatos.length ? "todo" : "anticipo");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pedido.id]);
@@ -767,50 +759,92 @@ function FacturaElectronica({ pedido }) {
     modo === "anticipo" ? !(montoNum(montoAnticipo) > 0) :
     false;
 
+  // El precio del pedido y la suma de las prendas no coinciden: no se emite
+  // hasta que se elija por cuál monto. (Tres facturas se invalidaron por
+  // esto en 2026; una por 3 centavos de redondeo.)
+  const hayDescuadre = modo === "todo" && d.descuadre;
+  const faltaElegirMonto = hayDescuadre && !aceptaSuma;
+  const facturarPrecioDelPedido = () => {
+    setModo("anticipo");
+    setMontoAnticipo(String(d.total));
+    setNotaAnticipo(descripcionResumen(pedido, d));
+  };
+  const noSePuedeEmitir = sinQueFacturar || !emisor || faltaElegirMonto;
+
   const emitir = async () => {
+    if (!emisor) { pushToast("Elija primero quién factura (en «Emite»).", "error", 6000); return; }
+    // Lo que se ve elegido es lo que emite: el emisor "activo" se guarda por
+    // aparato y otra ventana pudo haberlo cambiado.
+    setEmisorActivo(emisor);
     const opciones = opcionesEmision();
     const prep = prepararFacturaPedido(pedido, opciones);
     if (!prep.ok) { pushToast(prep.error, "error"); return; }
     if (!tieneTokenPuente()) { setPideLogin(true); return; }
 
     const amb = ambienteDte();
-    const emi = EMISORES[emisorActivo()];
+    const real = amb === "01";
+    const emi = EMISORES[emisor];
+
+    // Candado de factura repetida (solo para las reales).
+    if (real) {
+      const alertas = alertasDuplicado(facturas, prep.total, d.total);
+      if (alertas.length) {
+        const seguir = await pushConfirm({
+          titulo: "¿Emitir OTRA factura de este pedido?",
+          msg: (
+            <div>
+              {alertas.map((al, i) => <div key={i} style={{ marginBottom: 6 }}>⚠ {al}</div>)}
+              <div style={{ marginTop: 10 }}>
+                Si la anterior salió mal, lo que toca es invalidarla, no emitir otra encima.
+                Siga solo si este es un cobro distinto.
+              </div>
+            </div>
+          ),
+          okLabel: "Sí, es otro cobro",
+          cancelLabel: "No, revisar",
+          danger: true,
+        });
+        if (!seguir) return;
+      }
+    }
+
     const tipoTxt = prep.tipo === "03" ? "Crédito Fiscal (CCF)" : "Factura (consumidor final)";
     const lineasMsg = [
       `Emite: ${emi.etiqueta} — NIT ${emi.nit}`,
       `${tipoTxt} por ${fmt$(prep.total)}`,
       prep.receptor.nombre ? `Cliente: ${prep.receptor.nombre}${prep.receptor.nit ? ` (NIT ${prep.receptor.nit})` : ""}` : null,
-      saldo != null && prep.total > saldo + 0.01
-        ? `⚠ El monto (${fmt$(prep.total)}) supera el saldo pendiente del pedido (${fmt$(Math.max(saldo, 0))}).`
-        : null,
-      amb === "01"
-        ? "⚠ AMBIENTE PRODUCCIÓN: esto se transmite a Hacienda de verdad y NO se puede borrar (solo invalidar, y la ventana buena es el mismo día)."
-        : "Ambiente de PRUEBAS: no tiene efecto fiscal.",
-      ...prep.avisos.map(a => `⚠ ${a}`),
-      facturas.length ? `⚠ Este pedido YA tiene ${facturas.length} factura(s) emitida(s).` : null,
+      real
+        ? "⚠ Es una factura REAL: se envía a Hacienda y no se puede borrar (solo invalidar, y lo mejor es hacerlo el mismo día)."
+        : "🧪 Es una PRUEBA: no vale ante Hacienda.",
+      ...prep.avisos.map(av => `⚠ ${av}`),
     ].filter(Boolean);
 
     const ok = await pushConfirm({
-      titulo: amb === "01" ? "Emitir DTE REAL ante Hacienda" : "Emitir factura (pruebas)",
-      msg: <div>{lineasMsg.map((l, i) => <div key={i} style={{ marginBottom: 4 }}>{l}</div>)}</div>,
-      okLabel: amb === "01" ? "Sí, emitir a Hacienda" : "Emitir en pruebas",
+      titulo: real ? "Emitir factura REAL ante Hacienda" : "Emitir factura de PRUEBA",
+      msg: <div>{lineasMsg.map((l, i) => <div key={i} style={{ marginBottom: 5 }}>{l}</div>)}</div>,
+      okLabel: real ? "Sí, emitir a Hacienda" : "Emitir la prueba",
     });
     if (!ok) return;
 
     setEmitiendo(true);
     try {
       const reg = await emitirFacturaPedido(pedido, opciones);
-      setFacturas(f => [reg, ...f]);
-      pushToast(`✅ DTE sellado por MH — ${reg.numero_control}`, "success", 6000);
+      // La hora de emisión sirve al candado de "se emitió otra hace minutos".
+      setFacturas(f => [{ ...reg, creado_en: reg.creado_en || new Date().toISOString() }, ...f]);
+      if (String(reg.ambiente) === "01")
+        pushToast(`✅ Factura sellada por Hacienda — ${reg.numero_control}`, "success", 7000);
+      else
+        pushToast(`🧪 Factura de PRUEBA emitida (${reg.numero_control}). No vale ante Hacienda: para la real, cambie «Ambiente» a Producción.`, "info", 10000);
       if (reg._sinRegistro)
-        pushToast("⚠ La factura se selló pero NO se pudo registrar en la app — anotá el sello", "error", 10000);
+        pushToast("⚠ La factura se selló pero NO se pudo registrar en la app. Anote el número de control.", "error", 12000);
       if (reg._correoEnviadoA)
         pushToast(`✉ Factura enviada a ${reg._correoEnviadoA} (PDF + JSON)`, "success", 6000);
       else if (reg._correoError)
-        pushToast(`No se pudo mandar por correo: ${reg._correoError} — reenviala desde la ficha`, "error", 9000);
+        pushToast(`No se pudo mandar por correo: ${reg._correoError}. Se puede reenviar desde la ficha de la factura.`, "error", 9000);
       else if (!pedido.correo)
-        pushToast("Sin correo del cliente: la factura NO se envió. Agregale el correo y reenviala desde la ficha.", "info", 8000);
+        pushToast("El cliente no tiene correo: la factura NO se envió. Agregue el correo y reenvíela desde la ficha.", "info", 8000);
       if (modo === "anticipo") { setMontoAnticipo(""); setNotaAnticipo(""); }
+      setAceptaSuma(false);
     } catch (e) {
       pushToast(e.message, "error", 8000);
       if (!tieneTokenPuente()) setPideLogin(true);
@@ -823,35 +857,37 @@ function FacturaElectronica({ pedido }) {
     try {
       await loginPuente(user.trim(), pass);
       setPideLogin(false); setPass("");
-      pushToast("Conectado al emisor ✓ — ya podés emitir", "success");
+      pushToast("Conectado al emisor ✓ Ya puede emitir.", "success");
     } catch (e) {
       pushToast(e.message, "error");
     }
   };
 
   const inp = {
-    width: "100%", padding: "7px 9px", borderRadius: 7,
-    border: "1px solid #ddd", fontSize: 12, boxSizing: "border-box",
+    width: "100%", padding: "10px 11px", borderRadius: 10, minHeight: 44,
+    border: "1.5px solid var(--borde-fuerte)", fontSize: 15, boxSizing: "border-box",
+    background: "var(--superficie)", color: "var(--texto)",
   };
-  const etiqueta = { fontSize: 11, color: "#666" };
+  const etiqueta = { fontSize: 13, fontWeight: 700, color: "var(--texto-2)" };
 
   return (
     <div style={{ marginTop: 10, borderTop: "1px dashed #e0e0e0", paddingTop: 10 }}>
       {facturas.map((f, i) => <FichaFactura key={i} f={f} correoCliente={pedido.correo} />)}
       {(facturas.length > 0 || d.total > 0) && (
         <div style={{
-          fontSize: 11, marginBottom: 8, padding: "5px 8px", borderRadius: 6,
-          background: "#f4f4f4", color: saldo != null && saldo <= 0.01 ? "#1a7f37" : "#555",
+          fontSize: 14, fontWeight: 600, marginBottom: 10, padding: "9px 12px", borderRadius: 10,
+          background: saldo != null && saldo < -0.01 ? "var(--peligro-suave)" : saldo != null && saldo <= 0.01 ? "var(--ok-suave)" : "var(--fondo)",
+          color: saldo != null && saldo < -0.01 ? "var(--peligro)" : saldo != null && saldo <= 0.01 ? "var(--ok)" : "var(--texto-2)",
         }}>
           Ya facturado {fmt$(facturado)} de {fmt$(d.total)}
-          {saldo != null && ` · Saldo ${fmt$(Math.max(saldo, 0))}`}
+          {saldo != null && ` · Falta facturar ${fmt$(Math.max(saldo, 0))}`}
           {saldo != null && saldo < -0.01 && ` (facturado de más por ${fmt$(-saldo)})`}
         </div>
       )}
       {pideLogin ? (
         <div style={{ display: "grid", gap: 6 }}>
-          <div style={{ fontSize: 11, color: "#888" }}>
-            Conectar con el emisor (usuario de Tlacuilo, una sola vez):
+          <div style={{ fontSize: 14, color: "var(--texto-2)" }}>
+            Para facturar hay que conectar este aparato con el emisor (usuario de Tlacuilo). Se hace una sola vez:
           </div>
           <input style={inp} placeholder="Usuario o correo" value={user}
             onChange={e => setUser(e.target.value)} autoComplete="off" />
@@ -859,19 +895,10 @@ function FacturaElectronica({ pedido }) {
             onChange={e => setPass(e.target.value)} autoComplete="off"
             onKeyDown={e => { if (e.key === "Enter" && user && pass) conectar(); }} />
           <div style={{ display: "flex", gap: 6 }}>
-            <button onClick={conectar} disabled={!user || !pass}
-              style={{
-                flex: 1, padding: "8px 10px", border: "none", borderRadius: 8,
-                background: "#27AE60", color: "#fff", fontWeight: 700, fontSize: 12,
-                cursor: "pointer", opacity: !user || !pass ? 0.5 : 1,
-              }}>
+            <button type="button" className="ti-btn verde ancho" onClick={conectar} disabled={!user || !pass}>
               Conectar
             </button>
-            <button onClick={() => setPideLogin(false)}
-              style={{
-                padding: "8px 10px", border: "1px solid #ddd", borderRadius: 8,
-                background: "#fff", color: "#888", fontSize: 12, cursor: "pointer",
-              }}>
+            <button type="button" className="ti-btn" onClick={() => setPideLogin(false)}>
               Cancelar
             </button>
           </div>
@@ -879,15 +906,16 @@ function FacturaElectronica({ pedido }) {
       ) : (
         <>
           <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
-            <label style={{ flex: "1 1 150px", ...etiqueta }}>
-              Emite
-              <select value={emisor} onChange={e => cambiarEmisor(e.target.value)}
-                style={{ ...inp, marginTop: 2 }}>
+            <label style={{ flex: "1 1 230px", ...etiqueta, color: emisor ? etiqueta.color : "var(--peligro)" }}>
+              {emisor ? "Emite" : "Emite — elija quién factura"}
+              <select value={emisor} onChange={e => e.target.value && cambiarEmisor(e.target.value)}
+                style={{ ...inp, marginTop: 3, fontWeight: 700, borderColor: emisor ? "var(--borde-fuerte)" : "var(--peligro)", background: emisor ? "var(--superficie)" : "var(--peligro-suave)" }}>
+                {!emisor && <option value="">— Elija la empresa —</option>}
                 {Object.entries(EMISORES).map(([k, v]) =>
                   <option key={k} value={k}>{v.etiqueta}</option>)}
               </select>
             </label>
-            <label style={{ flex: "1 1 130px", ...etiqueta }}>
+            <label style={{ flex: "1 1 230px", ...etiqueta }}>
               Ambiente
               <select value={ambiente} onChange={async e => {
                 const val = e.target.value;
@@ -895,7 +923,7 @@ function FacturaElectronica({ pedido }) {
                 if (val === "01") {
                   const ok = await pushConfirm({
                     titulo: "Cambiar a PRODUCCIÓN",
-                    msg: "¿Estás seguro de pasar al ambiente PRODUCCIÓN? Las facturas emitidas tendrán validez legal ante Hacienda.",
+                    msg: "¿Pasar a PRODUCCIÓN? Las facturas que se emitan serán reales y tendrán validez legal ante Hacienda.",
                     okLabel: "Sí, cambiar a Producción",
                   });
                   if (!ok) {
@@ -906,40 +934,40 @@ function FacturaElectronica({ pedido }) {
                 cambiarAmbiente(val);
               }}
                 style={{
-                  ...inp, marginTop: 2, fontWeight: 700,
-                  color: ambiente === "01" ? "#c0392b" : "#1a7f37",
+                  ...inp, marginTop: 3, fontWeight: 700,
+                  color: ambiente === "01" ? "var(--peligro)" : "var(--alerta)",
                 }}>
-                <option value="00">Pruebas (sin efecto fiscal)</option>
+                <option value="00">Pruebas (no vale ante Hacienda)</option>
                 <option value="01">PRODUCCIÓN — real</option>
               </select>
             </label>
             <label style={{ flex: "1 1 100%", ...etiqueta }}>
               Documento
               <select value={tipo} onChange={e => setTipo(e.target.value)}
-                style={{ ...inp, marginTop: 2 }}>
+                style={{ ...inp, marginTop: 3 }}>
                 <option value="01">Factura — consumidor final</option>
                 <option value="03">Crédito Fiscal (CCF)</option>
               </select>
             </label>
           </div>
           {tipo !== sugerido && (
-            <div style={{
-              fontSize: 11, color: "#8a6d3b", background: "#fcf8e3",
-              border: "1px solid #faebcc", borderRadius: 7,
-              padding: "6px 8px", marginBottom: 8,
-            }}>
-              ⚠ El pedido pide {sugerido === "03" ? "Crédito Fiscal" : "Factura de consumidor final"} y
-              vas a emitir {tipo === "03" ? "Crédito Fiscal" : "Factura de consumidor final"}.
-            </div>
+            <Aviso tono="alerta">
+              El pedido pide {sugerido === "03" ? "Crédito Fiscal" : "Factura de consumidor final"} y
+              se va a emitir {tipo === "03" ? "Crédito Fiscal" : "Factura de consumidor final"}.
+            </Aviso>
+          )}
+          {ambiente !== "01" && (
+            <Aviso tono="alerta" icono="🧪">
+              Está en modo <b>PRUEBAS</b>: lo que emita aquí no vale ante Hacienda. Para facturar de verdad,
+              cambie «Ambiente» a Producción.
+            </Aviso>
           )}
 
           <div style={{
-            background: "#fafafa", border: "1px solid #eee", borderRadius: 8,
-            padding: 8, marginBottom: 8,
+            background: "var(--superficie-2)", border: "1px solid var(--borde)", borderRadius: 12,
+            padding: 12, marginBottom: 10,
           }}>
-            <div style={{ fontSize: 11, color: "#888", fontWeight: 700, marginBottom: 6 }}>
-              Datos fiscales del cliente
-            </div>
+            <div className="ti-bloque-t">Datos fiscales del cliente</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
               <label style={{ gridColumn: "1 / -1", ...etiqueta }}>
                 Nombre / Razón social
@@ -964,25 +992,21 @@ function FacturaElectronica({ pedido }) {
               </label>
             </div>
             {clienteEditado && (
-              <button onClick={guardarCliente} disabled={guardandoCliente}
-                style={{
-                  marginTop: 6, width: "100%", padding: "6px 8px", borderRadius: 6,
-                  border: "1px solid #1B6B4A", background: "#fff", color: "#1B6B4A",
-                  fontWeight: 700, fontSize: 11, cursor: guardandoCliente ? "wait" : "pointer",
-                }}>
+              <button type="button" className="ti-btn chico bloque" onClick={guardarCliente} disabled={guardandoCliente}
+                style={{ marginTop: 8, borderColor: "var(--ok)", color: "var(--ok)" }}>
                 {guardandoCliente ? "Guardando…" : "💾 Guardar estos datos en el pedido"}
               </button>
             )}
           </div>
 
           {modosDisponibles.length > 1 && (
-            <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+            <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
               {modosDisponibles.map(([k, label]) => (
-                <button key={k} onClick={() => setModo(k)}
+                <button key={k} type="button" onClick={() => setModo(k)}
                   style={{
-                    flex: 1, padding: "6px 4px", fontSize: 11, fontWeight: 700, cursor: "pointer",
-                    border: `1px solid ${modo === k ? "#1B6B4A" : "#ddd"}`, borderRadius: 6,
-                    background: modo === k ? "#1B6B4A" : "#fff", color: modo === k ? "#fff" : "#666",
+                    flex: 1, padding: "9px 4px", fontSize: 13.5, fontWeight: 700, cursor: "pointer",
+                    border: `1.5px solid ${modo === k ? "var(--ok)" : "var(--borde-fuerte)"}`, borderRadius: 10,
+                    background: modo === k ? "var(--ok)" : "var(--superficie)", color: modo === k ? "#fff" : "var(--texto-2)",
                   }}>
                   {label}
                 </button>
@@ -991,14 +1015,38 @@ function FacturaElectronica({ pedido }) {
           )}
 
           {sinCandidatos && modo === "anticipo" && (
-            <div style={{
-              fontSize: 11, color: "#8a6d3b", background: "#fcf8e3",
-              border: "1px solid #faebcc", borderRadius: 7,
-              padding: "6px 8px", marginBottom: 8,
-            }}>
-              ⚠ Este pedido no tiene ítems cargados (solo el precio final) — facturá por el
-              monto de abajo. Para que la próxima vez salgan solos, cargá los ítems en el pedido.
-            </div>
+            <Aviso tono="alerta">
+              Este pedido no tiene prendas cargadas (solo el precio final): se factura por el
+              monto de abajo. Para que la próxima vez salgan solas, cargue las prendas en el pedido.
+            </Aviso>
+          )}
+
+          {hayDescuadre && (
+            aceptaSuma ? (
+              <Aviso tono="ok">
+                La factura saldrá por la suma de las prendas: <b>{fmt$(d.sumaLineas)}</b> (el pedido dice {fmt$(d.total)}).{" "}
+                <button type="button" onClick={() => setAceptaSuma(false)}
+                  style={{ border: "none", background: "none", padding: 0, minHeight: 0, color: "inherit", fontWeight: 800, textDecoration: "underline", cursor: "pointer", fontSize: "inherit" }}>
+                  Cambiar
+                </button>
+              </Aviso>
+            ) : (
+              <Aviso tono="peligro">
+                <b>El precio del pedido y la suma de las prendas no son iguales.</b>
+                <div style={{ margin: "4px 0 10px" }}>
+                  Precio del pedido: <b>{fmt$(d.total)}</b> · Las prendas suman: <b>{fmt$(d.sumaLineas)}</b>.
+                  Elija por cuánto sale la factura:
+                </div>
+                <div style={{ display: "grid", gap: 8 }}>
+                  <button type="button" className="ti-btn chico" onClick={facturarPrecioDelPedido} style={{ whiteSpace: "normal", height: "auto", padding: "9px 12px", lineHeight: 1.25 }}>
+                    Facturar {fmt$(d.total)} — el precio del pedido, en una sola línea
+                  </button>
+                  <button type="button" className="ti-btn chico" onClick={() => setAceptaSuma(true)} style={{ whiteSpace: "normal", height: "auto", padding: "9px 12px", lineHeight: 1.25 }}>
+                    Facturar {fmt$(d.sumaLineas)} — la suma de las prendas, una línea por prenda
+                  </button>
+                </div>
+              </Aviso>
+            )
           )}
 
           {modo === "elegir" && (
@@ -1006,14 +1054,14 @@ function FacturaElectronica({ pedido }) {
               {[
                 ["factura", "Del carrito"],
                 ["aparte", "Pago aparte (normalmente NO van en esta factura)"],
-                ["sinPrecio", "Sin precio — escribí uno para incluirlas"],
+                ["sinPrecio", "Sin precio — escriba uno para incluirlas"],
               ].map(([origen, titulo]) => {
                 const items = candidatos.filter(c => c.origen === origen);
                 if (!items.length) return null;
                 return (
                   <div key={origen} style={{ marginBottom: 4 }}>
                     <div style={{
-                      fontSize: 10, color: "#999", fontWeight: 700,
+                      fontSize: 13, color: "#6F6A78", fontWeight: 700,
                       textTransform: "uppercase", margin: "4px 0 2px",
                     }}>
                       {titulo}
@@ -1024,7 +1072,7 @@ function FacturaElectronica({ pedido }) {
                       return (
                         <div key={c.key} style={{
                           display: "flex", alignItems: "center", gap: 6, padding: "4px 0",
-                          borderBottom: "1px solid #f5f5f5", fontSize: 12,
+                          borderBottom: "1px solid #f5f5f5", fontSize: 14,
                         }}>
                           <input type="checkbox" checked={est.incluido}
                             onChange={e => setOverride(c.key, "incluido", e.target.checked)} />
@@ -1034,20 +1082,20 @@ function FacturaElectronica({ pedido }) {
                               e.target.value === "" ? null : parseFloat(e.target.value))}
                             placeholder="precio"
                             style={{
-                              width: 60, padding: "3px 4px", fontSize: 12, textAlign: "right",
+                              width: 78, padding: "8px 6px", fontSize: 14, textAlign: "right",
                               border: `1px solid ${faltaPrecio ? "#c0392b" : "#ddd"}`, borderRadius: 5,
                             }} />
-                          <span style={{ color: "#888", fontSize: 11 }}>×</span>
+                          <span style={{ color: "#888", fontSize: 13 }}>×</span>
                           <input type="number" min={0} max={c.qtyBase} value={est.qty}
                             onChange={e => {
                               const v = Math.max(0, Math.min(c.qtyBase, parseInt(e.target.value, 10) || 0));
                               setOverride(c.key, "qty", v);
                             }}
                             style={{
-                              width: 42, padding: "3px 4px", fontSize: 12, textAlign: "center",
+                              width: 54, padding: "8px 6px", fontSize: 14, textAlign: "center",
                               border: "1px solid #ddd", borderRadius: 5,
                             }} />
-                          <span style={{ color: "#888", fontSize: 11 }}>de {c.qtyBase}</span>
+                          <span style={{ color: "#888", fontSize: 13 }}>de {c.qtyBase}</span>
                         </div>
                       );
                     })}
@@ -1058,26 +1106,26 @@ function FacturaElectronica({ pedido }) {
               {lineasManuales.map(l => (
                 <div key={l.id} style={{
                   display: "flex", alignItems: "center", gap: 6, padding: "4px 0",
-                  borderBottom: "1px solid #f5f5f5", fontSize: 12,
+                  borderBottom: "1px solid #f5f5f5", fontSize: 14,
                 }}>
                   <input value={l.desc} onChange={e => cambiarLineaManual(l.id, "desc", e.target.value)}
                     placeholder="Descripción del cobro"
                     style={{
-                      flex: 1, padding: "3px 5px", fontSize: 12,
+                      flex: 1, minWidth: 0, padding: "8px 8px", fontSize: 14,
                       border: "1px solid #ddd", borderRadius: 5,
                     }} />
                   <input type="number" min={0} step="0.01" value={l.precio}
                     onChange={e => cambiarLineaManual(l.id, "precio", e.target.value)}
                     placeholder="precio"
                     style={{
-                      width: 60, padding: "3px 4px", fontSize: 12, textAlign: "right",
+                      width: 78, padding: "8px 6px", fontSize: 14, textAlign: "right",
                       border: "1px solid #ddd", borderRadius: 5,
                     }} />
-                  <span style={{ color: "#888", fontSize: 11 }}>×</span>
+                  <span style={{ color: "#888", fontSize: 13 }}>×</span>
                   <input type="number" min={1} value={l.qty}
                     onChange={e => cambiarLineaManual(l.id, "qty", Math.max(1, parseInt(e.target.value, 10) || 1))}
                     style={{
-                      width: 42, padding: "3px 4px", fontSize: 12, textAlign: "center",
+                      width: 54, padding: "8px 6px", fontSize: 14, textAlign: "center",
                       border: "1px solid #ddd", borderRadius: 5,
                     }} />
                   <button onClick={() => quitarLineaManual(l.id)} title="Quitar línea"
@@ -1094,12 +1142,12 @@ function FacturaElectronica({ pedido }) {
                 style={{
                   marginTop: 6, width: "100%", padding: "5px 8px", borderRadius: 6,
                   border: "1px dashed #bbb", background: "#fff", color: "#666",
-                  fontSize: 11, fontWeight: 700, cursor: "pointer",
+                  fontSize: 13, fontWeight: 700, cursor: "pointer",
                 }}>
                 + Agregar línea (un cobro que no está en el carrito)
               </button>
 
-              <div style={{ textAlign: "right", fontWeight: 800, fontSize: 12, marginTop: 6 }}>
+              <div style={{ textAlign: "right", fontWeight: 800, fontSize: 14, marginTop: 6 }}>
                 Total seleccionado: {fmt$((lineasElegidas || []).reduce((s, l) => s + l.precio * l.qty, 0))}
               </div>
             </div>
@@ -1114,7 +1162,7 @@ function FacturaElectronica({ pedido }) {
                   placeholder="0.00" style={{ ...inp, marginTop: 2 }} />
               </label>
               <label style={etiqueta}>
-                Descripción (opcional — si la dejás vacía se arma sola)
+                Descripción (si la deja vacía se arma sola)
                 <input value={notaAnticipo} onChange={e => setNotaAnticipo(e.target.value)}
                   placeholder={
                     (d.total - (montoNum(montoAnticipo) || 0)) <= 0.01
@@ -1126,22 +1174,26 @@ function FacturaElectronica({ pedido }) {
             </div>
           )}
 
+          {!emitiendo && noSePuedeEmitir && (
+            <div style={{ fontSize: 13.5, color: "var(--texto-2)", marginBottom: 6, fontWeight: 600 }}>
+              {!emisor ? "Falta elegir quién factura (arriba, en «Emite»)."
+                : faltaElegirMonto ? "Falta elegir por cuánto sale la factura (aviso rojo de arriba)."
+                : modo === "elegir" ? "Marque al menos una prenda con precio."
+                : "Escriba el monto a facturar."}
+            </div>
+          )}
           <button
+            type="button"
+            className={"ti-btn bloque " + (ambiente === "01" ? "rojo" : "verde")}
             onClick={emitir}
-            disabled={emitiendo || sinQueFacturar}
-            style={{
-              width: "100%", padding: "9px 10px", border: "none", borderRadius: 8,
-              background: (emitiendo || sinQueFacturar) ? "#aaa" : ambiente === "01" ? "#c0392b" : "#1a7f37",
-              color: "#fff",
-              fontWeight: 700, fontSize: 12,
-              cursor: emitiendo ? "wait" : sinQueFacturar ? "not-allowed" : "pointer",
-            }}
+            disabled={emitiendo || noSePuedeEmitir}
+            style={{ whiteSpace: "normal", height: "auto", minHeight: 50, padding: "10px 14px", lineHeight: 1.25 }}
           >
             {emitiendo
               ? "Emitiendo…"
               : ambiente === "01"
-                ? (facturas.length ? "🧾 Emitir OTRO DTE REAL ante Hacienda" : "🧾 Emitir DTE REAL ante Hacienda")
-                : (facturas.length ? "🧾 Emitir OTRA factura (pruebas)" : "🧾 Emitir factura de prueba")}
+                ? (facturasVigentes(facturas).length ? "🧾 Emitir OTRA factura REAL ante Hacienda" : "🧾 Emitir factura REAL ante Hacienda")
+                : "🧪 Emitir factura de PRUEBA"}
           </button>
         </>
       )}
@@ -1175,7 +1227,7 @@ function Abonos({ abonos, personas }) {
           {a.metodo && (
             <span
               style={{
-                fontSize: 10,
+                fontSize: 12,
                 background: "#d4edda",
                 color: "#155724",
                 padding: "1px 7px",
@@ -1186,13 +1238,13 @@ function Abonos({ abonos, personas }) {
               {a.metodo}
             </span>
           )}
-          <span style={{ fontSize: 11, color: "#666", flex: 1 }}>{a.nota}</span>
-          <span style={{ fontSize: 10, color: "#aaa" }}>{a.fecha}</span>
+          <span style={{ fontSize: 12.5, color: "#666", flex: 1 }}>{a.nota}</span>
+          <span style={{ fontSize: 12, color: "#77727F" }}>{a.fecha}</span>
         </div>
       ));
 
   const titulo = {
-    fontSize: 10,
+    fontSize: 12,
     color: "#27AE60",
     fontWeight: 700,
     textTransform: "uppercase",
@@ -1204,7 +1256,7 @@ function Abonos({ abonos, personas }) {
       <details style={{ marginTop: 12 }}>
         <summary style={{ ...titulo, cursor: "pointer", userSelect: "none", marginBottom: 0 }}>
           💵 {abonos.length} abonos · {fmt$(total)}
-          <span style={{ color: "#bbb", fontWeight: 600, textTransform: "none", marginLeft: 6 }}>
+          <span style={{ color: "#827D8A", fontWeight: 600, textTransform: "none", marginLeft: 6 }}>
             — desglosados en cada beneficiario
           </span>
         </summary>
@@ -1229,7 +1281,7 @@ function Imagenes({ pedido, onVerFoto }) {
     <div style={{ marginTop: 12 }}>
       <div
         style={{
-          fontSize: 10,
+          fontSize: 12,
           color: "#28A745",
           fontWeight: 700,
           textTransform: "uppercase",
@@ -1264,7 +1316,7 @@ function Imagenes({ pedido, onVerFoto }) {
                   background: "rgba(40,167,69,0.9)",
                   borderRadius: 4,
                   padding: "1px 4px",
-                  fontSize: 9,
+                  fontSize: 11,
                   color: "#fff",
                   fontWeight: 700,
                 }}
@@ -1287,7 +1339,7 @@ export function UniformesCompletos({ pedido }) {
   if (!kits.length) return null;
   return (
     <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
+      <div style={{ fontSize: 13, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
         🧑‍🍳 Uniformes completos
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1297,11 +1349,11 @@ export function UniformesCompletos({ pedido }) {
               <span style={{ fontSize: 14, fontWeight: 700, color: "#2C1654" }}>{k.nombre || "Uniforme"}</span>
               <span style={{ fontSize: 15, fontWeight: 900, color: "#6E2B39", fontVariantNumeric: "tabular-nums" }}>{fmt$(k.total)}</span>
             </div>
-            <div style={{ fontSize: 11.5, color: "#888", marginTop: 3 }}>
+            <div style={{ fontSize: 12.5, color: "#888", marginTop: 3 }}>
               {k.piezas.map(pz => (pz.qty > 1 ? `${pz.qty}× ` : "") + pz.nombre).join(" + ")}
             </div>
             {k.faltantes.length > 0 && (
-              <div style={{ fontSize: 11, color: "#B3392F", marginTop: 3 }}>
+              <div style={{ fontSize: 12.5, color: "#B3392F", marginTop: 3 }}>
                 Sin precio en el pedido: {k.faltantes.join(", ")}
               </div>
             )}
@@ -1318,7 +1370,7 @@ export function ComponentesKit({ componentes, catalogo }) {
   const buscar = ref => (Array.isArray(catalogo) ? catalogo : []).find(p => String(p.id) === String(ref));
   return (
     <div style={{ marginBottom: 12 }}>
-      <div style={{ fontSize: 12, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
+      <div style={{ fontSize: 13, fontWeight: 800, color: "#565656", textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 }}>
         ➕ Otras prendas del pedido
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
@@ -1351,14 +1403,14 @@ export function ComponentesKit({ componentes, catalogo }) {
                   <div style={{ fontSize: 14, fontWeight: 700, color: "#2C1654" }}>
                     {c.nombre || (prod ? prod.nombre : "Prenda")}
                     {!tallas.length && c.talla && (
-                      <span style={{ marginLeft: 6, fontSize: 11, color: "#777", fontWeight: 600 }}>
+                      <span style={{ marginLeft: 6, fontSize: 12.5, color: "#777", fontWeight: 600 }}>
                         · {/[úu]nica/i.test(String(c.talla)) ? "talla única" : "talla " + c.talla}
                       </span>
                     )}
                   </div>
-                  {c.nota && <div style={{ fontSize: 11.5, color: "#888", marginTop: 2 }}>{c.nota}</div>}
+                  {c.nota && <div style={{ fontSize: 12.5, color: "#888", marginTop: 2 }}>{c.nota}</div>}
                   {prod && (
-                    <div style={{ fontSize: 10.5, color: "#9B59B6", marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: "#9B59B6", marginTop: 2 }}>
                       {prod.icono || "📖"} ficha de «{prod.nombre}»
                       {bordados.length ? ` · ${bordados.length} bordado${bordados.length !== 1 ? "s" : ""}` : ""}
                     </div>
@@ -1369,7 +1421,7 @@ export function ComponentesKit({ componentes, catalogo }) {
               {tallas.length > 0 && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 8, paddingTop: 8, borderTop: "1px solid #f4f4f4" }}>
                   {tallas.map(([t, v]) => (
-                    <span key={t} style={{ fontSize: 11.5, fontWeight: 700, background: "#f4f0fa", color: "#2C1654", borderRadius: 6, padding: "3px 8px", fontVariantNumeric: "tabular-nums" }}>
+                    <span key={t} style={{ fontSize: 12.5, fontWeight: 700, background: "#f4f0fa", color: "#2C1654", borderRadius: 6, padding: "3px 8px", fontVariantNumeric: "tabular-nums" }}>
                       {t} <span style={{ color: "#9B59B6" }}>{v}</span>
                     </span>
                   ))}
@@ -1442,15 +1494,15 @@ export function Personas({ personas, abonos, esAdmin }) {
   const filtrando = !!busca || Object.values(filtros).some(Boolean);
   const porTalla = resumenPorTalla(gente);
 
-  const th = { padding: "5px 8px", fontSize: 10, fontWeight: 700, color: "#1A5276", textTransform: "uppercase" };
-  const ctrl = { fontSize: 12, padding: "5px 8px", border: "1px solid #cfe0ee", borderRadius: 7, background: "#fff", color: "#2C1654" };
+  const th = { padding: "5px 8px", fontSize: 12, fontWeight: 700, color: "#1A5276", textTransform: "uppercase" };
+  const ctrl = { fontSize: 13, padding: "5px 8px", border: "1px solid #cfe0ee", borderRadius: 7, background: "#fff", color: "#2C1654" };
 
   return (
     <div style={{ marginTop: 12 }}>
       <div
         onClick={() => setAbierta(v => !v)}
         style={{
-          fontSize: 10, color: "#1A5276", fontWeight: 700, textTransform: "uppercase",
+          fontSize: 12, color: "#1A5276", fontWeight: 700, textTransform: "uppercase",
           marginBottom: 6, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap",
         }}
       >
@@ -1475,7 +1527,7 @@ export function Personas({ personas, abonos, esAdmin }) {
         />
         {filtrando && (
           <>
-            <span style={{ fontSize: 11, color: "#1A5276", fontWeight: 700 }}>
+            <span style={{ fontSize: 12.5, color: "#1A5276", fontWeight: 700 }}>
               {visibles.length} de {gente.length}
             </span>
             <button
@@ -1555,8 +1607,8 @@ export function Personas({ personas, abonos, esAdmin }) {
       )}
 
       {abierta && visibles.length === 0 && (
-        <div style={{ fontSize: 12, color: "#999", fontStyle: "italic", padding: "10px 4px" }}>
-          Ninguna persona coincide. Probá con menos filtros.
+        <div style={{ fontSize: 13, color: "#6F6A78", fontStyle: "italic", padding: "10px 4px" }}>
+          Ninguna persona coincide. Pruebe con menos filtros.
         </div>
       )}
 
@@ -1565,7 +1617,7 @@ export function Personas({ personas, abonos, esAdmin }) {
           style={{
             width: "100%",
             borderCollapse: "collapse",
-            fontSize: 12,
+            fontSize: 13,
           }}
         >
           <thead>
@@ -1583,7 +1635,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                   style={{
                     padding: "5px 8px",
                     textAlign: h === "Abonado" ? "right" : "left",
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: 700,
                     color: orden === clave && clave ? "#0d3b5c" : "#1A5276",
                     textTransform: "uppercase",
@@ -1617,7 +1669,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                   cursor: "pointer",
                 }}
               >
-                <td style={{ padding: "5px 8px", color: "#aaa", verticalAlign: "top" }}>{i + 1}</td>
+                <td style={{ padding: "5px 8px", color: "#77727F", verticalAlign: "top" }}>{i + 1}</td>
                 <td style={{ padding: "5px 8px", fontWeight: 700, color: "#2C1654", verticalAlign: "top" }}>
                   {p.nombre || "—"}
                 </td>
@@ -1627,7 +1679,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                 </td>
                 <td style={{ padding: "5px 8px" }}>
                   {p.prendas.length === 0
-                    ? <span style={{ color: "#bbb" }}>—</span>
+                    ? <span style={{ color: "#827D8A" }}>—</span>
                     : (
                       <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                         {agruparPrendas(p.prendas).map((g, j) => {
@@ -1638,11 +1690,11 @@ export function Personas({ personas, abonos, esAdmin }) {
                           return (
                             <span key={j} style={{ display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
                               {g.qty > 1 && (
-                                <span style={{ fontWeight: 800, color: "#E67E22", fontSize: 11 }}>
+                                <span style={{ fontWeight: 800, color: "#E67E22", fontSize: 12.5 }}>
                                   {g.qty}×
                                 </span>
                               )}
-                              {g.tipo && <span style={{ color: "#555", fontSize: 11 }}>{g.tipo}</span>}
+                              {g.tipo && <span style={{ color: "#555", fontSize: 12.5 }}>{g.tipo}</span>}
                               {g.talla && (
                                 <span
                                   style={{
@@ -1651,19 +1703,19 @@ export function Personas({ personas, abonos, esAdmin }) {
                                     borderRadius: 10,
                                     padding: "1px 7px",
                                     fontWeight: 700,
-                                    fontSize: 10,
+                                    fontSize: 12,
                                   }}
                                 >
                                   {g.talla}
                                 </span>
                               )}
                               {subtotal != null && (
-                                <span style={{ fontSize: 10, color: "#27AE60", fontWeight: 700 }}>
+                                <span style={{ fontSize: 12, color: "#27AE60", fontWeight: 700 }}>
                                   ${subtotal.toFixed(2)}
                                 </span>
                               )}
                               {g.spec && (
-                                <span style={{ fontSize: 9, color: "#888", fontStyle: "italic" }}>
+                                <span style={{ fontSize: 11, color: "#888", fontStyle: "italic" }}>
                                   {g.spec}
                                 </span>
                               )}
@@ -1679,7 +1731,7 @@ export function Personas({ personas, abonos, esAdmin }) {
                     {abono != null ? fmt$(abono) : "—"}
                   </td>
                 )}
-                <td style={{ padding: "5px 8px", textAlign: "right", verticalAlign: "top", color: "#1A5276", fontSize: 10 }}>
+                <td style={{ padding: "5px 8px", textAlign: "right", verticalAlign: "top", color: "#1A5276", fontSize: 12 }}>
                   {open ? "▲" : "▼"}
                 </td>
               </tr>
@@ -1708,7 +1760,7 @@ function DetallePersona({ persona, abono }) {
   const hayMeds = meds.pantalon || meds.chaqueta || meds.quepi;
   const nada = prendas.length === 0 && !hayMeds && abono == null;
   if (nada) {
-    return <span style={{ fontSize: 11, color: "#bbb", fontStyle: "italic" }}>Sin detalle capturado para esta persona.</span>;
+    return <span style={{ fontSize: 12.5, color: "#827D8A", fontStyle: "italic" }}>Sin detalle capturado para esta persona.</span>;
   }
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -1717,10 +1769,10 @@ function DetallePersona({ persona, abono }) {
           <div style={SUBTIT}>Prendas</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
             {prendas.map((g, j) => (
-              <div key={j} style={{ fontSize: 11.5, color: "#444", display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap" }}>
+              <div key={j} style={{ fontSize: 12.5, color: "#444", display: "flex", gap: 5, alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ fontWeight: 800, color: "#E67E22" }}>{g.qty}×</span>
                 <span>{g.tipo || "Prenda"}</span>
-                <span style={{ background: g.talla ? "#1A5276" : "#ddd", color: g.talla ? "#fff" : "#888", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 10 }}>
+                <span style={{ background: g.talla ? "#1A5276" : "#ddd", color: g.talla ? "#fff" : "#888", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 12 }}>
                   {g.talla || "sin talla"}
                 </span>
                 {g.precio != null && g.precio !== "" && (
@@ -1739,14 +1791,14 @@ function DetallePersona({ persona, abono }) {
           {seccionMedidas("Chaqueta", "#6C3483", CHAQ_LABELS, meds.chaqueta)}
           {meds.quepi?.contornoCabeza != null && (
             <div>
-              <div style={{ fontSize: 9, fontWeight: 800, color: "#1A5276", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>Quepi</div>
+              <div style={{ fontSize: 11, fontWeight: 800, color: "#1A5276", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>Quepi</div>
               {chipMedida("Contorno", `${meds.quepi.contornoCabeza} cm`)}
             </div>
           )}
         </div>
       )}
       {abono != null && (
-        <div style={{ fontSize: 11.5, color: "#2e7d32", fontWeight: 700 }}>
+        <div style={{ fontSize: 12.5, color: "#2e7d32", fontWeight: 700 }}>
           💵 Abonó {fmt$(abono)}
         </div>
       )}
@@ -1754,12 +1806,12 @@ function DetallePersona({ persona, abono }) {
   );
 }
 
-const SUBTIT = { fontSize: 9, fontWeight: 800, color: "#888", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 };
+const SUBTIT = { fontSize: 11, fontWeight: 800, color: "#888", textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 };
 
 const chipMedida = (label, val) => (
   <span key={label} style={{ display: "inline-flex", gap: 2, alignItems: "baseline", background: "#f0f4f8", borderRadius: 4, padding: "1px 5px", marginRight: 3, marginBottom: 3 }}>
-    <span style={{ fontSize: 8, color: "#999", fontWeight: 700 }}>{label}</span>
-    <span style={{ fontSize: 11, fontWeight: 800, color: "#1A5276" }}>{val}</span>
+    <span style={{ fontSize: 11, color: "#6F6A78", fontWeight: 700 }}>{label}</span>
+    <span style={{ fontSize: 12.5, fontWeight: 800, color: "#1A5276" }}>{val}</span>
   </span>
 );
 
@@ -1769,7 +1821,7 @@ function seccionMedidas(titulo, color, labels, obj) {
   if (!vals.length) return null;
   return (
     <div style={{ marginBottom: 6 }}>
-      <div style={{ fontSize: 9, fontWeight: 800, color, textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>{titulo}</div>
+      <div style={{ fontSize: 11, fontWeight: 800, color, textTransform: "uppercase", letterSpacing: ".4px", marginBottom: 3 }}>{titulo}</div>
       <div style={{ display: "flex", flexWrap: "wrap" }}>
         {vals.map(([k, l]) => chipMedida(l, `${obj[k]} cm`))}
       </div>
@@ -1821,10 +1873,10 @@ function CadenaPedido({ pedido, pedidos, onVerPedido }) {
       }}
     >
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 12, fontWeight: 800, color: "#6C3483" }}>
+        <div style={{ fontSize: 13, fontWeight: 800, color: "#6C3483" }}>
           {titulo} — {etiqueta(p)}
         </div>
-        <div style={{ fontSize: 11, color: "#555", marginTop: 2 }}>
+        <div style={{ fontSize: 12.5, color: "#555", marginTop: 2 }}>
           {p.cliente}
           {resumen(p) ? " · " + resumen(p) : ""}
         </div>
@@ -1840,7 +1892,7 @@ function CadenaPedido({ pedido, pedidos, onVerPedido }) {
             color: "#fff",
             cursor: "pointer",
             fontWeight: 700,
-            fontSize: 11,
+            fontSize: 12.5,
             flexShrink: 0,
           }}
         >
@@ -1873,10 +1925,10 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
         }}
       >
         <div>
-          <div style={{ fontSize: 12, fontWeight: 800, color: color.borde }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: color.borde }}>
             {icono} {label} — {prefijo}-{String(vinc.id).padStart(3, "0")}
           </div>
-          <div style={{ fontSize: 11, color: "#555", marginTop: 2 }}>
+          <div style={{ fontSize: 12.5, color: "#555", marginTop: 2 }}>
             {vinc.estatus}
             {vinc.precioT ? " · $" + parseFloat(vinc.precioT).toFixed(2) : ""}
           </div>
@@ -1891,7 +1943,7 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
             color: "#fff",
             cursor: "pointer",
             fontWeight: 700,
-            fontSize: 11,
+            fontSize: 12.5,
           }}
         >
           Ver →
@@ -1911,7 +1963,7 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
         padding: "10px 14px",
       }}
     >
-      <div style={{ fontSize: 12, color: "#888" }}>
+      <div style={{ fontSize: 13, color: "#888" }}>
         {icono} Lleva {label.toLowerCase()} — sin registrar aún
       </div>
       <button
@@ -1924,7 +1976,7 @@ function VinculadoCard({ icono, label, color, vinc, prefijo, onVer, onCrear }) {
           color: "#fff",
           cursor: "pointer",
           fontWeight: 700,
-          fontSize: 12,
+          fontSize: 13,
         }}
       >
         + Crear {label.toLowerCase()}
@@ -1948,7 +2000,7 @@ function ResumenPrecios({ pConf, pBord, pCuel }) {
     >
       <div
         style={{
-          fontSize: 10,
+          fontSize: 12,
           fontWeight: 800,
           color: "#9B59B6",
           textTransform: "uppercase",
@@ -1991,7 +2043,7 @@ function FilaPrecio({ label, monto }) {
       style={{
         display: "flex",
         justifyContent: "space-between",
-        fontSize: 12,
+        fontSize: 13,
         marginBottom: 3,
       }}
     >
@@ -2023,14 +2075,14 @@ function DelCatalogo({ pedido, catalogo, onVerFoto }) {
     try { return decodeURIComponent(u.split("/").pop()); } catch { return u.split("/").pop(); }
   };
 
-  const lbl = { fontSize: 10.5, fontWeight: 800, color: "#8a7", textTransform: "uppercase", letterSpacing: ".04em" };
+  const lbl = { fontSize: 12, fontWeight: 800, color: "#8a7", textTransform: "uppercase", letterSpacing: ".04em" };
   return (
     <div style={{
       border: "1.5px solid #E4E2DB", borderRadius: 12, padding: 12,
       marginBottom: 12, background: "#FAFAF7",
     }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <span style={{ fontSize: 12, fontWeight: 800, color: "#2C1654" }}>
+        <span style={{ fontSize: 13, fontWeight: 800, color: "#2C1654" }}>
           {prod.icono || "📖"} {prod.nombre}
         </span>
         <span style={{ ...lbl, color: "#b9a", border: "1px solid #e6dff0", borderRadius: 6, padding: "1px 7px" }}>
@@ -2061,8 +2113,8 @@ function DelCatalogo({ pedido, catalogo, onVerFoto }) {
         ["Colores", (prod.colores || []).join(", ")],
         ["Precio base", prod.precioBase ? "$" + prod.precioBase : ""],
       ].filter(([, v]) => v).map(([k, v]) => (
-        <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "3px 0", fontSize: 12.5 }}>
-          <span style={{ color: "#aaa", fontWeight: 700 }}>{k}</span>
+        <div key={k} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "3px 0", fontSize: 13 }}>
+          <span style={{ color: "#77727F", fontWeight: 700 }}>{k}</span>
           <span style={{ color: "#333", textAlign: "right" }}>{v}</span>
         </div>
       ))}
@@ -2087,19 +2139,19 @@ function DelCatalogo({ pedido, catalogo, onVerFoto }) {
                       }}
                       style={{ width: 56, height: 40, objectFit: "contain", background: "#fff", border: "1px solid #f0f0f0", borderRadius: 5, flex: "none", cursor: onVerFoto ? "zoom-in" : "default" }}
                     />
-                  : <div style={{ width: 56, height: 40, display: "grid", placeItems: "center", color: "#ccc", fontSize: 8, border: "1px solid #f0f0f0", borderRadius: 5, flex: "none" }}>sin<br />preview</div>}
+                  : <div style={{ width: 56, height: 40, display: "grid", placeItems: "center", color: "#8C8794", fontSize: 11, border: "1px solid #f0f0f0", borderRadius: 5, flex: "none" }}>sin<br />preview</div>}
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: "#333" }}>{d.ubicacion || "—"}</div>
-                  <div style={{ fontSize: 10.5, color: "#999" }}>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: "#333" }}>{d.ubicacion || "—"}</div>
+                  <div style={{ fontSize: 12, color: "#6F6A78" }}>
                     {d.tecnica}{(d.ancho && d.alto) ? ` · ${d.ancho}×${d.alto} cm` : ""}
                   </div>
                   {d.disenoArchivo && (
-                    <div style={{ fontSize: 10.5, marginTop: 3, color: "#2C1654", fontWeight: 700, wordBreak: "break-all" }}>
+                    <div style={{ fontSize: 12, marginTop: 3, color: "#2C1654", fontWeight: 700, wordBreak: "break-all" }}>
                       {nombreArchivo(d.disenoArchivo)}
-                      {d.formato ? <span style={{ marginLeft: 5, background: "#F0ECF6", borderRadius: 4, padding: "0 5px", fontSize: 9 }}>{d.formato}</span> : null}
+                      {d.formato ? <span style={{ marginLeft: 5, background: "#F0ECF6", borderRadius: 4, padding: "0 5px", fontSize: 11 }}>{d.formato}</span> : null}
                     </div>
                   )}
-                  {d.notas && <div style={{ fontSize: 10.5, color: "#777", marginTop: 3 }}>{d.notas}</div>}
+                  {d.notas && <div style={{ fontSize: 12, color: "#777", marginTop: 3 }}>{d.notas}</div>}
                 </div>
               </div>
             ))}
@@ -2119,7 +2171,7 @@ function VistaCarrito({ pedido }) {
 
   const wrap = { border: "1px solid #eee", borderRadius: 12, overflow: "hidden", marginBottom: 12 };
   const cab = (bg, color) => ({
-    background: bg, color, fontSize: 11.5, fontWeight: 800, textTransform: "uppercase",
+    background: bg, color, fontSize: 12.5, fontWeight: 800, textTransform: "uppercase",
     letterSpacing: 0.4, padding: "8px 12px", display: "flex", justifyContent: "space-between", alignItems: "center",
   });
   const fila = {
@@ -2136,12 +2188,12 @@ function VistaCarrito({ pedido }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <span style={{ fontSize: 13.5, fontWeight: 700, color: "#2C1654" }}>{nombre}</span>
         {talla && (
-          <span style={{ marginLeft: 6, background: "#1A5276", color: "#fff", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 10 }}>
+          <span style={{ marginLeft: 6, background: "#1A5276", color: "#fff", borderRadius: 10, padding: "1px 7px", fontWeight: 700, fontSize: 12 }}>
             {/[úu]nica/i.test(String(talla)) ? "única" : talla}
           </span>
         )}
         {unit != null && !mudo && (
-          <span style={{ marginLeft: 6, fontSize: 10.5, color: "#999" }}>× {fmt$(unit)}</span>
+          <span style={{ marginLeft: 6, fontSize: 12, color: "#6F6A78" }}>× {fmt$(unit)}</span>
         )}
       </div>
       <span style={{ fontWeight: 800, fontSize: 13, color: mudo ? "#bbb" : "#1D6A3A", fontVariantNumeric: "tabular-nums" }}>
@@ -2163,7 +2215,7 @@ function VistaCarrito({ pedido }) {
             <Renglon key={i} q={l.qty} nombre={l.tipo} unit={l.precio}
               sub={l.subtotal} mudo={l.precio == null} />
           ))}
-          <div style={{ borderTop: "1px solid #e8e8e8", padding: "8px 12px", fontSize: 12, color: "#555" }}>
+          <div style={{ borderTop: "1px solid #e8e8e8", padding: "8px 12px", fontSize: 13, color: "#555" }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}><span>Gravado</span><span>{fmt$(factura.gravado)}</span></div>
             <div style={{ display: "flex", justifyContent: "space-between" }}><span>IVA 13%</span><span>{fmt$(factura.iva)}</span></div>
             <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, color: "#1D6A3A", marginTop: 2 }}>
@@ -2171,7 +2223,7 @@ function VistaCarrito({ pedido }) {
             </div>
           </div>
           {factura.descuadre && (
-            <div style={{ padding: "6px 12px", fontSize: 11, color: "#b8860b", background: "#fffaf0" }}>
+            <div style={{ padding: "6px 12px", fontSize: 12.5, color: "#b8860b", background: "#fffaf0" }}>
               ⚠ La suma de renglones ({fmt$(factura.sumaLineas)}) no coincide con el precio del pedido ({fmt$(factura.total)}).
             </div>
           )}
@@ -2202,14 +2254,14 @@ function VistaCarrito({ pedido }) {
           {sinPrecio.map((c, i) => (
             <Renglon key={i} q={c.qty} nombre={c.nombre} talla={c.talla} mudo />
           ))}
-          <div style={{ padding: "6px 12px", fontSize: 11, color: "#8a6d1a", background: "#fffdf7" }}>
-            Poné el precio de estos componentes en el pedido para que entren a la factura.
+          <div style={{ padding: "6px 12px", fontSize: 12.5, color: "#8a6d1a", background: "#fffdf7" }}>
+            Ponga el precio de estos componentes en el pedido para que entren a la factura.
           </div>
         </div>
       )}
 
       {!hayFactura && aparte.lineas.length === 0 && sinPrecio.length === 0 && (
-        <div style={{ padding: 20, textAlign: "center", color: "#999", fontSize: 13 }}>
+        <div style={{ padding: 20, textAlign: "center", color: "#6F6A78", fontSize: 13 }}>
           Este pedido todavía no tiene renglones con precio ni componentes.
         </div>
       )}
@@ -2285,9 +2337,21 @@ export default function DetallePedidoModal({
     const url = urlCaptura(tok);
     try {
       await navigator.clipboard.writeText(url);
-      pushToast("Link de captura copiado 📋 Mandalo por WhatsApp a quien toma las medidas", "success", 6000);
+      pushToast("Link para tomar medidas copiado 📋 Mándelo por WhatsApp a quien toma las medidas.", "success", 6000);
     } catch {
-      window.prompt("Copiá el link de captura:", url);
+      // Sin permiso para copiar solo: se muestra el link para copiarlo a mano
+      // (antes salía un cuadro del navegador, en inglés y sin estilo).
+      pushConfirm({
+        titulo: "Link para tomar medidas",
+        msg: (
+          <div>
+            Mantenga el dedo sobre el link para copiarlo y mándelo por WhatsApp:
+            <div style={{ marginTop: 8, padding: 10, borderRadius: 10, background: "var(--fondo)", fontSize: 13.5, wordBreak: "break-all", userSelect: "all" }}>{url}</div>
+          </div>
+        ),
+        okLabel: "Listo",
+        cancelLabel: "Cerrar",
+      });
     }
   };
 
@@ -2310,7 +2374,7 @@ export default function DetallePedidoModal({
       if (okGuardar) {
         limpiarSnapshot(idGuardado);
         setEdRec(null);
-        pushToast("Edición deshecha. Recargá para ver los datos restaurados.", "success", 5000);
+        pushToast("Edición deshecha. Toque 🔄 Actualizar para ver los datos como estaban.", "success", 5000);
         onClose();
       } else {
         pushToast("No pude restaurar la edición", "error");
@@ -2324,46 +2388,35 @@ export default function DetallePedidoModal({
 
   return (
     <Modal
-      title={"📋 N°" + String(pedido.id).padStart(4, "0") + " — " + pedido.cliente}
+      title={"N.º " + String(pedido.id).padStart(4, "0") + " · " + (pedido.cliente || "(sin nombre)")}
       onClose={onClose}
     >
       {edRec && (
-        <div style={{
-          background: "#FFF8E1", border: "1.5px solid #FFE082", borderRadius: 10,
-          padding: "10px 14px", marginBottom: 12, display: "flex",
-          alignItems: "center", gap: 10, justifyContent: "space-between",
-        }}>
-          <div style={{ fontSize: 12, color: "#856404", flex: 1 }}>
-            ↩️ <strong>Editado hace {minsDesde} min</strong>
-            <div style={{ fontSize: 11, opacity: .85 }}>Si fue por error, podés deshacer la última edición.</div>
+        <Aviso tono="alerta" icono="↩️">
+          <b>Editado hace {minsDesde} min.</b> Si fue por error, puede deshacer la última edición.
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <button type="button" className="ti-btn chico" onClick={deshacerEdicionReciente}>
+              ↩️ Deshacer la edición
+            </button>
+            <button type="button" className="ti-btn chico fantasma" onClick={() => { limpiarSnapshot(pedido.id); setEdRec(null); }}>
+              Quitar aviso
+            </button>
           </div>
-          <button onClick={deshacerEdicionReciente} style={{
-            padding: "7px 14px", borderRadius: 8, border: "none",
-            background: "#E67E22", color: "#fff", fontWeight: 800, fontSize: 12,
-            cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap",
-          }}>
-            ↩️ Deshacer
-          </button>
-          <button onClick={() => { limpiarSnapshot(pedido.id); setEdRec(null); }}
-            title="Descartar este aviso"
-            style={{
-              background: "none", border: "none", color: "#856404",
-              fontSize: 18, cursor: "pointer", padding: 0, lineHeight: 1,
-            }}>×</button>
-        </div>
+        </Aviso>
       )}
       {hayCarrito && (
-        <div style={{ display: "inline-flex", background: "#f1f0ee", borderRadius: 10, padding: 3, marginBottom: 12, gap: 3 }}>
-          {[["detalle", "📋 Detalle"], ["carrito", "🛒 Carrito"]].map(([v, lbl]) => (
+        <div style={{ display: "flex", background: "#E9E4F1", borderRadius: 13, padding: 4, marginBottom: 14, gap: 4 }}>
+          {[["detalle", "📋 Detalle"], ["carrito", "🛒 Carrito y factura"]].map(([v, lbl]) => (
             <button
               key={v}
+              type="button"
               onClick={() => setVista(v)}
               style={{
-                padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer",
-                fontFamily: "inherit", fontSize: 12.5, fontWeight: 800,
-                background: vista === v ? "#fff" : "transparent",
-                color: vista === v ? "#2C1654" : "#888",
-                boxShadow: vista === v ? "0 1px 3px rgba(0,0,0,.12)" : "none",
+                flex: 1, padding: "9px 10px", borderRadius: 10, border: "none", cursor: "pointer",
+                fontSize: 14.5, fontWeight: 800,
+                background: vista === v ? "var(--superficie)" : "transparent",
+                color: vista === v ? "var(--marca)" : "var(--texto-3)",
+                boxShadow: vista === v ? "0 1px 4px rgba(31,26,43,.14)" : "none",
               }}
             >
               {lbl}
@@ -2428,14 +2481,7 @@ export default function DetallePedidoModal({
         <DesgloseEstimador desglose={pedido.desgloseEstimador} />
       )}
       {esAdmin && (
-        <button
-          onClick={() => setVerVersiones(true)}
-          style={{
-            marginTop: 8, padding: "7px 12px", borderRadius: 8,
-            border: "1.5px solid #888", background: "#fff", color: "#666",
-            cursor: "pointer", fontSize: 11, fontWeight: 700, fontFamily: "inherit",
-          }}
-        >
+        <button type="button" className="ti-btn chico" onClick={() => setVerVersiones(true)} style={{ marginTop: 8 }}>
           🕗 Versiones anteriores
         </button>
       )}
@@ -2445,57 +2491,23 @@ export default function DetallePedidoModal({
        </>
       )}
 
-      <div
-        style={{
-          display: "flex",
-          gap: 8,
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          marginTop: 16,
-          paddingTop: 14,
-          borderTop: "1px solid #eee",
-        }}
-      >
-        {/* Antes acá había hasta 11 botones outline que solo se distinguían
-            por el emoji, con la explicación en un `title=` que en Android
-            táctil no se ve. Los papeles se fueron al panel "Documentos", que
-            los agrupa por destinatario y los nombra. Afuera queda lo que se
-            usa todos los días. */}
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-          <button
-            onClick={onWhatsApp}
-            title="Copia el resumen del pedido para pegarlo en WhatsApp"
-            style={btnExport("#1F9D55")}
-          >
-            💬 WhatsApp
+      {/* Acciones del pedido: siempre a la vista, pegadas abajo. Los papeles
+          (hojas del taller, recibos, recordatorio) viven en "Documentos",
+          agrupados por destinatario; afuera queda lo de todos los días. */}
+      <div className="ti-barra" style={{ flexWrap: "wrap", gap: 6 }}>
+        <button type="button" className="ti-btn chico" onClick={onWhatsApp}
+          style={{ flex: "1 1 auto", padding: "0 8px", fontSize: 13.5, gap: 5, borderColor: "#9fd8b6", color: "#12733d" }}>
+          💬 WhatsApp
+        </button>
+        {/* Para operario el panel quedaba vacío (todo es solo admin). */}
+        {esAdmin && (
+          <button type="button" className="ti-btn chico" onClick={() => setVerDocs(true)}
+            style={{ flex: "1 1 auto", padding: "0 8px", fontSize: 13.5, gap: 5 }}>
+            📄 Documentos
           </button>
-          {/* Para operario el panel quedaba vacío (todo es solo admin). */}
-          {esAdmin && (
-            <button
-              onClick={() => setVerDocs(true)}
-              title="Hojas para el taller, papeles para el cliente y el recordatorio de entrega"
-              style={btnExport("#1A5276")}
-            >
-              📄 Documentos…
-            </button>
-          )}
-        </div>
-        {/* Acción principal */}
-        <button
-          onClick={onAbrirEdicion}
-          style={{
-            padding: "11px 24px",
-            borderRadius: 8,
-            border: "none",
-            background: "#9B59B6",
-            color: "#fff",
-            cursor: "pointer",
-            fontWeight: 800,
-            fontSize: 15,
-            boxShadow: "0 2px 6px rgba(155,89,182,.35)",
-          }}
-        >
+        )}
+        <button type="button" className="ti-btn chico primario" onClick={onAbrirEdicion}
+          style={{ flex: "2 1 auto", padding: "0 8px", gap: 5 }}>
           ✏️ Editar
         </button>
       </div>
@@ -2542,26 +2554,12 @@ export default function DetallePedidoModal({
 }
 
 const labelStyle = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#888",
   textTransform: "uppercase",
   marginBottom: 4,
 };
-
-// Estilo de los botones secundarios (compartir/exportar) del footer del
-// detalle: outline/ghost para que no compitan visualmente con "Editar".
-const btnExport = color => ({
-  padding: "8px 12px",
-  borderRadius: 8,
-  border: `1.5px solid ${color}`,
-  background: "#fff",
-  color,
-  cursor: "pointer",
-  fontWeight: 700,
-  fontSize: 12,
-  fontFamily: "inherit",
-});
 
 // Muestra el desglose del estimador que se usó para armar el precio.
 // Solo se renderiza si pedido.desgloseEstimador tiene contenido.

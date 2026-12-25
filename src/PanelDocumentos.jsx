@@ -32,7 +32,7 @@ function Grupo({ titulo, sub, color, children }) {
         <h3 style={{ margin: 0, fontSize: 13, fontWeight: 800, color, letterSpacing: ".04em", textTransform: "uppercase" }}>
           {titulo}
         </h3>
-        <span style={{ fontSize: 11.5, color: "#999" }}>{sub}</span>
+        <span style={{ fontSize: 12.5, color: "#6F6A78" }}>{sub}</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 7, marginTop: 8 }}>{items}</div>
     </section>
@@ -57,7 +57,7 @@ function Doc({ icono, nombre, desc, color, onClick, disabled, marca }) {
         <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: "#2c2c2c" }}>
           {nombre}
           {marca && (
-            <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: "#27AE60" }}>{marca}</span>
+            <span style={{ marginLeft: 6, fontSize: 12.5, fontWeight: 700, color: "#27AE60" }}>{marca}</span>
           )}
         </span>
         <span style={{ display: "block", fontSize: 12.2, color: "#777", lineHeight: 1.45, marginTop: 1 }}>
@@ -90,7 +90,7 @@ function Chip({ on, onClick, children }) {
 function Fila({ titulo, children }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
-      <span style={{ fontSize: 11.5, fontWeight: 800, color: "#777", textTransform: "uppercase", letterSpacing: ".04em", width: 68, flexShrink: 0 }}>{titulo}</span>
+      <span style={{ fontSize: 12.5, fontWeight: 800, color: "#777", textTransform: "uppercase", letterSpacing: ".04em", width: 68, flexShrink: 0 }}>{titulo}</span>
       {children}
     </div>
   );
@@ -128,7 +128,7 @@ function ArmadorCorte({ pedido, color, onImprimir }) {
         <span style={{ minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 14.5, fontWeight: 700, color: "#2c2c2c" }}>Hoja de corte {abierto ? "▾" : "▸"}</span>
           <span style={{ display: "block", fontSize: 12.2, color: "#777", lineHeight: 1.45, marginTop: 1 }}>
-            Se arma con lo que necesités. Ahora: <b style={{ color: "#2C1654" }}>{resumen}</b>.
+            Se arma con lo que necesite. Ahora: <b style={{ color: "#2C1654" }}>{resumen}</b>.
           </span>
         </span>
       </button>
@@ -259,7 +259,7 @@ export default function PanelDocumentos({
             <Doc
               key="link" icono="🔗" color={COLOR.cliente}
               nombre="Link para llenar las medidas"
-              desc="Se lo mandás por WhatsApp a quien toma las medidas. Lo abre sin cuenta y las escribe desde el teléfono."
+              desc="Se manda por WhatsApp a quien toma las medidas. Lo abre sin cuenta y las escribe desde el teléfono."
               marca={capturaTok ? "ya generado" : null}
               disabled={generandoLink}
               onClick={cerrarY(onLinkMedidas)}

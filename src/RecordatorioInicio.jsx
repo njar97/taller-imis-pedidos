@@ -8,16 +8,15 @@
 // cerrada, ver el siguiente PR (Web Push con Supabase Edge Function).
 
 import { useEffect, useState } from "react";
+import { hoy, diasPara, diasDesde as diasDesdeFecha } from "./lib/fechas.js";
 
 const LS_KEY = "TALLER_LAST_REMINDER";
 const DIAS_AVISO = 7;
 
-const hoyStr = () => new Date().toISOString().split("T")[0];
+const hoyStr = () => hoy();
 
 function diasHasta(fecha) {
-  if (!fecha) return null;
-  const ms = new Date(fecha + "T12:00:00") - new Date();
-  return Math.ceil(ms / 86400000);
+  return diasPara(fecha);
 }
 
 
@@ -26,16 +25,19 @@ function diasHasta(fecha) {
 const DIAS_COTIZACION = 7;
 
 function diasDesde(fecha) {
-  if (!fecha) return null;
-  return Math.floor((new Date() - new Date(fecha + "T12:00:00")) / 86400000);
+  return diasDesdeFecha(fecha);
 }
 
 export default function RecordatorioInicio({ pedidos, onIrAVencidos, onIrAProximos, onIrACotizaciones }) {
   const [cerrado, setCerrado] = useState(false);
 
-  // Solo mostrar una vez por día — y solo cuando hay pedidos activos
-  const ya = (typeof localStorage !== "undefined" && localStorage.getItem(LS_KEY)) || "";
-  const yaHoy = ya === hoyStr();
+  // Solo mostrar una vez por día — y solo cuando hay pedidos activos.
+  // Se decide UNA vez, al abrir la app: antes se volvía a preguntar en cada
+  // redibujo y, como el aviso se anota como "ya visto" apenas aparece, se
+  // escondía solo al primer cambio de la pantalla (duraba un parpadeo).
+  const [yaHoy] = useState(() => {
+    try { return localStorage.getItem(LS_KEY) === hoyStr(); } catch { return false; }
+  });
 
   const { vencidos, proximos, cotizacionesViejas } = (() => {
     const venc = [];
@@ -68,94 +70,75 @@ export default function RecordatorioInicio({ pedidos, onIrAVencidos, onIrAProxim
 
   const totalAlertas = vencidos.length + proximos.length;
 
+  const hayVencidos = vencidos.length > 0;
+  const cerrar = accion => { setCerrado(true); if (accion) accion(); };
+
   return (
-    <div style={{
-      position: "fixed",
-      top: 16,
-      left: "50%",
-      transform: "translateX(-50%)",
-      width: "calc(100% - 32px)",
-      maxWidth: 480,
-      background: vencidos.length > 0 ? "#FFF5F5" : "#FFF8E1",
-      border: "2px solid " + (vencidos.length > 0 ? "#E74C3C" : "#E67E22"),
-      borderRadius: 12,
-      padding: 14,
-      zIndex: 9000,
-      boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
-      animation: "slideDown .3s ease-out",
-    }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
-        <div style={{ flex: 1 }}>
-          <div style={{
-            fontSize: 13,
-            fontWeight: 800,
-            color: vencidos.length > 0 ? "#C0392B" : "#856404",
-            marginBottom: 6,
-          }}>
-            {vencidos.length > 0 ? "⏰ Hay pedidos vencidos" : proximos.length > 0 ? "📌 Pedidos próximos a vencer" : "📦 Cotizaciones sin volverse pedido"}
+    <div
+      role="status"
+      style={{
+        position: "fixed",
+        top: "calc(12px + env(safe-area-inset-top))",
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: "calc(100% - 24px)",
+        maxWidth: 480,
+        background: "var(--superficie)",
+        border: "1px solid var(--borde)",
+        borderLeft: "6px solid " + (hayVencidos ? "var(--peligro)" : "#E08A00"),
+        borderRadius: 16,
+        padding: "14px 12px 14px 16px",
+        zIndex: 9000,
+        boxShadow: "var(--sombra-alta)",
+        animation: "slideDown .3s ease-out",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 16, fontWeight: 800, color: hayVencidos ? "var(--peligro)" : "var(--alerta)", marginBottom: 4 }}>
+            {hayVencidos ? "⏰ Hay pedidos vencidos" : proximos.length > 0 ? "📌 Pedidos por entregar esta semana" : "🧮 Cotizaciones sin respuesta"}
           </div>
-          <div style={{ fontSize: 12, color: "#444", marginBottom: 10 }}>
-            {vencidos.length > 0 && (
-              <span><strong style={{ color: "#E74C3C" }}>{vencidos.length}</strong> vencido{vencidos.length === 1 ? "" : "s"}</span>
+          <div style={{ fontSize: 14.5, color: "var(--texto-2)", marginBottom: 12, lineHeight: 1.45 }}>
+            {hayVencidos && (
+              <span><b style={{ color: "var(--peligro)" }}>{vencidos.length}</b> vencido{vencidos.length === 1 ? "" : "s"}</span>
             )}
-            {vencidos.length > 0 && proximos.length > 0 && " · "}
+            {hayVencidos && proximos.length > 0 && " · "}
             {proximos.length > 0 && (
-              <span><strong style={{ color: "#E67E22" }}>{proximos.length}</strong> vence{proximos.length === 1 ? "" : "n"} en ≤{DIAS_AVISO} días</span>
+              <span><b style={{ color: "var(--alerta)" }}>{proximos.length}</b> se entrega{proximos.length === 1 ? "" : "n"} en {DIAS_AVISO} días o menos</span>
             )}
-            {(vencidos.length > 0 || proximos.length > 0) && cotizacionesViejas.length > 0 && " · "}
+            {(hayVencidos || proximos.length > 0) && cotizacionesViejas.length > 0 && " · "}
             {cotizacionesViejas.length > 0 && (
-              <span><strong style={{ color: "#9B59B6" }}>{cotizacionesViejas.length}</strong> cotización{cotizacionesViejas.length === 1 ? "" : "es"} sin volverse pedido</span>
+              <span><b style={{ color: "var(--primario)" }}>{cotizacionesViejas.length}</b> {cotizacionesViejas.length === 1 ? "cotización" : "cotizaciones"} sin volverse pedido</span>
             )}
           </div>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {vencidos.length > 0 && (
-              <button
-                onClick={() => { setCerrado(true); onIrAVencidos && onIrAVencidos(); }}
-                style={{
-                  padding: "7px 14px", borderRadius: 8, border: "none",
-                  background: "#E74C3C", color: "#fff", cursor: "pointer",
-                  fontWeight: 700, fontSize: 12, fontFamily: "inherit",
-                }}
-              >
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {hayVencidos && (
+              <button type="button" className="ti-btn chico rojo" onClick={() => cerrar(onIrAVencidos)}>
                 Ver vencidos
               </button>
             )}
             {proximos.length > 0 && (
-              <button
-                onClick={() => { setCerrado(true); onIrAProximos && onIrAProximos(); }}
-                style={{
-                  padding: "7px 14px", borderRadius: 8,
-                  border: "1.5px solid " + (vencidos.length > 0 ? "#E67E22" : "#E67E22"),
-                  background: "#E67E22", color: "#fff", cursor: "pointer",
-                  fontWeight: 700, fontSize: 12, fontFamily: "inherit",
-                }}
-              >
-                Ver próximos
+              <button type="button" className="ti-btn chico" onClick={() => cerrar(onIrAProximos)}>
+                Ver en el calendario
               </button>
             )}
             {cotizacionesViejas.length > 0 && (
-              <button
-                onClick={() => { setCerrado(true); onIrACotizaciones && onIrACotizaciones(); }}
-                style={{
-                  padding: "7px 14px", borderRadius: 8, border: "none",
-                  background: "#9B59B6", color: "#fff", cursor: "pointer",
-                  fontWeight: 700, fontSize: 12, fontFamily: "inherit",
-                }}
-              >
-                📦 Revisar cotizaciones
+              <button type="button" className="ti-btn chico suave" onClick={() => cerrar(onIrACotizaciones)}>
+                Revisar cotizaciones
               </button>
             )}
           </div>
         </div>
         <button
-          onClick={() => setCerrado(true)}
+          type="button"
+          className="ti-modal-cerrar"
+          onClick={() => cerrar()}
+          aria-label="Cerrar (vuelve a salir mañana)"
           title="Cerrar (vuelve a salir mañana)"
-          style={{
-            background: "none", border: "none", color: "#999",
-            cursor: "pointer", fontSize: 20, padding: 0, lineHeight: 1,
-            flexShrink: 0,
-          }}
-        >×</button>
+          style={{ width: 40, height: 40 }}
+        >
+          ✕
+        </button>
       </div>
     </div>
   );

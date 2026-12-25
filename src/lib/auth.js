@@ -11,7 +11,8 @@
 //
 // Almacenamiento: sesion en localStorage (access_token + refresh_token).
 
-import { buscarUsuarioPorEmail, marcarUltimoLogin } from "./usuarios.js";
+import { consultarUsuarioPorEmail, marcarUltimoLogin } from "./usuarios.js";
+import { recordarUsuarioValidado, olvidarUsuarioValidado } from "./sesionLocal.js";
 
 const SUPA_URL = "https://kszdievqesveluzcnzsh.supabase.co";
 const SUPA_ANON = "sb_publishable_XCwHC4aEI6g4_AFXLXbzIg_QpUL_FpX";
@@ -38,7 +39,10 @@ function guardarSesion(s) {
 
 function limpiarSesion() {
   try { localStorage.removeItem(SESION_KEY); } catch {}
+  olvidarUsuarioValidado();
 }
+
+const SIN_CONEXION = "No hay conexión. Revise la señal e intente de nuevo.";
 
 // ── API pública ─────────────────────────────────────────
 
@@ -54,12 +58,15 @@ export async function pedirMagicLink(email, options = {}) {
     const { buscarInvitacionPorToken } = await import("./invitaciones.js");
     const r = await buscarInvitacionPorToken(invitacionToken);
     if (!r.ok) {
-      return { ok: false, error: r.error || "Invitacion invalida o vencida" };
+      return { ok: false, error: r.error || "La invitación no es válida o ya venció." };
     }
   } else {
-    const u = await buscarUsuarioPorEmail(e);
-    if (!u || !u.activo) {
-      return { ok: false, error: "Email no autorizado. Pedile al admin que te agregue." };
+    // Sin señal no se puede saber si está autorizado: se dice eso, no que
+    // "no está autorizado" (antes confundía).
+    const c = await consultarUsuarioPorEmail(e);
+    if (!c.ok) return { ok: false, error: SIN_CONEXION };
+    if (!c.usuario || !c.usuario.activo) {
+      return { ok: false, error: "Ese correo no está autorizado. Pídale al administrador que lo agregue." };
     }
   }
   const path = window.location.pathname.endsWith("/")
@@ -79,11 +86,18 @@ export async function pedirMagicLink(email, options = {}) {
     if (!r.ok) {
       const txt = await r.text().catch(() => "");
       console.warn("pedirMagicLink:", r.status, txt);
-      return { ok: false, error: txt };
+      // El servidor contesta en inglés y en JSON: se pasa a una frase clara.
+      let crudo = txt;
+      try {
+        const j = JSON.parse(txt);
+        crudo = [j.error_code, j.code, j.msg, j.error_description, j.message].filter(Boolean).join(" ");
+      } catch {}
+      return { ok: false, error: traducirErrorAuth(crudo || `HTTP ${r.status}`) || "No se pudo enviar el código. Intente de nuevo." };
     }
     return { ok: true };
   } catch (e) {
-    return { ok: false, error: e?.message || String(e) };
+    console.warn("pedirMagicLink falló:", e?.message || e);
+    return { ok: false, error: SIN_CONEXION };
   }
 }
 
@@ -118,16 +132,34 @@ export async function verificarCodigo(email, token, options = {}) {
           const { aceptarInvitacion } = await import("./invitaciones.js");
           const acept = await aceptarInvitacion(invitacionToken, emailL);
           if (!acept.ok) {
-            return { ok: false, error: acept.error || "Invitacion invalida" };
+            return { ok: false, error: acept.error || "La invitación no es válida." };
           }
         }
         // Validación post-OTP contra la whitelist. Cubre la race
         // condition donde el admin desactivó al usuario entre pedir el
         // código y pegarlo. Para invitados recien aceptados ya quedaron
         // en la tabla via aceptarInvitacion.
-        const wl = await buscarUsuarioPorEmail(emailL);
+        const c = await consultarUsuarioPorEmail(emailL);
+        if (!c.ok) {
+          // El código ya se usó y era bueno, pero se fue la señal antes de
+          // terminar. Se guarda la sesión: al reintentar, la app termina de
+          // comprobar al usuario sin pedir otro código.
+          guardarSesion({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            expires_at: data.expires_at || Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+            token_type: data.token_type || "bearer",
+            user: { id: data.user?.id, email: emailL },
+          });
+          return {
+            ok: false,
+            sinConexion: true,
+            error: "El código es correcto, pero se fue la señal antes de terminar. Toque «Reintentar» cuando vuelva.",
+          };
+        }
+        const wl = c.usuario;
         if (!wl || !wl.activo) {
-          return { ok: false, error: "Email no autorizado." };
+          return { ok: false, error: "Ese correo no está autorizado." };
         }
         const sesion = {
           access_token: data.access_token,
@@ -143,6 +175,7 @@ export async function verificarCodigo(email, token, options = {}) {
           },
         };
         guardarSesion(sesion);
+        recordarUsuarioValidado(sesion.user);
         marcarUltimoLogin(emailL);
         return { ok: true, sesion };
       }
@@ -152,7 +185,7 @@ export async function verificarCodigo(email, token, options = {}) {
   }
   return {
     ok: false,
-    error: traducirErrorAuth(ultimoError) || "Código inválido o vencido. Pedí uno nuevo.",
+    error: traducirErrorAuth(ultimoError) || "El código no es válido o ya venció. Pida uno nuevo.",
   };
 }
 
@@ -161,25 +194,32 @@ export async function verificarCodigo(email, token, options = {}) {
 function traducirErrorAuth(msg) {
   if (!msg) return null;
   const m = String(msg).toLowerCase();
+  // El servidor contesta lo mismo ("expired or is invalid") cuando el código
+  // está mal escrito y cuando ya venció: se dicen las dos posibilidades.
+  if (m.includes("expired") && m.includes("invalid")) {
+    return "El código no es correcto o ya venció. Revise los números o pida uno nuevo.";
+  }
   if (m.includes("otp_expired") || m.includes("expired") || m.includes("token has expired")) {
-    return "El código venció. Pedí uno nuevo.";
+    return "El código ya venció. Pida uno nuevo.";
   }
   if (m.includes("invalid") && (m.includes("token") || m.includes("otp") || m.includes("code"))) {
-    return "Código incorrecto. Revisá los dígitos del email.";
+    return "Código incorrecto. Revise los números que le llegaron al correo.";
   }
   if (m.includes("rate") && m.includes("limit")) {
-    return "Pediste códigos muy seguido. Esperá un minuto y probá de nuevo.";
+    return "Pidió códigos muy seguido. Espere un minuto e intente de nuevo.";
   }
   if (m.includes("over_email_send_rate_limit")) {
-    return "Demasiados códigos enviados. Esperá unos minutos.";
+    return "Se enviaron demasiados códigos. Espere unos minutos.";
   }
   if (m.includes("email") && m.includes("not") && m.includes("authorized")) {
-    return "Email no autorizado. Pedile al admin que te agregue.";
+    return "Ese correo no está autorizado. Pídale al administrador que lo agregue.";
   }
   if (m.startsWith("http ") || /^http \d/.test(m)) {
-    return `Error de servidor (${msg}). Probá de nuevo en un momento.`;
+    return `El servidor no respondió bien (${msg}). Intente de nuevo en un momento.`;
   }
-  return msg;
+  // Lo que no se reconoce llega en inglés: se avisa en claro y se deja el
+  // detalle entre paréntesis por si hay que reportarlo.
+  return `No se pudo completar. Intente de nuevo en un momento. (${String(msg).slice(0, 120)})`;
 }
 
 // Detecta tokens en el hash de la URL (después del redirect del email).
@@ -246,6 +286,10 @@ export async function sesionActualConRefresh() {
     return null;
   }
   const nuevo = await refrescarToken(s.refresh_token);
+  // Sin señal (o el servidor caído) no se pudo renovar: se conserva la sesión
+  // tal como está y se vuelve a intentar la próxima vez. Antes se borraba y
+  // la app pedía otro código por correo.
+  if (nuevo && nuevo.sinRed) return s;
   if (!nuevo) {
     limpiarSesion();
     return null;
@@ -268,7 +312,9 @@ async function refrescarToken(refresh_token) {
     });
     if (!r.ok) {
       console.warn("refrescarToken HTTP", r.status);
-      return null;
+      // 5xx / 429: el servidor no pudo atender (no es que rechazó la sesión).
+      // 4xx: sí la rechazó — hay que entrar de nuevo.
+      return (r.status >= 500 || r.status === 429) ? { sinRed: true } : null;
     }
     const data = await r.json();
     if (!data?.access_token) return null;
@@ -281,7 +327,7 @@ async function refrescarToken(refresh_token) {
     };
   } catch (e) {
     console.warn("refrescarToken excepcion:", e?.message || e);
-    return null;
+    return { sinRed: true };
   }
 }
 

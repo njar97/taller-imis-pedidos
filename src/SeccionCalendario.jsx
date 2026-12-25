@@ -5,11 +5,12 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { EC, BORD_EC, CUEL_EC } from "./lib/constants.js";
+import { hoy, fechaISO } from "./lib/fechas.js";
 
 const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
-const todayStr = () => new Date().toISOString().split("T")[0];
+const todayStr = () => hoy();
 
 // Numero corto del item — sin padding, util para chips estrechos del grid.
 const numCorto = (it) => it.id != null ? `#${it.id}` : "";
@@ -89,7 +90,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
     return semanas;
   }, [base]);
 
-  const fmtKey = d => d ? d.toISOString().split("T")[0] : "";
+  const fmtKey = d => d ? fechaISO(d) : "";
   const cambiarMes = (delta) => {
     setBase(prev => {
       const next = new Date(prev.year, prev.month + delta, 1);
@@ -116,11 +117,11 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       {/* Header */}
       <div style={{ padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eee", display: "flex", alignItems: "center", gap: 10, flexShrink: 0, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 140px", minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: 16, color: "#2C1654", fontWeight: 800, fontFamily: "Georgia,serif" }}>
+        <div className="ti-cab-titulo">
+          <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>
             📅 Calendario de entregas
           </h1>
-          <div style={{ fontSize: 11, color: "#aaa" }}>
+          <div style={{ fontSize: 12.5, color: "#77727F" }}>
             {totalMes} entrega{totalMes === 1 ? "" : "s"} este mes
           </div>
         </div>
@@ -130,7 +131,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
             {MESES[base.month]} {base.year}
           </div>
           <button onClick={() => cambiarMes(1)} style={navBtn}>›</button>
-          <button onClick={irHoy} style={{ ...navBtn, padding: "6px 10px", fontSize: 11, fontWeight: 700 }}>HOY</button>
+          <button onClick={irHoy} style={{ ...navBtn, padding: "6px 10px", fontSize: 12.5, fontWeight: 700 }}>HOY</button>
           <div style={{ display: "flex", marginLeft: 6, border: "1.5px solid #e0e0e0", borderRadius: 6, overflow: "hidden" }}>
             <button
               onClick={() => cambiarVista("grilla")}
@@ -139,7 +140,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                 padding: "6px 10px", border: "none", fontFamily: "inherit",
                 background: vista === "grilla" ? "#2C1654" : "#fff",
                 color: vista === "grilla" ? "#fff" : "#666",
-                cursor: "pointer", fontSize: 12, fontWeight: 700,
+                cursor: "pointer", fontSize: 13, fontWeight: 700,
               }}
             >🗓️</button>
             <button
@@ -149,7 +150,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                 padding: "6px 10px", border: "none", fontFamily: "inherit",
                 background: vista === "lista" ? "#2C1654" : "#fff",
                 color: vista === "lista" ? "#fff" : "#666",
-                cursor: "pointer", fontSize: 12, fontWeight: 700,
+                cursor: "pointer", fontSize: 13, fontWeight: 700,
               }}
             >📋</button>
           </div>
@@ -160,7 +161,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
       {vista === "grilla" && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", borderBottom: "1px solid #eee", background: "#fafafa", flexShrink: 0 }}>
           {DIAS.map(d => (
-            <div key={d} style={{ padding: "6px 4px", textAlign: "center", fontSize: 10, fontWeight: 800, color: "#888", textTransform: "uppercase", letterSpacing: .5 }}>
+            <div key={d} style={{ padding: "6px 4px", textAlign: "center", fontSize: 12, fontWeight: 800, color: "#888", textTransform: "uppercase", letterSpacing: .5 }}>
               {d}
             </div>
           ))}
@@ -193,7 +194,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                       overflow: "hidden",
                     }}
                   >
-                    <div style={{ fontSize: 11, fontWeight: 800, color: esHoy ? "#E67E22" : esPasado ? "#bbb" : "#444", textAlign: "right", paddingRight: 2 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 800, color: esHoy ? "#E67E22" : esPasado ? "#bbb" : "#444", textAlign: "right", paddingRight: 2 }}>
                       {d.getDate()}
                     </div>
                     {items.slice(0, 3).map((it, k) => (
@@ -205,7 +206,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                           width: "100%", maxWidth: "100%", minWidth: 0,
                           padding: "3px 5px", borderRadius: 4, border: "none",
                           background: it.color, color: "#fff",
-                          fontSize: 11, fontWeight: 800, fontFamily: "inherit",
+                          fontSize: 12.5, fontWeight: 800, fontFamily: "inherit",
                           cursor: "pointer",
                           textAlign: "center",
                           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
@@ -223,7 +224,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                         style={{
                           width: "100%", padding: "2px 4px", border: "none",
                           background: "#f0f0f0", color: "#555",
-                          fontSize: 9, fontWeight: 700, textAlign: "center",
+                          fontSize: 11, fontWeight: 700, textAlign: "center",
                           borderRadius: 4, cursor: "pointer", fontFamily: "inherit",
                         }}
                       >
@@ -257,7 +258,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
 
             if (fechas.length === 0) {
               return (
-                <div style={{ textAlign: "center", padding: 40, color: "#aaa", fontSize: 13 }}>
+                <div style={{ textAlign: "center", padding: 40, color: "#77727F", fontSize: 13 }}>
                   <div style={{ fontSize: 40, marginBottom: 8 }}>📅</div>
                   No hay entregas programadas en {MESES[base.month]} {base.year}
                 </div>
@@ -290,15 +291,15 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                     display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
                   }}>
                     <div>
-                      <div style={{ fontSize: 11, color: esHoy ? "#E67E22" : "#888", textTransform: "uppercase", letterSpacing: 0.8, fontWeight: 700 }}>
+                      <div style={{ fontSize: 12.5, color: esHoy ? "#E67E22" : "#888", textTransform: "uppercase", letterSpacing: 0.8, fontWeight: 700 }}>
                         {esHoy ? "HOY · " : ""}{diaSemana}
                       </div>
-                      <div style={{ fontSize: 17, fontWeight: 800, color: esHoy ? "#E67E22" : "#2C1654", fontFamily: "Georgia,serif" }}>
+                      <div style={{ fontSize: 17, fontWeight: 800, color: esHoy ? "#E67E22" : "#2C1654" }}>
                         {d} de {MESES[m - 1]}
                       </div>
                     </div>
                     <div style={{
-                      fontSize: 11, fontWeight: 800, color: "#666",
+                      fontSize: 12.5, fontWeight: 800, color: "#666",
                       background: "#fff", border: "1px solid #ddd",
                       padding: "3px 9px", borderRadius: 12,
                     }}>
@@ -330,7 +331,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                             <span style={{ color: it.color, fontWeight: 800, marginRight: 6 }}>{numFormal(it)}</span>
                             {it.cliente || "—"}
                           </div>
-                          <div style={{ fontSize: 12, color: "#888", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <div style={{ fontSize: 13, color: "#888", marginTop: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             {it.tipoPrenda || it.soporte || it.material || "(sin detalle)"}
                           </div>
                         </div>
@@ -338,7 +339,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                           const cs = (it.colorMap || {})[it.estatus] || {};
                           return (
                             <span style={{
-                              fontSize: 10, fontWeight: 700,
+                              fontSize: 12, fontWeight: 700,
                               padding: "3px 8px", borderRadius: 10,
                               background: cs.bg || "#eee", color: cs.fg || "#666",
                               whiteSpace: "nowrap", flexShrink: 0,
@@ -375,20 +376,20 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
           >
             <div style={{ padding: "16px 18px", borderBottom: "1px solid #eee", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontSize: 15, fontWeight: 800, color: "#2C1654", fontFamily: "Georgia,serif" }}>
+                <div style={{ fontSize: 15, fontWeight: 800, color: "#2C1654" }}>
                   📅 {(() => {
                     const [y, m, d] = diaExpandido.fecha.split("-").map(Number);
                     const fecha = new Date(y, m - 1, d);
                     return fecha.toLocaleDateString("es-SV", { weekday: "long", day: "numeric", month: "long" });
                   })()}
                 </div>
-                <div style={{ fontSize: 11, color: "#888", marginTop: 2 }}>
+                <div style={{ fontSize: 12.5, color: "#888", marginTop: 2 }}>
                   {diaExpandido.items.length} entrega{diaExpandido.items.length === 1 ? "" : "s"}
                 </div>
               </div>
               <button
                 onClick={() => setDiaExpandido(null)}
-                style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}
+                style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}
               >✕</button>
             </div>
             <div style={{ overflow: "auto", padding: 12, display: "flex", flexDirection: "column", gap: 6 }}>
@@ -407,13 +408,13 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
                     {it._tipo === "ped" ? "📋" : it._tipo === "bord" ? "🪡" : "🧶"}
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 11, opacity: 0.85, fontWeight: 700, letterSpacing: 0.5 }}>
+                    <div style={{ fontSize: 12.5, opacity: 0.85, fontWeight: 700, letterSpacing: 0.5 }}>
                       {numFormal(it)}
                     </div>
                     <div style={{ fontSize: 14, fontWeight: 800 }}>
                       {it.cliente || "—"}
                     </div>
-                    <div style={{ fontSize: 11, opacity: 0.85, marginTop: 1 }}>
+                    <div style={{ fontSize: 12.5, opacity: 0.85, marginTop: 1 }}>
                       {it.tipoPrenda || it.soporte || it.material || ""}
                       {it.estatus ? ` · ${it.estatus}` : ""}
                     </div>
@@ -426,7 +427,7 @@ export default function SeccionCalendario({ pedidos, bordados, cuellos, onAbrirP
       )}
 
       {/* Leyenda */}
-      <div style={{ padding: "8px 16px", background: "#fafafa", borderTop: "1px solid #eee", display: "flex", gap: 14, fontSize: 10, color: "#666", flexShrink: 0, flexWrap: "wrap" }}>
+      <div style={{ padding: "8px 16px", background: "#fafafa", borderTop: "1px solid #eee", display: "flex", gap: 14, fontSize: 12, color: "#666", flexShrink: 0, flexWrap: "wrap" }}>
         <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#9B59B6", borderRadius: 2, marginRight: 4, verticalAlign: "middle" }} />📋 Pedido</span>
         <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#1A5F5A", borderRadius: 2, marginRight: 4, verticalAlign: "middle" }} />🪡 Bordado</span>
         <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#B85C00", borderRadius: 2, marginRight: 4, verticalAlign: "middle" }} />🧶 Cuello</span>

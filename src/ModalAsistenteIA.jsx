@@ -269,7 +269,7 @@ Reglas del JSON:
     }
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      pushToast("Tu navegador no soporta reconocimiento de voz. Usá Chrome o Edge.", "error");
+      pushToast("Este navegador no reconoce la voz. Use Chrome o Edge.", "error");
       return;
     }
     const rec = new SpeechRecognition();
@@ -407,8 +407,8 @@ Reglas del JSON:
           </div>
           <div style={{ flex: 1 }}>
             <div style={{ color: "#fff", fontWeight: 800, fontSize: 15, letterSpacing: 0.2 }}>Asistente IMIS</div>
-            <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 11 }}>
-              En línea · dictá, escribí o pegá tu lista de WhatsApp
+            <div style={{ color: "rgba(255,255,255,0.65)", fontSize: 12.5 }}>
+              En línea · dicte, escriba o pegue su lista de WhatsApp
             </div>
           </div>
           <button
@@ -421,7 +421,7 @@ Reglas del JSON:
               borderRadius: 8,
               padding: "6px 10px",
               cursor: "pointer",
-              fontSize: 11,
+              fontSize: 12.5,
               fontWeight: 700,
               marginRight: 4,
             }}
@@ -463,13 +463,13 @@ Reglas del JSON:
             <div
               style={{ fontSize: 13, color: "#888", textAlign: "center", lineHeight: 1.6 }}
             >
-              Para usar el asistente IA necesitas una clave de API de Anthropic. La puedes
-              obtener en <strong>console.anthropic.com</strong>
+              Para usar el asistente hace falta una clave de API de Anthropic. Se
+              obtiene en <strong>console.anthropic.com</strong>
             </div>
             <div style={{ width: "100%" }}>
               <label
                 style={{
-                  fontSize: 11,
+                  fontSize: 12.5,
                   fontWeight: 700,
                   color: "#888",
                   display: "block",
@@ -529,8 +529,8 @@ Reglas del JSON:
                 setApiKey("");
               }}
               style={{
-                fontSize: 11,
-                color: "#ccc",
+                fontSize: 12.5,
+                color: "#8C8794",
                 background: "none",
                 border: "none",
                 cursor: "pointer",
@@ -632,7 +632,7 @@ Reglas del JSON:
                     color: "#5B2AC8",
                     borderRadius: 999,
                     padding: "7px 14px",
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
@@ -647,12 +647,12 @@ Reglas del JSON:
                     color: "#5B2AC8",
                     borderRadius: 999,
                     padding: "7px 14px",
-                    fontSize: 12.5,
+                    fontSize: 13,
                     fontWeight: 700,
                     cursor: "pointer",
                   }}
                 >
-                  📋 Pegá tu lista de WhatsApp tal cual
+                  📋 Pegue su lista de WhatsApp tal cual
                 </button>
               </div>
             )}
@@ -696,7 +696,7 @@ Reglas del JSON:
                   value={input}
                   onChange={e => setInput(e.target.value)}
                   onKeyDown={e => e.key === "Enter" && enviar()}
-                  placeholder={escuchando ? "Escuchando…" : "Escribí o pegá la lista…"}
+                  placeholder={escuchando ? "Escuchando…" : "Escriba o pegue la lista…"}
                   style={{
                     flex: 1,
                     padding: "10px 8px",
@@ -740,7 +740,7 @@ Reglas del JSON:
               <div style={{ fontWeight: 800, color: "#2C1654", fontSize: 16 }}>
                 Resumen del pedido
               </div>
-              <div style={{ fontSize: 12, color: "#aaa" }}>Confirma que todo está correcto</div>
+              <div style={{ fontSize: 13, color: "#77727F" }}>Confirme que todo está bien</div>
             </div>
 
             <div
@@ -763,7 +763,7 @@ Reglas del JSON:
                       gap: 10,
                     }}
                   >
-                    <span style={{ fontSize: 12, color: "#888", fontWeight: 600 }}>{k}</span>
+                    <span style={{ fontSize: 13, color: "#888", fontWeight: 600 }}>{k}</span>
                     <span
                       style={{ fontSize: 13, color: "#2C1654", fontWeight: 700, textAlign: "right" }}
                     >

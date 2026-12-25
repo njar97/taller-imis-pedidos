@@ -25,7 +25,7 @@ const INPS = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#666",
   marginBottom: 3,
@@ -47,7 +47,7 @@ function EditorTecnicas({ value = [], onChange }) {
   const addD = i => { const t = value[i]; upd(i, "disenos", [...(t.disenos || []), { ubicacion: "", ancho: "", alto: "", posicionCuello: "", notas: "" }]); };
   const removeD = (i, j) => { const t = value[i]; upd(i, "disenos", (t.disenos || []).filter((_, idx) => idx !== j)); };
   const updD = (i, j, k, v) => { const t = value[i]; upd(i, "disenos", (t.disenos || []).map((d, idx) => idx === j ? { ...d, [k]: v } : d)); };
-  const S = { ...INPS, fontSize: 12, padding: "6px 8px" };
+  const S = { ...INPS, fontSize: 13, padding: "6px 8px" };
   return (
     <div style={{ marginBottom: 12 }}>
       <label style={LBL}>🎨 Técnicas de personalización</label>
@@ -59,25 +59,25 @@ function EditorTecnicas({ value = [], onChange }) {
             </select>
             <input type="number" style={{ ...S, width: 80 }} value={tec.precioBase} placeholder="$ base"
               onChange={e => upd(i, "precioBase", e.target.value)} />
-            <button onClick={() => remove(i)} style={{ border: "none", background: "transparent", color: "#ccc", cursor: "pointer", fontSize: 18, padding: "0 4px" }}>×</button>
+            <button onClick={() => remove(i)} style={{ border: "none", background: "transparent", color: "#8C8794", cursor: "pointer", fontSize: 18, padding: "0 4px" }}>×</button>
           </div>
           {(tec.disenos || []).map((d, j) => (
             <div key={j} style={{ display: "flex", gap: 3, marginBottom: 4, paddingLeft: 8, flexWrap: "wrap", alignItems: "center" }}>
               <input style={{ ...S, flex: 2, minWidth: 80 }} value={d.ubicacion} placeholder="Ubicación" onChange={e => updD(i, j, "ubicacion", e.target.value)} />
               <input style={{ ...S, width: 46, textAlign: "center" }} type="number" value={d.ancho} placeholder="W" onChange={e => updD(i, j, "ancho", e.target.value)} />
-              <span style={{ fontSize: 10, color: "#aaa" }}>×</span>
+              <span style={{ fontSize: 12, color: "#77727F" }}>×</span>
               <input style={{ ...S, width: 46, textAlign: "center" }} type="number" value={d.alto} placeholder="H" onChange={e => updD(i, j, "alto", e.target.value)} />
               <input style={{ ...S, width: 46, textAlign: "center" }} type="number" value={d.posicionCuello || ""} placeholder="↕cm" title="cm desde cuello" onChange={e => updD(i, j, "posicionCuello", e.target.value)} />
               <input style={{ ...S, flex: 1, minWidth: 60 }} value={d.notas} placeholder="notas" onChange={e => updD(i, j, "notas", e.target.value)} />
-              <button onClick={() => removeD(i, j)} style={{ border: "none", background: "transparent", color: "#ccc", cursor: "pointer", fontSize: 16, padding: "0 2px" }}>×</button>
+              <button onClick={() => removeD(i, j)} style={{ border: "none", background: "transparent", color: "#8C8794", cursor: "pointer", fontSize: 16, padding: "0 2px" }}>×</button>
             </div>
           ))}
-          <button onClick={() => addD(i)} style={{ fontSize: 11, padding: "3px 10px", borderRadius: 6, border: "1px dashed #9B59B6", background: "transparent", color: "#9B59B6", cursor: "pointer", fontFamily: "inherit" }}>
+          <button onClick={() => addD(i)} style={{ fontSize: 12.5, padding: "3px 10px", borderRadius: 6, border: "1px dashed #9B59B6", background: "transparent", color: "#9B59B6", cursor: "pointer", fontFamily: "inherit" }}>
             + spec
           </button>
         </div>
       ))}
-      <button onClick={add} style={{ fontSize: 12, padding: "5px 14px", borderRadius: 8, border: "1.5px dashed #9B59B6", background: "transparent", color: "#9B59B6", cursor: "pointer", fontWeight: 700, width: "100%", fontFamily: "inherit" }}>
+      <button onClick={add} style={{ fontSize: 13, padding: "5px 14px", borderRadius: 8, border: "1.5px dashed #9B59B6", background: "transparent", color: "#9B59B6", cursor: "pointer", fontWeight: 700, width: "100%", fontFamily: "inherit" }}>
         + Agregar técnica
       </button>
     </div>
@@ -134,7 +134,7 @@ function FotosProducto({ value = [], onChange, nombreProducto }) {
               style={{
                 position: "absolute", top: -6, right: -6, width: 20, height: 20,
                 borderRadius: "50%", border: "none", background: "#DC3545", color: "#fff",
-                fontSize: 11, cursor: "pointer", lineHeight: 1,
+                fontSize: 12.5, cursor: "pointer", lineHeight: 1,
               }}
             >
               ✕
@@ -192,10 +192,10 @@ function ModalFormProducto({ initial, onSave, onCancel }) {
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 200 }}>
       <div style={{ background: "#fff", borderRadius: "16px 16px 0 0", padding: 16, width: "100%", maxWidth: 560, maxHeight: "92vh", overflowY: "auto", boxShadow: "0 -8px 40px rgba(0,0,0,0.25)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <h2 style={{ margin: 0, fontSize: 16, color: "#2C1654", fontFamily: "Georgia,serif" }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#2C1654", fontWeight: 800 }}>
             {initial ? "✏️ Editar producto" : "+ Nuevo tipo de prenda"}
           </h2>
-          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#bbb" }}>✕</button>
+          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#827D8A" }}>✕</button>
         </div>
 
         <div style={{ marginBottom: 12 }}>
@@ -246,7 +246,7 @@ function ModalFormProducto({ initial, onSave, onCancel }) {
                   background: f.modoDefault === v ? "#FFF3E0" : "#fff",
                   color: f.modoDefault === v ? "#E67E22" : "#666",
                   cursor: "pointer",
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: f.modoDefault === v ? 700 : 400,
                 }}
               >
@@ -277,7 +277,7 @@ function ModalFormProducto({ initial, onSave, onCancel }) {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 6 }}>
             {Object.entries(f.preciosPorTalla || {}).map(([t, p]) => (
               <div key={t}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: "#888", textAlign: "center", marginBottom: 2 }}>{t}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "#888", textAlign: "center", marginBottom: 2 }}>{t}</div>
                 <input
                   type="number"
                   min="0"
@@ -285,7 +285,7 @@ function ModalFormProducto({ initial, onSave, onCancel }) {
                   value={p || ""}
                   onChange={e => set("preciosPorTalla", { ...f.preciosPorTalla, [t]: e.target.value })}
                   placeholder="—"
-                  style={{ ...INPS, textAlign: "center", padding: "5px 4px", fontSize: 12, color: "#27AE60", fontWeight: 700 }}
+                  style={{ ...INPS, textAlign: "center", padding: "5px 4px", fontSize: 13, color: "#27AE60", fontWeight: 700 }}
                 />
               </div>
             ))}
@@ -340,11 +340,11 @@ function ChipsInput({ label, valor, input, setInput, onAdd, onRemove, placeholde
       <label style={LBL}>{label}</label>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginBottom: 6 }}>
         {valor.map((v, i) => (
-          <span key={i} style={{ background: "#f0f0f0", borderRadius: 20, padding: "3px 10px", fontSize: 12, display: "flex", alignItems: "center", gap: 5 }}>
+          <span key={i} style={{ background: "#f0f0f0", borderRadius: 20, padding: "3px 10px", fontSize: 13, display: "flex", alignItems: "center", gap: 5 }}>
             {v}
             <button
               onClick={() => onRemove(i)}
-              style={{ background: "none", border: "none", cursor: "pointer", color: "#aaa", fontSize: 14, padding: 0, lineHeight: 1 }}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "#77727F", fontSize: 14, padding: 0, lineHeight: 1 }}
             >
               ×
             </button>
@@ -403,10 +403,10 @@ export default function SeccionCatalogo({ catalogo, setCatalogo, esAdmin }) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
-      <div style={{ padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eee", display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-        <div style={{ flex: 1 }}>
-          <h1 style={{ margin: 0, fontSize: 16, color: "#2C1654", fontWeight: 800, fontFamily: "Georgia,serif" }}>🧵 Catálogo de productos</h1>
-          <div style={{ fontSize: 11, color: "#aaa" }}>
+      <div style={{ padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eee", display: "flex", alignItems: "center", gap: 10, flexShrink: 0, flexWrap: "wrap" }}>
+        <div className="ti-cab-titulo">
+          <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>🧵 Catálogo de productos</h1>
+          <div style={{ fontSize: 12.5, color: "#77727F" }}>
             {catalogo.length} tipo{catalogo.length !== 1 ? "s" : ""} de prenda
           </div>
         </div>
@@ -456,20 +456,20 @@ export default function SeccionCatalogo({ catalogo, setCatalogo, esAdmin }) {
                   <div style={{ fontSize: 15, fontWeight: 800, color: "#2C1654" }}>{prod.nombre}</div>
                   <div style={{ display: "flex", gap: 6, marginTop: 4, flexWrap: "wrap" }}>
                     {prod.requiereMedidas && (
-                      <span style={{ fontSize: 9, background: "#EBF5FB", color: "#1A5276", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>📐 A la medida</span>
+                      <span style={{ fontSize: 11, background: "#EBF5FB", color: "#1A5276", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>📐 A la medida</span>
                     )}
                     {prod.requiereCuello && (
-                      <span style={{ fontSize: 9, background: "#F3E5F5", color: "#6B2D8B", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🧶 Con cuello</span>
+                      <span style={{ fontSize: 11, background: "#F3E5F5", color: "#6B2D8B", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🧶 Con cuello</span>
                     )}
                     {prod.modoDefault === "lista" && (
-                      <span style={{ fontSize: 9, background: "#FFF3E0", color: "#E67E22", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>📋 Lista</span>
+                      <span style={{ fontSize: 11, background: "#FFF3E0", color: "#E67E22", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>📋 Lista</span>
                     )}
-                    <span style={{ fontSize: 9, background: "#f0f0f0", color: "#888", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>⏱ {fmtT(prod.tiempoEst)}</span>
+                    <span style={{ fontSize: 11, background: "#f0f0f0", color: "#888", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>⏱ {fmtT(prod.tiempoEst)}</span>
                   </div>
                 </div>
               </div>
               {prod.telas && prod.telas.length > 0 && (
-                <div style={{ fontSize: 11, color: "#888", marginBottom: 6 }}>
+                <div style={{ fontSize: 12.5, color: "#888", marginBottom: 6 }}>
                   🧵 {prod.telas.slice(0, 3).join(", ")}{prod.telas.length > 3 ? "..." : ""}
                 </div>
               )}
@@ -479,14 +479,14 @@ export default function SeccionCatalogo({ catalogo, setCatalogo, esAdmin }) {
               {prod.preciosPorTalla && Object.values(prod.preciosPorTalla).some(v => v) && (
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
                   {Object.entries(prod.preciosPorTalla).filter(([, v]) => v).map(([t, p]) => (
-                    <span key={t} style={{ fontSize: 9, background: "#f0fff4", color: "#155724", padding: "2px 6px", borderRadius: 8, fontWeight: 700 }}>
+                    <span key={t} style={{ fontSize: 11, background: "#f0fff4", color: "#155724", padding: "2px 6px", borderRadius: 8, fontWeight: 700 }}>
                       {t}: ${p}
                     </span>
                   ))}
                 </div>
               )}
               {prod.notas && (
-                <div style={{ fontSize: 10, color: "#aaa", marginTop: 6, fontStyle: "italic", lineHeight: 1.4 }}>{prod.notas}</div>
+                <div style={{ fontSize: 12, color: "#77727F", marginTop: 6, fontStyle: "italic", lineHeight: 1.4 }}>{prod.notas}</div>
               )}
             </div>
           ))}
@@ -526,7 +526,7 @@ export default function SeccionCatalogo({ catalogo, setCatalogo, esAdmin }) {
               ["Notas",              detalle.notas || "—"],
             ].map(([k, v]) => (
               <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid #f5f5f5", gap: 10 }}>
-                <span style={{ fontSize: 12, color: "#aaa", fontWeight: 700, whiteSpace: "nowrap" }}>{k}</span>
+                <span style={{ fontSize: 13, color: "#77727F", fontWeight: 700, whiteSpace: "nowrap" }}>{k}</span>
                 <span style={{ fontSize: 13, color: "#333", textAlign: "right" }}>{v}</span>
               </div>
             ))}
@@ -534,11 +534,11 @@ export default function SeccionCatalogo({ catalogo, setCatalogo, esAdmin }) {
 
           {detalle.preciosPorTalla && Object.values(detalle.preciosPorTalla).some(v => v) && (
             <div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: "#888", textTransform: "uppercase", marginBottom: 8 }}>Precios por talla</div>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#888", textTransform: "uppercase", marginBottom: 8 }}>Precios por talla</div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 {Object.entries(detalle.preciosPorTalla).filter(([, v]) => v).map(([t, p]) => (
                   <div key={t} style={{ background: "#f0fff4", border: "1px solid #a8d8a8", borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
-                    <div style={{ fontSize: 11, fontWeight: 800, color: "#2C1654" }}>{t}</div>
+                    <div style={{ fontSize: 12.5, fontWeight: 800, color: "#2C1654" }}>{t}</div>
                     <div style={{ fontSize: 14, fontWeight: 900, color: "#27AE60" }}>${p}</div>
                   </div>
                 ))}
@@ -565,7 +565,7 @@ export default function SeccionCatalogo({ catalogo, setCatalogo, esAdmin }) {
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }}>
               <button
                 onClick={() => eliminar(detalle.id)}
-                style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid #fdd", background: "#fff8f8", color: "#DC3545", cursor: "pointer", fontWeight: 700, fontSize: 12 }}
+                style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid #fdd", background: "#fff8f8", color: "#DC3545", cursor: "pointer", fontWeight: 700, fontSize: 13 }}
               >
                 🗑️ Eliminar
               </button>

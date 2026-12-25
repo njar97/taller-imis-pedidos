@@ -85,7 +85,7 @@ export function armarHojas(pedido) {
 
 export function exportarExcelMedidas(pedido) {
   const XLSX = window.XLSX;
-  if (!XLSX) throw new Error("La librería de Excel no cargó — recargá la app.");
+  if (!XLSX) throw new Error("No se pudo cargar lo necesario para Excel. Recargue la app.");
   const hojas = armarHojas(pedido);
   if (!hojas.length) throw new Error("Este pedido no tiene personas para exportar.");
   const wb = XLSX.utils.book_new();

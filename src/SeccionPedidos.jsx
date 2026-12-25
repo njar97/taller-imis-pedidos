@@ -1,281 +1,67 @@
-// Sección "Pedidos" (confección). Es la vista principal del flujo:
-// toolbar con búsqueda + botón "Nuevo", tabs de filtro por estatus,
-// banner de pedidos vencidos sin archivar, lista de próximas entregas,
-// y la tabla (desktop) / cards (mobile) con todos los pedidos filtrados.
+// Pantalla "Confección": los pedidos del taller.
 //
-// Esta sección era el bloque inline más grande del componente App.
-// Toda la composición es presentacional — los handlers vienen como props.
+// Rediseño dic-2026 (auditoría de la app):
+//  · Arriba, tres números grandes que además filtran: cuántos hay en el
+//    taller, cuántos están vencidos y cuánto falta cobrar.
+//  · Debajo, las pastillas por estado. Cada número es lo que la lista
+//    muestra al tocarlo (antes "Todos" contaba 135 y listaba un puñado).
+//  · La lista viene ordenada por lo que urge: primero lo atrasado, después lo
+//    que se entrega antes. Por eso ya no hay un bloque aparte de "Próximas
+//    entregas": la lista ES eso.
+//  · Buscar busca en todos los pedidos, también los entregados.
+//  · El botón "Nuevo pedido" queda flotando a la mano en el teléfono.
+//
+// Qué sale y en qué orden lo decide lib/listaPedidos.js (con pruebas).
+// Toda la composición es presentacional — las acciones vienen como props.
 
-import { ESTATUS, EC } from "./lib/constants.js";
-// Se importan montoNum y sumarAbonos para calcular el saldo de manera consistente con CardPedido
-import { fmt$, resumenTallas, itemsResumen, montoNum, sumarAbonos } from "./lib/dominio.js";
+import { dinero, hoy, resumenTallas, itemsResumen, totalPedido, saldoPedido } from "./lib/dominio.js";
+import { diasPara, fechaCorta } from "./lib/fechas.js";
 import { costeoPedido, colorMargen } from "./lib/costeo.js";
 import { imgSrc } from "./lib/imagenes.js";
+import { FILTROS_ESTADO, estaCerrado } from "./lib/listaPedidos.js";
 import { TallasChips } from "./SelectorTallas.jsx";
 import { WABtn } from "./lib/ui.jsx";
-import CardPedido from "./CardPedido.jsx";
-import ProximasEntregas from "./ProximasEntregas.jsx";
+import { SelectorEstatus, Pastillas, Buscador, Vacio, Aviso, Etq } from "./lib/kit.jsx";
+import CardPedido, { EtiquetaEntrega } from "./CardPedido.jsx";
 
-const INP_STYLE = {
-  width: "100%",
-  padding: "9px 12px",
-  borderRadius: 8,
-  border: "1.5px solid #e0e0e0",
-  fontSize: 14,
-  outline: "none",
-  boxSizing: "border-box",
-  background: "#FAFAFA",
-  fontFamily: "inherit",
-};
+const NOMBRE_FILTRO = { Activos: "en el taller", Vencidos: "vencidos", PorCobrar: "por cobrar", Entregados: "entregados" };
 
-function Toolbar({ pedidos, busqueda, setBusqueda, onNuevo }) {
+function Encabezado({ conteos, esAdmin, filtro, buscando, elegir, busqueda, setBusqueda, onNuevo }) {
+  const marca = id => (!buscando && filtro === id ? " activo" : "");
   return (
-    <div
-      style={{
-        padding: "12px 16px",
-        background: "#fff",
-        borderBottom: "1px solid #eee",
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-      }}
-    >
-      <div style={{ flex: 1 }}>
-        <h1
-          style={{
-            margin: 0,
-            fontSize: 16,
-            color: "#2C1654",
-            fontWeight: 800,
-            fontFamily: "Georgia,serif",
-          }}
-        >
-          Registro de Pedidos
-        </h1>
-        <div style={{ fontSize: 11, color: "#aaa" }}>
-          {pedidos.length} pedido(s)
-        </div>
+    <div className="ti-cab" style={{ borderBottom: "none", paddingBottom: 4 }}>
+      <div className="ti-cab-fila">
+        <h1 style={{ margin: 0, flex: 1, color: "var(--marca)" }}>Confección</h1>
+        <button type="button" className="ti-btn primario chico ti-oculto-movil" onClick={onNuevo}>
+          ＋ Nuevo pedido
+        </button>
       </div>
-      <input
-        className="search-pedidos"
-        value={busqueda}
-        onChange={e => setBusqueda(e.target.value)}
-        placeholder="🔍 Buscar..."
-        style={{ ...INP_STYLE, padding: "7px 10px", fontSize: 13 }}
-      />
-      <button
-        onClick={onNuevo}
-        style={{
-          padding: "9px 14px",
-          borderRadius: 8,
-          border: "none",
-          background: "#9B59B6",
-          color: "#fff",
-          cursor: "pointer",
-          fontWeight: 700,
-          fontSize: 13,
-          whiteSpace: "nowrap",
-        }}
-      >
-        ✂️ Nuevo
-      </button>
-    </div>
-  );
-}
-
-function FiltroTabs({ pedidos, conteos, filtro, setFiltro, cotizaciones }) {
-  // Lista de tabs: Todos + Vencidos (especial, rojo si tiene items) + estatus + Cotizaciones.
-  const tabs = ["Todos", "Vencidos", ...ESTATUS];
-  const nCots = cotizaciones?.length || 0;
-  return (
-    <div
-      style={{
-        display: "flex",
-        background: "#fff",
-        borderBottom: "1px solid #eee",
-        padding: "0 12px",
-        overflowX: "auto",
-        flexShrink: 0,
-      }}
-    >
-      {tabs.map(s => {
-        const count = s === "Todos" ? pedidos.length : (conteos[s] || 0);
-        const active = filtro === s;
-        const esVencidos = s === "Vencidos";
-        const colorActivo = esVencidos ? "#E63946" : "#9B59B6";
-        const tieneAlerta = esVencidos && count > 0;
-        return (
+      <div className="ti-resumen">
+        <button type="button" className={"ti-kpi" + marca("Activos")} onClick={() => elegir("Activos")}>
+          <div className="n">{conteos.Activos}</div>
+          <div className="t">En el taller</div>
+        </button>
+        <button
+          type="button"
+          className={"ti-kpi" + (conteos.Vencidos > 0 ? " peligro" : "") + marca("Vencidos")}
+          onClick={() => elegir("Vencidos")}
+        >
+          <div className="n">{conteos.Vencidos}</div>
+          <div className="t">{conteos.Vencidos === 1 ? "Vencido" : "Vencidos"}</div>
+        </button>
+        {esAdmin && (
           <button
-            key={s}
-            onClick={() => setFiltro(s)}
-            style={{
-              padding: "7px 8px",
-              border: "none",
-              background: "none",
-              borderBottom: active ? "2.5px solid " + colorActivo : "2.5px solid transparent",
-              color: active ? colorActivo : tieneAlerta ? "#E63946" : "#999",
-              fontWeight: active || tieneAlerta ? 700 : 400,
-              cursor: "pointer",
-              fontSize: 10,
-              display: "flex",
-              alignItems: "center",
-              gap: 3,
-              whiteSpace: "nowrap",
-            }}
+            type="button"
+            className={"ti-kpi ok" + marca("PorCobrar")}
+            onClick={() => elegir("PorCobrar")}
+            style={{ flexGrow: 1.5 }}
           >
-            {esVencidos && tieneAlerta ? "⚠️ " : ""}{s}
-            <span style={{
-              background: active ? colorActivo : tieneAlerta ? "#FDECEA" : "#eee",
-              color: active ? "#fff" : tieneAlerta ? "#E63946" : "#aaa",
-              borderRadius: 20, padding: "1px 5px", fontSize: 10, fontWeight: 700,
-            }}>{count}</span>
+            <div className="n" style={{ fontSize: 17, lineHeight: "22px" }}>{dinero(conteos.montoPorCobrar)}</div>
+            <div className="t">Por cobrar</div>
           </button>
-        );
-      })}
-      <button
-        onClick={() => setFiltro("Cotizaciones")}
-        style={{
-          padding: "7px 8px", border: "none", background: "none",
-          borderBottom: filtro === "Cotizaciones" ? "2.5px solid #9B59B6" : "2.5px solid transparent",
-          color: filtro === "Cotizaciones" ? "#9B59B6" : "#999",
-          fontWeight: filtro === "Cotizaciones" ? 700 : 400,
-          cursor: "pointer", fontSize: 10, display: "flex", alignItems: "center", gap: 3, whiteSpace: "nowrap",
-        }}
-      >
-        🧮 Cot.
-        <span style={{
-          background: filtro === "Cotizaciones" ? "#9B59B6" : "#eee",
-          color: filtro === "Cotizaciones" ? "#fff" : "#aaa",
-          borderRadius: 20, padding: "1px 5px", fontSize: 10, fontWeight: 700,
-        }}>{nCots}</span>
-      </button>
-    </div>
-  );
-}
-
-function CardCotizacion({ c, onEditar, onImprimir }) {
-  const items = itemsResumen(c);
-  const prodDesc = [c.tipoPrenda, c.tela, c.color].filter(Boolean).join(" · ");
-  // Sin "vencida": la validez no era una política del taller. Lo que se
-  // mira es cuánto lleva sin volverse pedido (a los 7 días se pregunta si
-  // se archiva, ver SeccionCotizaciones).
-  const diasSinRespuesta = c.fecha
-    ? Math.floor((new Date() - new Date(c.fecha + "T12:00:00")) / 86400000)
-    : null;
-  const paraArchivar = !c.archivada && diasSinRespuesta !== null && diasSinRespuesta >= 7;
-  return (
-    <div style={{
-      background: "#fff", borderRadius: 12, padding: 12, marginBottom: 8,
-      border: "1.5px solid " + (c.archivada ? "#ddd" : paraArchivar ? "#E67E22" : "#d4b3df"),
-    }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
-        <div>
-          <span style={{ fontSize: 10, color: "#9B59B6", fontWeight: 700 }}>COT-{String(c.id).padStart(4, "0")}</span>
-          {" "}
-          <strong style={{ fontSize: 14, color: "#2C1654" }}>{c.cliente || "(sin cliente)"}</strong>
-          {c.nombreContacto && <span style={{ fontSize: 10, color: "#666", marginLeft: 4 }}>· {c.nombreContacto}</span>}
-        </div>
-        <div style={{ fontSize: 16, fontWeight: 900, color: "#27AE60" }}>{fmt$(c.precio)}</div>
+        )}
       </div>
-      {diasSinRespuesta !== null && (
-        <div style={{ fontSize: 10, marginBottom: 4, fontWeight: paraArchivar ? 700 : 400, color: c.archivada ? "#888" : paraArchivar ? "#E67E22" : "#888" }}>
-          {c.archivada ? "📦 Archivada" : `⏳ hace ${diasSinRespuesta} día${diasSinRespuesta === 1 ? "" : "s"}`}
-        </div>
-      )}
-      {prodDesc && <div style={{ fontSize: 12, fontWeight: 700, color: "#333", marginBottom: 5 }}>{prodDesc}</div>}
-      {items.length > 0 && <div style={{ marginBottom: 8 }}><TallasChips items={items} compact /></div>}
-      <div style={{ display: "flex", gap: 6 }}>
-        <button onClick={() => onEditar(c)} style={{ flex: 1, padding: "7px", borderRadius: 7, border: "1.5px solid #d4b3df", background: "#f8f4ff", cursor: "pointer", fontWeight: 700, fontSize: 12, fontFamily: "inherit" }}>✏️ Editar</button>
-        <button onClick={() => onImprimir(c)} style={{ padding: "7px 12px", borderRadius: 7, border: "1.5px solid #ccc", background: "#fff", cursor: "pointer", fontSize: 12 }}>🖨️</button>
-      </div>
-    </div>
-  );
-}
-
-function PullIndicator({ pullDist }) {
-  if (pullDist <= 0) return null;
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: -pullDist,
-        left: 0,
-        right: 0,
-        height: pullDist,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        color: "#9B59B6",
-        fontWeight: 700,
-        fontSize: 13,
-        pointerEvents: "none",
-      }}
-    >
-      {pullDist > 60 ? "↓ Soltá para actualizar" : "↓ Tirá para actualizar"}
-    </div>
-  );
-}
-
-function VencidosBanner({ vencidos, onClick }) {
-  if (vencidos.length === 0) return null;
-  const plural = vencidos.length === 1 ? "" : "s";
-  return (
-    <div
-      onClick={onClick}
-      style={{
-        background: "#FFF3CD",
-        border: "1.5px solid #FFE082",
-        borderRadius: 10,
-        padding: "12px 14px",
-        marginBottom: 12,
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        cursor: "pointer",
-      }}
-    >
-      <span style={{ fontSize: 22 }}>📦</span>
-      <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: "#856404" }}>
-          {vencidos.length} pedido{plural} vencido{plural} sin archivar
-        </div>
-        <div style={{ fontSize: 11, color: "#a07c0a" }}>
-          Tocá para revisar y marcar como entregado
-        </div>
-      </div>
-      <span style={{ fontSize: 22, color: "#856404", fontWeight: 700 }}>→</span>
-    </div>
-  );
-}
-
-function EmptyState({ sync, pedidos }) {
-  return (
-    <div style={{ textAlign: "center", padding: 60, color: "#ccc" }}>
-      <div style={{ fontSize: 44, marginBottom: 10 }}>🧵</div>
-      <div style={{ fontSize: 15, fontWeight: 600, color: "#aaa" }}>
-        {sync === "cargando"
-          ? "Cargando pedidos..."
-          : "No hay pedidos registrados"}
-      </div>
-      {sync === "ok" && pedidos.length === 0 && (
-        <div
-          style={{
-            marginTop: 12,
-            background: "#FFF8E1",
-            border: "1px solid #FFE082",
-            borderRadius: 8,
-            padding: "10px 16px",
-            fontSize: 12,
-            color: "#856404",
-            maxWidth: 380,
-            margin: "12px auto 0",
-          }}
-        >
-          <strong>Diagnóstico:</strong> No hay datos en la base.
-          <br />
-          Verifica en la consola del navegador (F12 → Console) el mensaje "Datos cargados".
-        </div>
-      )}
+      <Buscador valor={busqueda} onChange={setBusqueda} placeholder="Buscar cliente, prenda o número" />
     </div>
   );
 }
@@ -285,7 +71,6 @@ function FilaPedido({
   esAdmin,
   asignaciones,
   inventario,
-  diasPara,
   setDet,
   setModal,
   setConf,
@@ -293,55 +78,56 @@ function FilaPedido({
   cambiarEstatus,
   onImprimir,
   onDuplicar,
+  onEntregado,
 }) {
-  // Se usa montoNum(p.precio) y sumarAbonos(p) para que pedidos con abonos pero sin anticipo reflejen el saldo real y coincidan con la vista móvil
-  const saldo = montoNum(p.precio) - sumarAbonos(p);
+  // Misma cuenta que la tarjeta del teléfono y el detalle.
+  const total = totalPedido(p);
+  const saldo = saldoPedido(p);
   const dias = diasPara(p.fechaEntrega);
-  const urgent =
-    dias !== null && dias <= 2 && !["Entregado", "Cancelado", "Cotización"].includes(p.estatus);
+  const cerrado = estaCerrado(p);
+  const vencido = !cerrado && dias !== null && dias < 0;
   const esCFp = p.tipoDocumento === "Crédito Fiscal (pendiente datos)";
+  const esCredito = !!p.tipoDocumento && p.tipoDocumento !== "Consumidor Final";
   const tallasR = resumenTallas(p);
   const itemsP = itemsResumen(p);
   const imgs = (p.imagenes || []).filter(i => imgSrc(i));
   const nFotos = imgs.length;
-  // Costo real de insumo, no el contador de asignaciones que habia antes:
+  // Costo real de insumo, no el contador de asignaciones que había antes:
   // saber que hay 3 compras amarradas no dice nada; saber que costaron $854
-  // contra un precio de $753 si.
+  // contra un precio de $753 sí.
   const cost = costeoPedido(p, asignaciones, inventario);
+  const celda = { padding: "11px 10px", verticalAlign: "middle" };
 
   return (
-    <tr
-      key={p.id}
-      onClick={() => setDet(p)}
-      style={{ background: "#fff", cursor: "pointer" }}
-    >
+    <tr onClick={() => setDet(p)} style={{ background: "var(--superficie)", cursor: "pointer" }}>
       <td
+        className="ti-num"
         style={{
-          padding: "10px",
-          borderRadius: "10px 0 0 10px",
-          color: "#ccc",
-          fontSize: 11,
+          ...celda,
+          borderRadius: "12px 0 0 12px",
+          borderLeft: "5px solid " + (vencido ? "var(--peligro)" : "transparent"),
+          color: "var(--texto-3)",
+          fontSize: 13,
           fontWeight: 700,
           whiteSpace: "nowrap",
         }}
       >
-        N°{String(p.id).padStart(4, "0")}
+        N.º {String(p.id).padStart(4, "0")}
       </td>
-      <td style={{ padding: "10px" }}>
-        <div style={{ fontWeight: 700, color: "#2C1654", fontSize: 13 }}>
-          {p.tipoCliente === "escuela" ? "🏫 " :
-           p.tipoCliente === "empresa" ? "🏢 " : ""}
-          {p.cliente}
+      <td style={celda}>
+        <div style={{ fontWeight: 800, color: "var(--marca)", fontSize: 14.5 }}>
+          {p.tipoCliente === "escuela" ? "🏫 " : p.tipoCliente === "empresa" ? "🏢 " : ""}
+          {p.cliente || "(sin nombre)"}
         </div>
         {p.nombreContacto && (
-          <div style={{ fontSize: 10, color: "#555" }}>👤 {p.nombreContacto}</div>
+          <div style={{ fontSize: 12.5, color: "var(--texto-2)" }}>👤 {p.nombreContacto}</div>
         )}
         {p.costurera && p.costurera !== "(Sin asignar)" && (
-          <div style={{ fontSize: 10, color: "#9B59B6" }}>✂️ {p.costurera}</div>
+          <div style={{ fontSize: 12.5, color: "var(--primario)" }}>✂️ {p.costurera}</div>
         )}
         {esAdmin && cost.n > 0 && (
-          <div style={{ fontSize: 10, color: colorMargen(cost), fontWeight: 600 }}>
-            🧵 {fmt$(cost.costo)}
+          <div style={{ fontSize: 12.5, color: colorMargen(cost), fontWeight: 600 }}>
+            🧵 {dinero(cost.costo)}
             {cost.hayPrecio && (
               <>
                 {" · "}
@@ -351,207 +137,107 @@ function FilaPedido({
           </div>
         )}
       </td>
-      <td style={{ padding: "10px" }}>
-        <div
-          style={{
-            fontSize: 12,
-            fontWeight: 600,
-            color: "#444",
-            marginBottom: itemsP.length ? 4 : 0,
-          }}
-        >
+      <td style={celda}>
+        <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--texto-2)", marginBottom: itemsP.length ? 4 : 0 }}>
           {p.tipoPrenda}
         </div>
         {itemsP.length ? (
           <TallasChips items={itemsP} compact />
         ) : tallasR ? (
-          <div style={{ fontSize: 11, color: "#E67E22", fontWeight: 700 }}>
-            {tallasR}
-          </div>
+          <div style={{ fontSize: 12.5, color: "#B85C00", fontWeight: 700 }}>{tallasR}</div>
         ) : null}
       </td>
-      <td style={{ padding: "10px" }}>
+      <td style={celda}>
         {nFotos > 0 ? (
           <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
             {imgs.slice(0, 2).map((img, i) => (
               <img
                 key={i}
                 src={imgSrc(img)}
+                alt=""
+                loading="lazy"
                 onClick={e => {
                   e.stopPropagation();
                   setVisor({ imgs: imgs.map(imgSrc), idx: i });
                 }}
                 style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 5,
+                  width: 38,
+                  height: 38,
+                  borderRadius: 8,
                   objectFit: "cover",
-                  border: "1.5px solid " + (img.driveUrl ? "#a8d8a8" : "#e0e0e0"),
+                  border: "1.5px solid " + (img.driveUrl ? "#a8d8a8" : "var(--borde)"),
                   cursor: "zoom-in",
                 }}
               />
             ))}
             {nFotos > 2 && (
-              <span style={{ fontSize: 10, color: "#888", fontWeight: 700 }}>
-                +{nFotos - 2}
-              </span>
+              <span style={{ fontSize: 12.5, color: "var(--texto-3)", fontWeight: 700 }}>+{nFotos - 2}</span>
             )}
           </div>
         ) : (
-          <span style={{ color: "#ddd", fontSize: 11 }}>—</span>
+          <span style={{ color: "var(--borde-fuerte)" }}>—</span>
         )}
       </td>
       {esAdmin && (
-        <td style={{ padding: "10px" }}>
-          {p.tipoDocumento === "Consumidor Final" ? (
-            <span style={{ fontSize: 10, color: "#ccc" }}>Consumidor</span>
-          ) : (
-            <span
-              style={{
-                fontSize: 10,
-                background: esCFp ? "#FFF3CD" : "#D4EDDA",
-                color: esCFp ? "#856404" : "#155724",
-                padding: "2px 7px",
-                borderRadius: 20,
-                fontWeight: 700,
-              }}
-            >
-              {esCFp ? "⚠️ CF pend." : "✅ CF"}
-            </span>
-          )}
-        </td>
-      )}
-      {esAdmin && (
-        <td style={{ padding: "10px", whiteSpace: "nowrap" }}>
-          {p.precio ? (
+        <td className="ti-num" style={{ ...celda, whiteSpace: "nowrap" }}>
+          {total > 0 ? (
             <div>
-              <div style={{ fontWeight: 700, color: "#2C1654", fontSize: 13 }}>
-                {fmt$(p.precio)}
-              </div>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: saldo > 0 ? "#E63946" : "#28A745",
-                }}
-              >
-                {saldo > 0 ? "Resta " + fmt$(saldo) : "✅ Pagado"}
+              <div style={{ fontWeight: 800, color: "var(--marca)", fontSize: 14.5 }}>{dinero(total)}</div>
+              <div style={{ fontSize: 12.5, fontWeight: 600, color: saldo > 0.009 ? "var(--peligro)" : "var(--ok)" }}>
+                {saldo > 0.009 ? "Resta " + dinero(saldo) : "Pagado"}
               </div>
             </div>
+          ) : cerrado ? (
+            <span style={{ color: "var(--borde-fuerte)" }}>—</span>
           ) : (
-            <span style={{ color: "#ddd" }}>—</span>
+            <Etq tono="alerta">Sin precio</Etq>
+          )}
+          {/* El tipo de factura ya no gasta una columna: «Consumidor final»
+              es lo normal y no se repite; el crédito fiscal sí se avisa. */}
+          {esCredito && (
+            <div style={{ marginTop: 4 }}>
+              <Etq tono={esCFp ? "alerta" : "ok"}>{esCFp ? "⚠️ Crédito fiscal: faltan datos" : "Crédito fiscal"}</Etq>
+            </div>
           )}
         </td>
       )}
-      <td style={{ padding: "10px", whiteSpace: "nowrap" }}>
+      <td style={{ ...celda, whiteSpace: "nowrap" }}>
         {p.fechaEntrega ? (
           <div>
-            <div
-              style={{
-                fontSize: 11,
-                color: urgent ? "#E63946" : "#555",
-                fontWeight: urgent ? 700 : 400,
-              }}
-            >
-              {urgent ? "⚠️ " : ""}
-              {p.fechaEntrega}
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: vencido ? "var(--peligro)" : "var(--texto-2)", marginBottom: 3 }}>
+              {fechaCorta(p.fechaEntrega)}
             </div>
-            {dias !== null && !["Entregado", "Cancelado", "Cotización"].includes(p.estatus) && (
-              <div
-                style={{
-                  fontSize: 10,
-                  color:
-                    dias < 0 ? "#E63946" : dias <= 2 ? "#FD7E14" : "#aaa",
-                }}
-              >
-                {dias < 0
-                  ? "Venció " + Math.abs(dias) + "d"
-                  : dias === 0
-                  ? "¡Hoy!"
-                  : dias + "d"}
-              </div>
-            )}
+            <EtiquetaEntrega fecha={p.fechaEntrega} cerrado={cerrado} />
           </div>
+        ) : cerrado ? (
+          <span style={{ color: "var(--borde-fuerte)" }}>—</span>
         ) : (
-          <span style={{ color: "#ddd", fontSize: 11 }}>—</span>
+          <span style={{ fontSize: 12.5, color: "var(--texto-3)" }}>Sin fecha</span>
         )}
       </td>
-      <td style={{ padding: "10px" }} onClick={e => e.stopPropagation()}>
-        <select
-          value={p.estatus}
-          onChange={e => cambiarEstatus(p.id, e.target.value)}
-          style={{
-            border: "none",
-            background: (EC[p.estatus] || {}).bg,
-            color: (EC[p.estatus] || {}).fg,
-            padding: "3px 8px",
-            borderRadius: 20,
-            fontWeight: 700,
-            fontSize: 10,
-            cursor: "pointer",
-          }}
-        >
-          {ESTATUS.map(e => <option key={e}>{e}</option>)}
-        </select>
+      <td style={celda} onClick={e => e.stopPropagation()}>
+        <SelectorEstatus valor={p.estatus} onChange={est => cambiarEstatus(p.id, est)} />
       </td>
-      <td
-        style={{ padding: "10px", borderRadius: "0 10px 10px 0" }}
-        onClick={e => e.stopPropagation()}
-      >
-        <div style={{ display: "flex", gap: 3 }}>
+      <td style={{ ...celda, borderRadius: "0 12px 12px 0" }} onClick={e => e.stopPropagation()}>
+        <div style={{ display: "flex", gap: 4 }}>
+          {vencido && onEntregado && (
+            <button type="button" className="ti-mini" title="Ya se entregó" onClick={() => onEntregado(p)}
+              style={{ background: "var(--ok-suave)", borderColor: "#bfe5cd" }}>
+              ✅
+            </button>
+          )}
           <WABtn p={p} esAdmin={esAdmin} />
-          <button
-            onClick={() => onImprimir(p)}
-            title="Imprimir hoja"
-            style={{
-              padding: "4px 8px",
-              borderRadius: 6,
-              border: "1.5px solid #d8c0f0",
-              background: "#f8f4ff",
-              cursor: "pointer",
-              fontSize: 11,
-            }}
-          >
+          <button type="button" className="ti-mini" title={esAdmin ? "Imprimir recibo" : "Imprimir hoja de taller"} onClick={() => onImprimir(p)}>
             🖨️
           </button>
-          <button
-            onClick={() => setModal(p)}
-            style={{
-              padding: "4px 8px",
-              borderRadius: 6,
-              border: "1.5px solid #e0e0e0",
-              background: "#fff",
-              cursor: "pointer",
-              fontSize: 11,
-            }}
-          >
+          <button type="button" className="ti-mini" title="Editar" onClick={() => setModal(p)}>
             ✏️
           </button>
-          <button
-            onClick={() => onDuplicar(p)}
-            title="Duplicar pedido"
-            style={{
-              padding: "4px 8px",
-              borderRadius: 6,
-              border: "1.5px solid #C8E6C9",
-              background: "#F1FFF4",
-              cursor: "pointer",
-              fontSize: 11,
-            }}
-          >
+          <button type="button" className="ti-mini" title="Duplicar pedido" onClick={() => onDuplicar(p)}>
             📑
           </button>
           {esAdmin && (
-            <button
-              onClick={() => setConf(p.id)}
-              style={{
-                padding: "4px 7px",
-                borderRadius: 6,
-                border: "1.5px solid #fdd",
-                background: "#fff8f8",
-                cursor: "pointer",
-                fontSize: 11,
-              }}
-            >
+            <button type="button" className="ti-mini" title="Eliminar (va a la papelera)" onClick={() => setConf(p.id)}>
               🗑️
             </button>
           )}
@@ -566,8 +252,6 @@ function TablaYCards({
   esAdmin,
   asignaciones,
   inventario,
-  diasPara,
-  nextId,
   setDet,
   setModal,
   setSeedDuplicar,
@@ -575,8 +259,9 @@ function TablaYCards({
   setVisor,
   cambiarEstatus,
   onImprimir,
+  onEntregado,
 }) {
-  // Duplicar: existe en la tarjeta (móvil) y en la fila (escritorio).
+  // Duplicar: existe en la tarjeta (teléfono) y en la fila (computadora).
   const duplicar = p => {
     // El pedido nuevo arranca limpio en todo lo que no aplica:
     // sin fotos del original (apuntaban a Drive del viejo), sin
@@ -588,9 +273,10 @@ function TablaYCards({
     const { id: _x, dias: _y, capturaToken: _z, ...resto } = p;
     const copia = {
       ...resto,
-      fecha: new Date().toISOString().split("T")[0],
+      fecha: hoy(),
       fechaInicio: "",
       fechaEntrega: "",
+      fechaEntregaReal: null,
       estatus: "Corte",
       anticipo: "",
       abonos: [],
@@ -601,32 +287,28 @@ function TablaYCards({
     setModal("nuevo");
   };
   const headers = [
-    "#", "Cliente", "Prenda / Tallas", "Fotos",
-    esAdmin ? "Factura" : null, esAdmin ? "$ / Saldo" : null,
-    "Entrega", "Estatus", "",
-  ].filter(Boolean);
+    "N.º", "Cliente", "Prenda y tallas", "Fotos",
+    esAdmin ? "Precio y saldo" : null,
+    "Entrega", "Estado", "",
+  ].filter(h => h !== null);
   return (
     <>
       <table
         className="tabla-pedidos"
-        style={{
-          width: "100%",
-          borderCollapse: "separate",
-          borderSpacing: "0 4px",
-        }}
+        style={{ width: "100%", borderCollapse: "separate", borderSpacing: "0 6px" }}
       >
         <thead>
           <tr>
-            {headers.map(h => (
+            {headers.map((h, i) => (
               <th
-                key={h}
+                key={i}
                 style={{
                   textAlign: "left",
-                  padding: "5px 10px",
-                  fontSize: 9,
+                  padding: "4px 10px",
+                  fontSize: 12,
                   fontWeight: 700,
-                  color: "#ccc",
-                  textTransform: "uppercase",
+                  color: "var(--texto-3)",
+                  letterSpacing: ".04em",
                 }}
               >
                 {h}
@@ -642,7 +324,6 @@ function TablaYCards({
               esAdmin={esAdmin}
               asignaciones={asignaciones}
               inventario={inventario}
-              diasPara={diasPara}
               setDet={setDet}
               setModal={setModal}
               setConf={setConf}
@@ -650,14 +331,12 @@ function TablaYCards({
               onDuplicar={duplicar}
               cambiarEstatus={cambiarEstatus}
               onImprimir={onImprimir}
+              onEntregado={onEntregado}
             />
           ))}
         </tbody>
       </table>
-      <div
-        className="cards-pedidos"
-        style={{ flexDirection: "column", display: "none" }}
-      >
+      <div className="cards-pedidos" style={{ flexDirection: "column", display: "none" }}>
         {filtrados.map(p => (
           <CardPedido
             key={p.id}
@@ -668,8 +347,9 @@ function TablaYCards({
             onCambiarEstatus={cambiarEstatus}
             onEliminar={setConf}
             onDuplicar={duplicar}
-            onImprimir={p => onImprimir(p)}
+            onImprimir={ped => onImprimir(ped)}
             onVerFoto={v => setVisor(v)}
+            onEntregado={onEntregado}
           />
         ))}
       </div>
@@ -686,17 +366,14 @@ export default function SeccionPedidos({
   filtro,
   setFiltro,
   sync,
-  vencidosSinArchivar,
   onArchivarVencido,
   pullDist,
   onMainTouchStart,
   onMainTouchMove,
   onMainTouchEnd,
-  diasPara,
   esAdmin,
   asignaciones,
   inventario,
-  nextId,
   setDet,
   setModal,
   setSeedDuplicar,
@@ -704,90 +381,147 @@ export default function SeccionPedidos({
   setVisor,
   cambiarEstatus,
   onImprimir,
-  onCopiarWA,
-  cotizaciones = [],
-  onEditarCotizacion,
-  onImprimirCotizacion,
+  nCotizaciones = 0,
+  onIrACotizaciones,
 }) {
+  const buscando = !!String(busqueda || "").trim();
+  // Tocar un filtro mientras se busca borra la búsqueda: si no, la lista
+  // seguiría mostrando lo buscado y el filtro parecería no hacer nada.
+  const elegir = id => {
+    if (buscando) setBusqueda("");
+    setFiltro(id);
+  };
+  const onNuevo = () => setModal("nuevo");
+
+  const pastillas = [
+    ...FILTROS_ESTADO.map(e => ({ id: e, texto: e, cuenta: conteos[e] || 0 })),
+    { id: "Entregados", texto: "Entregados", cuenta: conteos.Entregados },
+    // Las cotizaciones tienen su propia sección (con convertir en pedido,
+    // archivar, etc.). Solo administración: llevan precios.
+    ...(esAdmin && onIrACotizaciones
+      ? [{ id: "__cotizaciones", texto: "Cotizaciones", cuenta: nCotizaciones, enlace: true }]
+      : []),
+  ];
+
+  const hayPedidos = pedidos.some(p => !p.esCotizacion && p.estatus !== "Cotización");
+
   return (
     <>
-      <Toolbar
-        pedidos={pedidos}
-        busqueda={busqueda}
-        setBusqueda={setBusqueda}
-        onNuevo={() => setModal("nuevo")}
-      />
-      <FiltroTabs
-        pedidos={pedidos}
-        conteos={conteos}
-        filtro={filtro}
-        setFiltro={setFiltro}
-        cotizaciones={cotizaciones}
-      />
+      {/* Tirar hacia abajo para actualizar */}
       <div
-        className="main-area"
+        aria-hidden="true"
+        style={{
+          height: pullDist > 0 ? pullDist : 0,
+          flexShrink: 0,
+          overflow: "hidden",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "var(--primario)",
+          fontWeight: 700,
+          fontSize: 14,
+          transition: pullDist === 0 ? "height .2s" : undefined,
+        }}
+      >
+        {pullDist > 60 ? "↓ Suelte para actualizar" : "↓ Baje para actualizar"}
+      </div>
+
+      <div
+        className="main-area ti-con-flotante"
         onTouchStart={onMainTouchStart}
         onTouchMove={onMainTouchMove}
         onTouchEnd={onMainTouchEnd}
-        style={{
-          flex: 1,
-          overflow: "auto",
-          padding: 12,
-          transform: pullDist > 0 ? `translateY(${pullDist}px)` : undefined,
-          transition: pullDist === 0 ? "transform 0.2s" : undefined,
-        }}
+        style={{ flex: 1, minHeight: 0, overflow: "auto", padding: 0 }}
       >
-        <PullIndicator pullDist={pullDist} />
-        <VencidosBanner
-          vencidos={vencidosSinArchivar}
-          onClick={() => onArchivarVencido(vencidosSinArchivar[0])}
-        />
-        <ProximasEntregas
-          pedidos={pedidos}
-          diasPara={diasPara}
+        <Encabezado
+          conteos={conteos}
           esAdmin={esAdmin}
-          onVer={setDet}
-          onEditar={setModal}
-          onWA={onCopiarWA}
+          filtro={filtro}
+          buscando={buscando}
+          elegir={elegir}
+          busqueda={busqueda}
+          setBusqueda={setBusqueda}
+          onNuevo={onNuevo}
         />
-        {filtro === "Cotizaciones" ? (
-          cotizaciones.length === 0 ? (
-            <div style={{ textAlign: "center", padding: 60, color: "#ccc" }}>
-              <div style={{ fontSize: 40, marginBottom: 10 }}>🧮</div>
-              <div style={{ fontSize: 14, color: "#aaa" }}>No hay cotizaciones</div>
-            </div>
-          ) : (
-            <div>
-              {cotizaciones.map(c => (
-                <CardCotizacion
-                  key={c.id}
-                  c={c}
-                  onEditar={onEditarCotizacion}
-                  onImprimir={onImprimirCotizacion}
-                />
-              ))}
-            </div>
-          )
-        ) : filtrados.length === 0 ? (
-          <EmptyState sync={sync} pedidos={pedidos} />
-        ) : (
-          <TablaYCards
-            filtrados={filtrados}
-            esAdmin={esAdmin}
-            asignaciones={asignaciones}
-              inventario={inventario}
-            diasPara={diasPara}
-            nextId={nextId}
-            setDet={setDet}
-            setModal={setModal}
-            setSeedDuplicar={setSeedDuplicar}
-            setConf={setConf}
-            setVisor={setVisor}
-            cambiarEstatus={cambiarEstatus}
-            onImprimir={onImprimir}
+        {/* Las pastillas se quedan pegadas arriba al bajar por la lista. */}
+        <div style={{ position: "sticky", top: 0, zIndex: 6 }}>
+          <Pastillas
+            items={pastillas}
+            activa={buscando ? null : filtro}
+            onElegir={id => (id === "__cotizaciones" ? onIrACotizaciones() : elegir(id))}
           />
-        )}
+        </div>
+
+        <div style={{ padding: "12px 12px 0" }}>
+          {buscando && (
+            <div style={{ fontSize: 14, color: "var(--texto-2)", margin: "0 4px 10px" }}>
+              <b style={{ color: "var(--texto)" }}>{filtrados.length}</b>{" "}
+              resultado{filtrados.length === 1 ? "" : "s"} de «{String(busqueda).trim()}» en todos los pedidos
+            </div>
+          )}
+          {!buscando && filtro === "Vencidos" && filtrados.length > 0 && (
+            <Aviso tono="alerta">
+              Estos pedidos ya pasaron su fecha de entrega. Si alguno ya se entregó, toque{" "}
+              <b>«Ya se entregó»</b> para sacarlo de la lista.
+            </Aviso>
+          )}
+          {!buscando && filtro === "PorCobrar" && filtrados.length > 0 && (
+            <Aviso tono="ok" icono="💵">
+              <b>{filtrados.length}</b> pedido{filtrados.length === 1 ? "" : "s"} con saldo:{" "}
+              <b>{dinero(conteos.montoPorCobrar)}</b> en total. Primero el que más debe.
+            </Aviso>
+          )}
+
+          {filtrados.length === 0 ? (
+            sync === "cargando" && !hayPedidos ? (
+              <Vacio icono="⏳" titulo="Cargando pedidos…" />
+            ) : buscando ? (
+              <Vacio icono="🔍" titulo={`Nada coincide con «${String(busqueda).trim()}»`} detalle="Pruebe con otra palabra, el número del pedido o el teléfono.">
+                <button type="button" className="ti-btn suave" style={{ marginTop: 14 }} onClick={() => setBusqueda("")}>
+                  Borrar búsqueda
+                </button>
+              </Vacio>
+            ) : !hayPedidos ? (
+              <Vacio titulo="Todavía no hay pedidos" detalle="Registre el primero con el botón «Nuevo pedido».">
+                <button type="button" className="ti-btn primario" style={{ marginTop: 14 }} onClick={onNuevo}>
+                  ＋ Nuevo pedido
+                </button>
+              </Vacio>
+            ) : filtro === "Vencidos" ? (
+              <Vacio icono="🎉" titulo="Ningún pedido vencido" detalle="Todo lo que está en el taller va en tiempo." />
+            ) : filtro === "PorCobrar" ? (
+              <Vacio icono="💵" titulo="Nadie debe" detalle="Todos los pedidos con precio están pagados." />
+            ) : (
+              <Vacio titulo={`No hay pedidos ${NOMBRE_FILTRO[filtro] || `en «${filtro}»`}`}>
+                {filtro !== "Activos" && (
+                  <button type="button" className="ti-btn suave" style={{ marginTop: 14 }} onClick={() => elegir("Activos")}>
+                    Ver los que están en el taller
+                  </button>
+                )}
+              </Vacio>
+            )
+          ) : (
+            <TablaYCards
+              filtrados={filtrados}
+              esAdmin={esAdmin}
+              asignaciones={asignaciones}
+              inventario={inventario}
+              setDet={setDet}
+              setModal={setModal}
+              setSeedDuplicar={setSeedDuplicar}
+              setConf={setConf}
+              setVisor={setVisor}
+              cambiarEstatus={cambiarEstatus}
+              onImprimir={onImprimir}
+              onEntregado={onArchivarVencido}
+            />
+          )}
+        </div>
       </div>
+
+      <button type="button" className="ti-flotante" onClick={onNuevo} aria-label="Nuevo pedido">
+        <span className="mas" aria-hidden="true">＋</span>Nuevo pedido
+      </button>
     </>
   );
 }

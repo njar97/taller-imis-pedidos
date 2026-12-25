@@ -3,6 +3,7 @@
 // Usado por WABtn (lib/ui.jsx), CardPedido y App.
 
 import { resumenTallas, resumenAgregadoPorTipo, itemsResumen, comparativoOpciones } from "./dominio.js";
+import { diasPara } from "./fechas.js";
 import { agruparPrendas } from "../ListaPrendas.jsx";
 
 // Formato de cada línea del resumen agregado (cuando es por persona o por
@@ -57,9 +58,7 @@ function bloqueDePersona(per, mostrarPrecios = false, mostrarInternos = false) {
 
 export function mensajeWA(p, esAdmin = false) {
   const num = String(p.id).padStart(4, "0");
-  const dias = p.fechaEntrega
-    ? Math.ceil((new Date(p.fechaEntrega + "T12:00:00") - new Date()) / 86400000)
-    : null;
+  const dias = diasPara(p.fechaEntrega);
   const diasStr = dias === null
     ? ""
     : dias < 0

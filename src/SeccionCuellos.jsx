@@ -6,6 +6,7 @@ import { CUEL_E, CUEL_EC } from "./lib/constants.js";
 import { dbCuelBorrar as gsCuelBorrar, dbCuelCrear as gsCuelCrear, dbCuelGuardar as gsCuelGuardar } from "./lib/db.js";
 import { guardarSeguro, vaciarCola } from "./lib/colaGuardado.js";
 import { pushToast } from "./lib/feedback.js";
+import { hoy, diasPara } from "./lib/fechas.js";
 import { useDebouncedCallback } from "./lib/hooks.js";
 import { Modal } from "./lib/Modal.jsx";
 import ModalVersionesPedido from "./ModalVersionesPedido.jsx";
@@ -19,8 +20,8 @@ import { useState, useRef, useEffect, lazy, Suspense } from "react";
 // Catálogo de diseños — carga diferida, solo si se abre
 const CatalogoTejidos = lazy(() => import("./CatalogoTejidos.jsx"));
 
-const hoyC = () => new Date().toISOString().split("T")[0];
-const diasC = f => (f ? Math.ceil((new Date(f + "T12:00:00") - new Date()) / 86400000) : null);
+const hoyC = () => hoy();
+const diasC = f => diasPara(f);
 const fmt$C = n => "$" + parseFloat(n || 0).toFixed(2);
 
 // ── CuelloModal ──────────────────────────────────────────
@@ -37,7 +38,7 @@ const INPS = {
 };
 
 const LBL = {
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#666",
   marginBottom: 3,
@@ -47,7 +48,7 @@ const LBL = {
 };
 
 const SEC = (col = "#B85C00") => ({
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 800,
   color: col,
   textTransform: "uppercase",
@@ -95,7 +96,7 @@ function PiezaToggle({ f, setF, conf }) {
         <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: pza.activa ? conf.color : "#aaa" }}>
           {conf.label}
         </span>
-        <span style={{ fontSize: 11, background: pza.activa ? conf.color : "#e0e0e0", color: "#fff", borderRadius: 20, padding: "2px 10px", fontWeight: 700 }}>
+        <span style={{ fontSize: 12.5, background: pza.activa ? conf.color : "#e0e0e0", color: "#fff", borderRadius: 20, padding: "2px 10px", fontWeight: 700 }}>
           {pza.activa ? "✅ Incluye" : "No incluye"}
         </span>
       </button>
@@ -191,7 +192,7 @@ function CuelloModal({ initial, esAdmin, onSave, onCancel, pedidosConf, clientes
   const handleGuardar = () => {
     if (!f.cliente) { pushToast("Falta el nombre del cliente", "error"); return; }
     if (!f.cuello.activa && !f.puno.activa && !f.banda.activa) {
-      pushToast("Seleccioná al menos una pieza: cuello, puño o banda", "error");
+      pushToast("Elija al menos una pieza: cuello, puño o banda", "error");
       return;
     }
     onSave(f);
@@ -201,10 +202,10 @@ function CuelloModal({ initial, esAdmin, onSave, onCancel, pedidosConf, clientes
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 150 }}>
       <div style={{ background: "#fff", borderRadius: "16px 16px 0 0", padding: 16, width: "100%", maxWidth: 580, maxHeight: "92vh", overflowY: "auto", boxShadow: "0 -8px 40px rgba(0,0,0,0.25)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 15, color: "#B85C00", fontFamily: "Georgia,serif", fontWeight: 800 }}>
+          <h2 style={{ margin: 0, fontSize: 18, color: "#B85C00", fontWeight: 800 }}>
             {initial ? "✏️ Editar tejido" : "🧶 Nuevo pedido de tejido"}
           </h2>
-          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#aaa" }}>✕</button>
+          <button onClick={onCancel} style={{ background: "none", border: "none", fontSize: 22, cursor: "pointer", color: "#77727F" }}>✕</button>
         </div>
 
         {/* ── Cliente ── */}
@@ -235,7 +236,7 @@ function CuelloModal({ initial, esAdmin, onSave, onCancel, pedidosConf, clientes
                   style={{ padding: "9px 12px", cursor: "pointer", borderBottom: "1px solid #f5f5f5", fontSize: 13 }}
                 >
                   <div style={{ fontWeight: 700, color: "#B85C00" }}>{sg.nombre}</div>
-                  {sg.telefono && <span style={{ fontSize: 11, color: "#aaa" }}>📱 {sg.telefono}</span>}
+                  {sg.telefono && <span style={{ fontSize: 12.5, color: "#77727F" }}>📱 {sg.telefono}</span>}
                 </div>
               ))}
             </div>
@@ -318,14 +319,14 @@ function CuelloModal({ initial, esAdmin, onSave, onCancel, pedidosConf, clientes
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", background: "#F1FFF4", border: "1.5px solid #28A745", borderRadius: 8 }}>
               <span style={{ fontSize: 18 }}>✅</span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, color: "#155724", fontSize: 12 }}>Archivo en Google Drive</div>
-                <a href={f.linkDrive} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: "#1A5F5A" }}>
+                <div style={{ fontWeight: 700, color: "#155724", fontSize: 13 }}>Archivo en Google Drive</div>
+                <a href={f.linkDrive} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, color: "#1A5F5A" }}>
                   Abrir en Drive →
                 </a>
               </div>
               <button
                 onClick={() => { set("linkDrive", ""); set("linkDriveId", ""); }}
-                style={{ background: "none", border: "none", cursor: "pointer", color: "#aaa", fontSize: 16 }}
+                style={{ background: "none", border: "none", cursor: "pointer", color: "#77727F", fontSize: 16 }}
               >✕</button>
             </div>
           ) : (
@@ -529,11 +530,11 @@ export default function SeccionCuellos({
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       {/* ── Header ── (responsive: en mobile se apila, en desktop una fila) */}
       <div style={{ padding: "12px 16px", background: "#fff", borderBottom: "1px solid #eee", display: "flex", alignItems: "center", gap: 10, flexShrink: 0, flexWrap: "wrap" }}>
-        <div style={{ flex: "1 1 140px", minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: 16, color: "#B85C00", fontWeight: 800, fontFamily: "Georgia,serif" }}>
+        <div className="ti-cab-titulo">
+          <h1 style={{ margin: 0, fontSize: 21, color: "var(--marca)", fontWeight: 800 }}>
             🧶 Tejido de Cuellos
           </h1>
-          <div style={{ fontSize: 11, color: "#aaa" }}>
+          <div style={{ fontSize: 12.5, color: "#77727F" }}>
             {cuellos.length} pedido(s) · {activos} activos
             {esAdmin && ` · ${fmt$C(porCobrar)} por cobrar`}
           </div>
@@ -560,7 +561,7 @@ export default function SeccionCuellos({
 
       {/* ── Catálogo de diseños (vista alterna) ── */}
       {verCatalogo && (
-        <Suspense fallback={<div style={{ padding: 40, textAlign: "center", color: "#ccc" }}>Cargando catálogo…</div>}>
+        <Suspense fallback={<div style={{ padding: 40, textAlign: "center", color: "#8C8794" }}>Cargando catálogo…</div>}>
           <CatalogoTejidos />
         </Suspense>
       )}
@@ -584,7 +585,7 @@ export default function SeccionCuellos({
                 color: act ? "#B85C00" : "#999",
                 fontWeight: act ? 700 : 400,
                 cursor: "pointer",
-                fontSize: 10,
+                fontSize: 12,
                 display: "flex",
                 alignItems: "center",
                 gap: 3,
@@ -592,7 +593,7 @@ export default function SeccionCuellos({
               }}
             >
               {s}
-              <span style={{ background: act ? "#B85C00" : "#eee", color: act ? "#fff" : "#aaa", borderRadius: 20, padding: "1px 5px", fontSize: 10, fontWeight: 700 }}>
+              <span style={{ background: act ? "#B85C00" : "#eee", color: act ? "#fff" : "#aaa", borderRadius: 20, padding: "1px 5px", fontSize: 12, fontWeight: 700 }}>
                 {cnt}
               </span>
             </button>
@@ -603,10 +604,10 @@ export default function SeccionCuellos({
       {/* ── Lista / Tabla ── */}
       <div style={{ flex: 1, overflow: "auto", padding: 12 }}>
         {lista.length === 0 ? (
-          <div style={{ textAlign: "center", padding: 60, color: "#ccc" }}>
+          <div style={{ textAlign: "center", padding: 60, color: "#8C8794" }}>
             <div style={{ fontSize: 44, marginBottom: 10 }}>🧶</div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: "#aaa" }}>No hay pedidos de cuellos</div>
-            <div style={{ fontSize: 13, color: "#bbb", marginTop: 4 }}>Registrá el primero con "🧶 Nuevo"</div>
+            <div style={{ fontSize: 15, fontWeight: 600, color: "#77727F" }}>No hay pedidos de cuellos</div>
+            <div style={{ fontSize: 13, color: "#827D8A", marginTop: 4 }}>Registre el primero con «🧶 Nuevo»</div>
           </div>
         ) : (
           <>
@@ -692,7 +693,7 @@ function TablaCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
       <thead>
         <tr>
           {["ID", "Cliente", "Tipo cuello", "Material", "Talla", "Cant.", esAdmin ? "Pago" : "", "Entrega", "Estatus", ""].map((h, i) => (
-            <th key={i} style={{ padding: "3px 9px", fontSize: 9, fontWeight: 700, color: "#bbb", textAlign: "left", textTransform: "uppercase" }}>
+            <th key={i} style={{ padding: "3px 9px", fontSize: 11, fontWeight: 700, color: "#827D8A", textAlign: "left", textTransform: "uppercase" }}>
               {h}
             </th>
           ))}
@@ -706,38 +707,38 @@ function TablaCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
           const col = CUEL_EC[c.estatus] || CUEL_EC["Pendiente"];
           return (
             <tr key={c.id} onClick={() => setDetalle(c)} style={{ background: "#fff", cursor: "pointer" }}>
-              <td style={{ padding: "9px", borderRadius: "9px 0 0 9px", fontWeight: 800, fontFamily: "monospace", fontSize: 10, color: "#B85C00" }}>
+              <td style={{ padding: "9px", borderRadius: "9px 0 0 9px", fontWeight: 800, fontFamily: "monospace", fontSize: 12, color: "#B85C00" }}>
                 CUEL-{String(c.id).padStart(3, "0")}
               </td>
               <td style={{ padding: "9px" }}>
                 <div style={{ fontWeight: 700, color: "#222", fontSize: 13 }}>{c.cliente}</div>
-                {c.telefono && <div style={{ fontSize: 10, color: "#aaa" }}>📱 {c.telefono}</div>}
-                {c.confRef && <div style={{ fontSize: 10, color: "#9B59B6", fontWeight: 700 }}>🔗 Conf. #{c.confRef}</div>}
+                {c.telefono && <div style={{ fontSize: 12, color: "#77727F" }}>📱 {c.telefono}</div>}
+                {c.confRef && <div style={{ fontSize: 12, color: "#9B59B6", fontWeight: 700 }}>🔗 Conf. #{c.confRef}</div>}
               </td>
               <td style={{ padding: "9px" }}>
                 <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
                   {(c.cuello || {}).activa && (
-                    <span style={{ fontSize: 10, background: "#EBF5FB", color: "#1A5276", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🔵 Cuello</span>
+                    <span style={{ fontSize: 12, background: "#EBF5FB", color: "#1A5276", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🔵 Cuello</span>
                   )}
                   {(c.puno || {}).activa && (
-                    <span style={{ fontSize: 10, background: "#FFF4E6", color: "#B85C00", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🟡 Puño</span>
+                    <span style={{ fontSize: 12, background: "#FFF4E6", color: "#B85C00", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🟡 Puño</span>
                   )}
                   {(c.banda || {}).activa && (
-                    <span style={{ fontSize: 10, background: "#F0FFF4", color: "#1A5F5A", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🟢 Banda</span>
+                    <span style={{ fontSize: 12, background: "#F0FFF4", color: "#1A5F5A", padding: "2px 7px", borderRadius: 10, fontWeight: 700 }}>🟢 Banda</span>
                   )}
                   {!(c.cuello || {}).activa && !(c.puno || {}).activa && !(c.banda || {}).activa && c.tipoCuello && (
-                    <span style={{ fontSize: 11, color: "#555" }}>{c.tipoCuello}</span>
+                    <span style={{ fontSize: 12.5, color: "#555" }}>{c.tipoCuello}</span>
                   )}
                 </div>
                 {((c.cuello || {}).colores || c.colorHilo) && (
-                  <div style={{ fontSize: 10, color: "#888", marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: "#888", marginTop: 2 }}>
                     {(c.cuello || {}).colores || c.colorHilo}
                   </div>
                 )}
               </td>
               <td style={{ padding: "9px" }}>
-                <div style={{ fontSize: 12, color: "#555" }}>{c.material || "—"}</div>
-                <div style={{ fontSize: 10, color: "#aaa" }}>{c.calibre}</div>
+                <div style={{ fontSize: 13, color: "#555" }}>{c.material || "—"}</div>
+                <div style={{ fontSize: 12, color: "#77727F" }}>{c.calibre}</div>
               </td>
               <td style={{ padding: "9px", textAlign: "center", fontWeight: 700, fontSize: 14 }}>
                 {c.cantidad || "—"}
@@ -747,7 +748,7 @@ function TablaCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
                   {c.precioT ? (
                     <>
                       <div style={{ fontWeight: 700, color: "#2C1654", fontSize: 13 }}>{fmt$C(c.precioT)}</div>
-                      <div style={{ fontSize: 10, color: saldo > 0 ? "#E63946" : "#28A745" }}>
+                      <div style={{ fontSize: 12, color: saldo > 0 ? "#E63946" : "#28A745" }}>
                         {saldo > 0 ? "Resta " + fmt$C(saldo) : "✅ Pagado"}
                       </div>
                     </>
@@ -759,24 +760,24 @@ function TablaCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
               <td style={{ padding: "9px" }}>
                 {c.fechaEntrega ? (
                   <>
-                    <div style={{ fontSize: 11, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
+                    <div style={{ fontSize: 12.5, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
                       {urg ? "⚠️ " : ""}{c.fechaEntrega}
                     </div>
                     {dias !== null && !["Entregado", "Cancelado"].includes(c.estatus) && (
-                      <div style={{ fontSize: 10, color: dias < 0 ? "#E63946" : dias <= 2 ? "#FD7E14" : "#aaa" }}>
+                      <div style={{ fontSize: 12, color: dias < 0 ? "#E63946" : dias <= 2 ? "#FD7E14" : "#aaa" }}>
                         {dias < 0 ? "Venció " + Math.abs(dias) + "d" : dias === 0 ? "¡Hoy!" : dias + "d"}
                       </div>
                     )}
                   </>
                 ) : (
-                  <span style={{ color: "#ddd", fontSize: 11 }}>—</span>
+                  <span style={{ color: "#ddd", fontSize: 12.5 }}>—</span>
                 )}
               </td>
               <td style={{ padding: "9px" }}>
                 <select
                   value={c.estatus}
                   onChange={e => cambiarEstatus(c.id, e.target.value)}
-                  style={{ border: "none", background: col.bg, color: col.fg, padding: "3px 8px", borderRadius: 20, fontWeight: 700, fontSize: 10, cursor: "pointer" }}
+                  style={{ border: "none", background: col.bg, color: col.fg, padding: "3px 8px", borderRadius: 20, fontWeight: 700, fontSize: 12, cursor: "pointer" }}
                 >
                   {CUEL_E.map(s => <option key={s}>{s}</option>)}
                 </select>
@@ -785,12 +786,12 @@ function TablaCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
                 <div style={{ display: "flex", gap: 3 }} onClick={e => e.stopPropagation()}>
                   <button
                     onClick={() => setModal(c)}
-                    style={{ padding: "4px 8px", borderRadius: 6, border: "1.5px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 11 }}
+                    style={{ padding: "4px 8px", borderRadius: 6, border: "1.5px solid #e0e0e0", background: "#fff", cursor: "pointer", fontSize: 12.5 }}
                   >✏️</button>
                   {esAdmin && (
                     <button
                       onClick={() => setConfirm(c.id)}
-                      style={{ padding: "4px 7px", borderRadius: 6, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 11 }}
+                      style={{ padding: "4px 7px", borderRadius: 6, border: "1.5px solid #fdd", background: "#fff8f8", cursor: "pointer", fontSize: 12.5 }}
                     >🗑️</button>
                   )}
                 </div>
@@ -828,33 +829,33 @@ function CardsCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
               <div>
-                <div style={{ fontSize: 11, color: "#B85C00", fontWeight: 800, fontFamily: "monospace" }}>
+                <div style={{ fontSize: 12.5, color: "#B85C00", fontWeight: 800, fontFamily: "monospace" }}>
                   CUEL-{String(cu.id).padStart(3, "0")}
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 800, color: "#2C1654" }}>{cu.cliente}</div>
-                {cu.telefono && <div style={{ fontSize: 12, color: "#555" }}>📱 {cu.telefono}</div>}
+                {cu.telefono && <div style={{ fontSize: 13, color: "#555" }}>📱 {cu.telefono}</div>}
               </div>
               <select
                 value={cu.estatus}
                 onChange={e => { e.stopPropagation(); cambiarEstatus(cu.id, e.target.value); }}
                 onClick={e => e.stopPropagation()}
-                style={{ border: "none", background: col.bg, color: col.fg, padding: "5px 8px", borderRadius: 20, fontWeight: 700, fontSize: 11, cursor: "pointer" }}
+                style={{ border: "none", background: col.bg, color: col.fg, padding: "5px 8px", borderRadius: 20, fontWeight: 700, fontSize: 12.5, cursor: "pointer" }}
               >
                 {CUEL_E.map(s => <option key={s}>{s}</option>)}
               </select>
             </div>
             <div style={{ fontSize: 13, fontWeight: 600, color: "#444", marginBottom: 4 }}>{cu.tipoCuello || "—"}</div>
-            <div style={{ fontSize: 12, color: "#888", marginBottom: 4 }}>
+            <div style={{ fontSize: 13, color: "#888", marginBottom: 4 }}>
               {cu.material}{cu.colorHilo ? " · " + cu.colorHilo : ""} · Talla {cu.talla} · {cu.cantidad} pza{cu.cantidad !== 1 ? "s" : ""}
             </div>
             {cu.fechaEntrega && (
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span style={{ fontSize: 12, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
+                <span style={{ fontSize: 13, color: urg ? "#E63946" : "#555", fontWeight: urg ? 700 : 400 }}>
                   {urg ? "⚠️ " : "📌 "}{cu.fechaEntrega}
                 </span>
                 {dias !== null && !["Entregado", "Cancelado"].includes(cu.estatus) && (
                   <span style={{
-                    fontSize: 11,
+                    fontSize: 12.5,
                     background: dias < 0 ? "#F8D7DA" : dias <= 2 ? "#FFF3CD" : "#e8f5e9",
                     color: dias < 0 ? "#721C24" : dias <= 2 ? "#856404" : "#155724",
                     padding: "2px 8px",
@@ -870,9 +871,9 @@ function CardsCuellos({ lista, esAdmin, setDetalle, setModal, setConfirm, cambia
               <div style={{ marginTop: 6, display: "flex", gap: 10 }}>
                 <span style={{ fontSize: 14, fontWeight: 800, color: "#2C1654" }}>{fmt$C(cu.precioT)}</span>
                 {saldo > 0 ? (
-                  <span style={{ fontSize: 12, color: "#E63946", fontWeight: 700 }}>Resta {fmt$C(saldo)}</span>
+                  <span style={{ fontSize: 13, color: "#E63946", fontWeight: 700 }}>Resta {fmt$C(saldo)}</span>
                 ) : (
-                  <span style={{ fontSize: 12, color: "#28A745", fontWeight: 700 }}>✅ Pagado</span>
+                  <span style={{ fontSize: 13, color: "#28A745", fontWeight: 700 }}>✅ Pagado</span>
                 )}
               </div>
             )}
@@ -941,7 +942,7 @@ function DetalleCuello({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus, 
   return (
     <Modal title={`🧶 CUEL-${String(detalle.id).padStart(3, "0")} — ${detalle.cliente}`} onClose={onClose}>
       <div style={{ marginBottom: 14 }}>
-        <div style={{ fontSize: 10, fontWeight: 700, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: "#888", textTransform: "uppercase", marginBottom: 4 }}>
           Estatus
         </div>
         <select
@@ -966,21 +967,21 @@ function DetalleCuello({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus, 
 
       {filas.map(([k, v]) => v ? (
         <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "7px 0", borderBottom: "1px solid #f5f5f5", gap: 10 }}>
-          <span style={{ fontSize: 12, color: "#aaa", fontWeight: 700, whiteSpace: "nowrap" }}>{k}</span>
+          <span style={{ fontSize: 13, color: "#77727F", fontWeight: 700, whiteSpace: "nowrap" }}>{k}</span>
           <span style={{ fontSize: 13, color: "#333", textAlign: "right", fontWeight: 600 }}>{v}</span>
         </div>
       ) : null)}
 
       {(detalle.personas || []).length > 0 && (
         <div style={{ marginTop: 12 }}>
-          <div style={{ fontSize: 10, color: "#1A5276", fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
+          <div style={{ fontSize: 12, color: "#1A5276", fontWeight: 700, textTransform: "uppercase", marginBottom: 6 }}>
             👥 Beneficiarios
           </div>
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
               <tr style={{ background: "#EBF5FB" }}>
                 {["#", "Nombre", "Cargo", "Gafete", "Talla"].map(h => (
-                  <th key={h} style={{ padding: "5px 8px", textAlign: "left", fontSize: 10, fontWeight: 700, color: "#1A5276" }}>
+                  <th key={h} style={{ padding: "5px 8px", textAlign: "left", fontSize: 12, fontWeight: 700, color: "#1A5276" }}>
                     {h}
                   </th>
                 ))}
@@ -989,13 +990,13 @@ function DetalleCuello({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus, 
             <tbody>
               {(detalle.personas || []).map((p, i) => (
                 <tr key={i} style={{ borderBottom: "1px solid #f0f8ff", background: i % 2 === 0 ? "#fff" : "#f8fcff" }}>
-                  <td style={{ padding: "5px 8px", color: "#aaa" }}>{i + 1}</td>
+                  <td style={{ padding: "5px 8px", color: "#77727F" }}>{i + 1}</td>
                   <td style={{ padding: "5px 8px", fontWeight: 700 }}>{p.nombre || "—"}</td>
                   <td style={{ padding: "5px 8px", color: "#555" }}>{p.cargo || "—"}</td>
                   <td style={{ padding: "5px 8px", textAlign: "center" }}>{p.gafete || "—"}</td>
                   <td style={{ padding: "5px 8px", textAlign: "center" }}>
                     {p.talla ? (
-                      <span style={{ background: "#B85C00", color: "#fff", borderRadius: 10, padding: "2px 8px", fontWeight: 700, fontSize: 11 }}>
+                      <span style={{ background: "#B85C00", color: "#fff", borderRadius: 10, padding: "2px 8px", fontWeight: 700, fontSize: 12.5 }}>
                         {p.talla}
                       </span>
                     ) : "—"}
@@ -1013,7 +1014,7 @@ function DetalleCuello({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus, 
             href={detalle.linkDrive}
             target="_blank"
             rel="noreferrer"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 12, textDecoration: "none", border: "1px solid #8BC34A" }}
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 14px", background: "#E8F5E9", color: "#155724", borderRadius: 8, fontWeight: 700, fontSize: 13, textDecoration: "none", border: "1px solid #8BC34A" }}
           >
             📁 Abrir archivo de diseño en Drive
           </a>
@@ -1024,14 +1025,14 @@ function DetalleCuello({ detalle, esAdmin, onClose, onEditar, onCambiarEstatus, 
         <button
           onClick={() => imprimirProduccionCuellos(detalle, pedidosConf)}
           title="Hoja de producción para la tejedora: cuántos cuellos y puños por medida, derivado de las tallas del pedido de confección enlazado"
-          style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#B7791F", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12 }}
+          style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#B7791F", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 13 }}
         >
           🏭 Producción
         </button>
         {esAdmin && exportarPedidoPDF && (
           <button
             onClick={() => exportarPedidoPDF(detalle, "cuello")}
-            style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#1D6A3A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 12 }}
+            style={{ padding: "8px 12px", borderRadius: 8, border: "none", background: "#1D6A3A", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 13 }}
           >
             📄 PDF
           </button>

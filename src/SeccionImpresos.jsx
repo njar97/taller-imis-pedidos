@@ -14,7 +14,7 @@
 
 import { dbImpresosLeer, dbImpresoGuardar, dbImpresoBorrar } from "./lib/db.js";
 import { Modal } from "./lib/Modal.jsx";
-import { pushToast } from "./lib/feedback.js";
+import { pushToast, pushConfirm } from "./lib/feedback.js";
 import { useEffect, useMemo, useState } from "react";
 
 const MORADO = "#6C3483";
@@ -95,10 +95,16 @@ export default function SeccionImpresos({ esAdmin }) {
   }, [items, tipo, busq]);
 
   async function borrar(i) {
-    if (!confirm(`¿Mandar "${i.titulo}" a la papelera?`)) return;
+    const si = await pushConfirm({
+      titulo: "¿Mandar a la papelera?",
+      msg: `«${i.titulo}» se quita de Impresos y queda guardado en la papelera.`,
+      okLabel: "Sí, a la papelera",
+      danger: true,
+    });
+    if (!si) return;
     const ok = await dbImpresoBorrar(i.id);
     if (ok) {
-      pushToast("Impreso archivado en la papelera", "ok");
+      pushToast("Impreso mandado a la papelera", "success");
       setAbierto(null);
       recargar();
     }
@@ -130,7 +136,7 @@ export default function SeccionImpresos({ esAdmin }) {
                     border: "1.5px solid " + (act ? MORADO : "#e0e0e0"),
                     background: act ? MORADO : "#fff",
                     color: act ? "#fff" : "#777",
-                    fontWeight: act ? 700 : 500, fontSize: 11, fontFamily: "inherit",
+                    fontWeight: act ? 700 : 500, fontSize: 12.5, fontFamily: "inherit",
                   }}
                 >
                   {t === "Todos" ? "Todos" : `${iconoDe(t)} ${rotuloDe(t)}`}{" "}
@@ -150,9 +156,9 @@ export default function SeccionImpresos({ esAdmin }) {
             ))}
           </div>
         ) : lista.length === 0 ? (
-          <div style={{ textAlign: "center", padding: 50, color: "#ccc" }}>
+          <div style={{ textAlign: "center", padding: 50, color: "#8C8794" }}>
             <div style={{ fontSize: 40, marginBottom: 8 }}>🖨️</div>
-            <div style={{ fontSize: 14, color: "#aaa" }}>
+            <div style={{ fontSize: 14, color: "#77727F" }}>
               {items.length === 0 ? "Todavía no hay impresos guardados" : "Sin resultados para esa búsqueda"}
             </div>
           </div>
@@ -194,18 +200,18 @@ function CardImpreso({ i, onAbrir }) {
         )}
       </div>
       <div style={{ padding: "8px 10px", flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: "#333", lineHeight: 1.25 }}>{i.titulo}</div>
-        {i.cliente && <div style={{ fontSize: 10.5, color: "#999" }}>{i.cliente}</div>}
+        <div style={{ fontSize: 13, fontWeight: 700, color: "#333", lineHeight: 1.25 }}>{i.titulo}</div>
+        {i.cliente && <div style={{ fontSize: 12, color: "#6F6A78" }}>{i.cliente}</div>}
         <div style={{ display: "flex", gap: 4, marginTop: "auto", flexWrap: "wrap", alignItems: "center", paddingTop: 4 }}>
           {esFilm(i) ? (
             <>
               {rolloTexto(i) && (
-                <span style={{ fontSize: 9, fontWeight: 700, color: MORADO, background: "#F4ECF7", borderRadius: 5, padding: "2px 6px" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: MORADO, background: "#F4ECF7", borderRadius: 5, padding: "2px 6px" }}>
                   {num(i.largoCm)} cm de rollo
                 </span>
               )}
               {costoFilm(i) != null && (
-                <span style={{ fontSize: 9, fontWeight: 700, color: "#1E8449", background: "#EAF7EF", borderRadius: 5, padding: "2px 6px" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#1E8449", background: "#EAF7EF", borderRadius: 5, padding: "2px 6px" }}>
                   {fmt$(costoFilm(i))}
                 </span>
               )}
@@ -213,12 +219,12 @@ function CardImpreso({ i, onAbrir }) {
           ) : (
             <>
               {i.porHoja && (
-                <span style={{ fontSize: 9, fontWeight: 700, color: MORADO, background: "#F4ECF7", borderRadius: 5, padding: "2px 6px" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: MORADO, background: "#F4ECF7", borderRadius: 5, padding: "2px 6px" }}>
                   {i.porHoja} por hoja
                 </span>
               )}
               {med && (
-                <span style={{ fontSize: 9, fontWeight: 700, color: "#1A5276", background: "#EBF5FB", borderRadius: 5, padding: "2px 6px" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "#1A5276", background: "#EBF5FB", borderRadius: 5, padding: "2px 6px" }}>
                   {med.replace(" cerrada", "")}
                 </span>
               )}
@@ -279,7 +285,7 @@ function DetalleImpreso({ i, esAdmin, onClose, onBorrar }) {
                style={{
                  background: "#F4ECF7", color: MORADO, border: "1.5px solid " + MORADO + "33",
                  borderRadius: 9, padding: "9px 14px", textDecoration: "none",
-                 fontWeight: 700, fontSize: 12.5, textAlign: "center",
+                 fontWeight: 700, fontSize: 13, textAlign: "center",
                }}>
               📎 {a.nombre}
             </a>
@@ -287,7 +293,7 @@ function DetalleImpreso({ i, esAdmin, onClose, onBorrar }) {
         </div>
 
         {i.notas && (
-          <div style={{ background: "#FFFBF0", border: "1px solid #F5E6C8", borderRadius: 9, padding: "10px 12px", fontSize: 12, color: "#6b5a3a", lineHeight: 1.55 }}>
+          <div style={{ background: "#FFFBF0", border: "1px solid #F5E6C8", borderRadius: 9, padding: "10px 12px", fontSize: 13, color: "#6b5a3a", lineHeight: 1.55 }}>
             {i.notas}
           </div>
         )}
@@ -298,7 +304,7 @@ function DetalleImpreso({ i, esAdmin, onClose, onBorrar }) {
             style={{
               alignSelf: "flex-start", background: "#fff", color: "#C0392B",
               border: "1.5px solid #C0392B44", borderRadius: 8, padding: "7px 14px",
-              fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+              fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
             }}
           >
             🗑️ Mandar a papelera
@@ -313,7 +319,7 @@ function Dato({ k, v }) {
   if (!v) return null;
   return (
     <>
-      <div style={{ color: "#999", fontSize: 12 }}>{k}</div>
+      <div style={{ color: "#6F6A78", fontSize: 13 }}>{k}</div>
       <div style={{ fontWeight: 600, color: "#333" }}>{v}</div>
     </>
   );

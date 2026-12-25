@@ -66,7 +66,7 @@ const INP_LP = {
   padding: "6px 8px",
   borderRadius: 6,
   border: "1px solid #e0e0e0",
-  fontSize: 12,
+  fontSize: 13,
   outline: "none",
   fontFamily: "inherit",
   background: "#fff",
@@ -76,7 +76,7 @@ const INP_LP = {
 const INP_TP = { ...INP_LP, padding: "5px 6px" };
 
 const MLAB = {
-  fontSize: 9,
+  fontSize: 11,
   fontWeight: 700,
   color: "#888",
   marginBottom: 2,
@@ -326,7 +326,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
   const limpiar = async () => {
     const ok = await pushConfirm({
       titulo: "Limpiar lista",
-      msg: "¿Querés borrar toda la lista de personas? Esta acción no se puede deshacer.",
+      msg: "¿Borrar toda la lista de personas? Esto no se puede deshacer.",
       okLabel: "Sí, limpiar",
       danger: true,
     });
@@ -346,7 +346,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
         }}
       >
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 12, fontWeight: 800, color: "#E67E22" }}>
+          <div style={{ fontSize: 13, fontWeight: 800, color: "#E67E22" }}>
             👥 {lista.length} persona{lista.length !== 1 ? "s" : ""} · {totalPzas} prenda
             {totalPzas !== 1 ? "s" : ""}
           </div>
@@ -359,7 +359,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                   color: "#fff",
                   borderRadius: 12,
                   padding: "1px 8px",
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: 700,
                 }}
               >
@@ -373,7 +373,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                   color: "#fff",
                   borderRadius: 12,
                   padding: "1px 8px",
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: 700,
                 }}
               >
@@ -387,7 +387,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                   color: "#fff",
                   borderRadius: 12,
                   padding: "1px 8px",
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: 700,
                 }}
               >
@@ -405,7 +405,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
             background: "#E67E22",
             color: "#fff",
             cursor: "pointer",
-            fontSize: 12,
+            fontSize: 13,
             fontWeight: 800,
             flexShrink: 0,
           }}
@@ -416,7 +416,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
 
       {/* Lista de personas — cards expandibles */}
       {lista.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "24px 0", color: "#bbb", fontSize: 12 }}>
+        <div style={{ textAlign: "center", padding: "24px 0", color: "#827D8A", fontSize: 13 }}>
           Presiona <strong style={{ color: "#E67E22" }}>+ Persona</strong> para registrar la
           primera
         </div>
@@ -453,8 +453,8 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                 >
                   <div
                     style={{
-                      fontSize: 11,
-                      color: "#ccc",
+                      fontSize: 12.5,
+                      color: "#8C8794",
                       fontWeight: 700,
                       width: 16,
                       textAlign: "center",
@@ -469,7 +469,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                     </div>
                     <div
                       style={{
-                        fontSize: 10,
+                        fontSize: 12,
                         color: "#888",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -502,7 +502,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                   >
                     ×
                   </button>
-                  <span style={{ fontSize: 10, color: "#aaa", fontWeight: 700, flexShrink: 0 }}>
+                  <span style={{ fontSize: 12, color: "#77727F", fontWeight: 700, flexShrink: 0 }}>
                     {abierto ? "▲" : "▼"}
                   </span>
                 </div>
@@ -577,7 +577,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                                   left: 6,
                                   top: "50%",
                                   transform: "translateY(-50%)",
-                                  fontSize: 11,
+                                  fontSize: 12.5,
                                   color: "#27AE60",
                                   fontWeight: 700,
                                   pointerEvents: "none",
@@ -701,7 +701,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                             placeholder="Nota / color / detalle (opcional)"
                             style={{
                               ...INP_LP,
-                              fontSize: 11,
+                              fontSize: 12.5,
                               padding: "4px 8px",
                               background: "#fafafa",
                               color: "#666",
@@ -719,7 +719,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                         background: "#fff",
                         color: "#E67E22",
                         cursor: "pointer",
-                        fontSize: 11,
+                        fontSize: 12.5,
                         fontWeight: 700,
                         marginBottom: 12,
                       }}
@@ -733,7 +733,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                       {hayPrev && (
                         <button
                           onClick={() => copiarMedidas(p.id)}
-                          style={{ fontSize: 10, color: "#1A5276", background: "#fff", border: "1px solid #1A5276", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 700 }}
+                          style={{ fontSize: 12, color: "#1A5276", background: "#fff", border: "1px solid #1A5276", borderRadius: 6, padding: "3px 8px", cursor: "pointer", fontWeight: 700 }}
                         >
                           Copiar de persona anterior
                         </button>
@@ -768,12 +768,12 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "4px 6px" }}>
                             {fields.map(m => (
                               <div key={m.k}>
-                                <label style={{ ...MLAB, fontSize: 8 }}>{m.l}</label>
+                                <label style={{ ...MLAB, fontSize: 11 }}>{m.l}</label>
                                 <input type="number" inputMode="decimal"
                                   value={(ms[subtipo] || {})[m.k] || ""}
                                   onChange={e => editMedNested(p.id, subtipo, m.k, e.target.value)}
                                   placeholder="—"
-                                  style={{ ...INP_LP, textAlign: "center", padding: "5px 2px", fontSize: 11 }}
+                                  style={{ ...INP_LP, textAlign: "center", padding: "5px 2px", fontSize: 12.5 }}
                                 />
                               </div>
                             ))}
@@ -830,7 +830,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
                           style={{ ...INP_LP, textAlign: "right" }}
                         />
                       </div>
-                      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, fontWeight: 700, color: "#B9770E", cursor: "pointer", paddingTop: 18 }}>
+                      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700, color: "#B9770E", cursor: "pointer", paddingTop: 18 }}>
                         <input
                           type="checkbox"
                           checked={!!p.noFactura}
@@ -861,7 +861,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
             flexWrap: "wrap",
           }}
         >
-          <span style={{ fontSize: 11, color: "#aaa", flex: 1 }}>
+          <span style={{ fontSize: 12.5, color: "#77727F", flex: 1 }}>
             {lista.filter(p => p.nombre).length} con nombre · {totalPzas} prendas ·{" "}
             {conMedidas} con medidas
             {totalPrecio > 0 ? ` · Total: $${totalPrecio.toFixed(2)}` : ""}
@@ -875,7 +875,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
               background: "#fff",
               color: "#E67E22",
               cursor: "pointer",
-              fontSize: 11,
+              fontSize: 12.5,
               fontWeight: 700,
             }}
           >
@@ -890,7 +890,7 @@ export function ListaPrendas({ items, onChange, tipoPrendaDefault = "" }) {
               background: "#fff8f8",
               color: "#DC3545",
               cursor: "pointer",
-              fontSize: 11,
+              fontSize: 12.5,
               fontWeight: 700,
             }}
           >
@@ -916,7 +916,7 @@ const PERS_BASE = {
 const TH_BASE = {
   padding: "6px 10px",
   textAlign: "left",
-  fontSize: 10,
+  fontSize: 12,
   fontWeight: 700,
   color: "#1A5276",
   textTransform: "uppercase",
