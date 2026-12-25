@@ -126,7 +126,7 @@ function CampoClave({ value, onChange, nueva = false, etiqueta, ...resto }) {
           {...resto}
         />
         <button type="button" onClick={() => setVer(v => !v)} aria-pressed={ver}>
-          {ver ? "Ocultar" : "Ver"}
+          {ver ? "Ocultar" : "Mostrar"}
         </button>
       </span>
     </label>

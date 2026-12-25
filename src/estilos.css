@@ -538,7 +538,7 @@ html.theme-dark .ti-acceso-cab { filter: invert(1) hue-rotate(180deg); }
 .ti-acceso-rotulo { display: block; font-size: 15.5px; font-weight: 700; color: var(--texto-2); }
 .ti-acceso-rotulo .ti-acceso-campo { margin-top: 6px; font-weight: 500; }
 .ti-acceso-clave { position: relative; display: block; margin-bottom: 4px; }
-.ti-acceso-clave .ti-acceso-campo { padding-right: 88px; }
+.ti-acceso-clave .ti-acceso-campo { padding-right: 102px; }
 .ti-acceso-clave button {
   position: absolute; right: 5px; top: 5px; height: 48px; min-width: 76px; padding: 0 12px; cursor: pointer;
   border: 0; border-radius: 11px; background: transparent; color: var(--primario); font: inherit; font-size: 15.5px; font-weight: 700;
